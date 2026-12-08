@@ -155,7 +155,7 @@
  *  - top: the anchor sits on the baseline just after a letter; the duck is centred over that letter
  *    (--half, its half-width) and stands with its eyes just above the letter's top (--ascent).
  * Section-title ducks always show behind the letters and slide out over 2 seconds once the title is on
- * screen; the page title's duck ('left') is always peeking and never moves.
+ * screen; a page's main title duck (.is-still) is always peeking and never moves.
  */
 .peek-title {
   position: relative;
@@ -204,14 +204,22 @@
   transform: translateX(-26%);
 }
 
-/* The page title's duck, out past the first letter: always there, never moves. */
+/* Beside the first letter: starts tucked behind it and slides left until both eyes are clear of it. */
 .title-peek-left .title-peek-clip {
   right: -0.04em;
 }
 
 .title-peek-left img {
   right: 0;
+  transform: translateX(80%);
+}
+
+.title-peek-left.is-peeking img {
   transform: translateX(26%);
+}
+
+/* A page's main title: its duck is always out and never moves. */
+.title-peek.is-still img {
   transition: none;
 }
 

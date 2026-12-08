@@ -11,7 +11,7 @@ import { BlockView } from './components/Blocks'
 import { KText } from './components/KText'
 import { caseStudy, pages, type Page } from './content/pages'
 import { Duck } from './duck/Duck'
-import { PeekTitle, SECTION_SPOTS } from './duck/PeekTitle'
+import { PeekTitle, sectionSpots } from './duck/PeekTitle'
 import { RoamingDuck } from './duck/RoamingDuck'
 import { useDuckToggle } from './duck/useDuckToggle'
 
@@ -94,7 +94,7 @@ function PageHead({ page }: { page: Page }) {
     <header className="page-head" id="top">
       <p className="eyebrow">Kairos</p>
       <h1 className="page-title">
-        <PeekTitle text={page.title} spot="start" />
+        <PeekTitle text={page.title} spot="start" still />
       </h1>
     </header>
   )
@@ -104,6 +104,7 @@ export function App() {
   const { page } = useRoute()
   const ids = useMemo(() => page.sections.map((s) => s.id), [page])
   const active = useActiveSection(ids)
+  const spots = useMemo(() => sectionSpots(page.id, page.sections.length), [page])
   const [menuOpen, setMenuOpen] = useState(false)
   const [duckOn, toggleDuck] = useDuckToggle()
 
@@ -163,9 +164,9 @@ export function App() {
         <main className="content" key={page.id}>
           {page.sections.map((s, i) => (
             <section key={s.id} id={s.id} className="section">
-              <h2 className="section-title">
+              <h2 className={spots[i] === 'start' ? 'section-title has-start-duck' : 'section-title'}>
                 <span className="section-num">{String(i + 1).padStart(2, '0')}</span>
-                <PeekTitle text={s.title} spot={SECTION_SPOTS[i % SECTION_SPOTS.length]} />
+                <PeekTitle text={s.title} spot={spots[i]} />
               </h2>
               {s.blocks.map((b, j) => (
                 <BlockView key={j} block={b} />

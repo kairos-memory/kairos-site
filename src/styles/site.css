@@ -369,6 +369,11 @@ a {
   isolation: isolate;
 }
 
+/* Room for a duck peeking out past the first letter, clear of the section number. */
+.section-title.has-start-duck {
+  gap: 0.75em;
+}
+
 .section-num {
   font: 400 16px var(--k-font-mono);
   color: var(--k-action);
