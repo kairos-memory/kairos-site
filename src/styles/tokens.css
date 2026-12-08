@@ -1,0 +1,40 @@
+/*
+ * Design tokens from the mock-up (dev-ui-mockup/kairos-dashboard-sketch.html).
+ * The mock-up redefines some variables in later style blocks; these are the final, last-wins values.
+ * The Ant Design theme (theme.ts) reads these same variables.
+ */
+:root {
+  --k-bg: #02070a;
+  --k-panel: #0c141e;
+  --k-raised: #171e29;
+  --k-line: #374356;
+  --k-text: #f4f1ea;
+  --k-muted: #b9c5d7;
+  --k-cyan: #76d8ff;
+  --k-violet: #bdd0ee;
+  --k-danger: #ff9ca7;
+  --k-green: #a7ed98;
+  --k-yellow: #ffe16a;
+  --k-episode: #ffd077;
+  --k-fact: #90e7b9;
+  --k-linear: #93b8ff;
+  --k-notion: #ece6d8;
+  --k-action: #e7a087;
+  --k-action-ink: #21130e;
+  /* The selected relationship (and the search result shown on the graph): a warm yellow. */
+  --k-selected-fact: #ffcc66;
+
+  --k-font-sans: Manrope, sans-serif;
+  --k-font-mono: 'IBM Plex Mono', monospace;
+  --k-font-serif: 'Instrument Serif', serif;
+
+  --k-radius: 5px;
+  --k-radius-small: 4px;
+  --k-gutter: 20px;
+}
+
+@media (max-width: 580px) {
+  :root {
+    --k-gutter: 14px;
+  }
+}

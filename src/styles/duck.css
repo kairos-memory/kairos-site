@@ -1,0 +1,246 @@
+/* Duck animations and placements. */
+
+/*
+ * Height of the roaming duck (Duck.tsx). Kept a little bigger than the duck in the top bar logo
+ * (about 28px), so it reads as the same mascot out for a walk.
+ */
+:root {
+  --duck-size: 44px;
+}
+
+@media (max-width: 580px) {
+  :root {
+    --duck-size: 38px;
+  }
+}
+
+.duck {
+  display: block;
+  overflow: visible;
+}
+
+/*
+ * --- Roaming duck ---
+ * A layer covering the whole page; RoamingDuck.tsx positions the duck in it (page coordinates) each frame.
+ * Normally the layer sits behind the page content (z-index 1 in site.css); jumping or flying lifts it
+ * above the content, but below the sticky top bar.
+ */
+
+.duck-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.duck-layer.is-front {
+  z-index: 15;
+}
+
+.roaming-duck {
+  position: absolute;
+  left: 0;
+  top: 0;
+  will-change: transform;
+  --facing: 1;
+}
+
+.roaming-duck-flip {
+  transform: scaleX(var(--facing));
+  transition: transform 0.12s ease;
+}
+
+.roaming-duck .duck {
+  filter: drop-shadow(0 6px 10px rgb(0 0 0 / 35%));
+}
+
+.roaming-duck-shadow {
+  position: absolute;
+  left: 50%;
+  bottom: -4px;
+  width: calc(var(--duck-size) * 0.6);
+  height: calc(var(--duck-size) * 0.1);
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: rgb(0 0 0 / 40%);
+  transition: opacity 0.15s ease;
+}
+
+.roaming-duck.is-jump .roaming-duck-shadow,
+.roaming-duck.is-fly .roaming-duck-shadow {
+  opacity: 0;
+}
+
+/* Walking: feet step in turn. */
+.duck-foot {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: step 0.32s ease-in-out infinite alternate;
+}
+
+.duck-foot-b {
+  animation-delay: -0.32s;
+}
+
+@keyframes step {
+  from {
+    transform: translate(-3px, 0);
+  }
+  to {
+    transform: translate(3px, -5px);
+  }
+}
+
+/* Walking waddle, like a penguin: the whole duck tilts left and right on its feet, in step with them. */
+.duck-bob {
+  transform-box: view-box;
+  transform-origin: 60px 130px;
+  animation: waddle 0.32s ease-in-out infinite alternate;
+}
+
+@keyframes waddle {
+  from {
+    transform: rotate(-10deg);
+  }
+  to {
+    transform: rotate(10deg);
+  }
+}
+
+/* Running (off screen, catching up): the same steps and waddle, quicker. */
+.roaming-duck.is-running .duck-foot,
+.roaming-duck.is-running .duck-bob {
+  animation-duration: 0.16s;
+}
+
+.roaming-duck.is-running .duck-foot-b {
+  animation-delay: -0.16s;
+}
+
+/* Flying: wings beat. */
+.duck-wing-l.is-flapping {
+  animation: flap-l 0.16s ease-in-out infinite alternate;
+}
+
+.duck-wing-r.is-flapping {
+  animation: flap-r 0.16s ease-in-out infinite alternate;
+}
+
+@keyframes flap-l {
+  from {
+    transform: rotate(40deg);
+  }
+  to {
+    transform: rotate(150deg);
+  }
+}
+
+@keyframes flap-r {
+  from {
+    transform: rotate(-40deg);
+  }
+  to {
+    transform: rotate(-150deg);
+  }
+}
+
+/*
+ * --- Ducks peeking out of titles (PeekTitle.tsx) ---
+ * A zero-width anchor beside the first or last letter sits on the text baseline. From it, a clip box
+ * opens away from the letter, its edge pulled --peek-inset into the letter so the duck seems to come
+ * from behind the ink. The duck starts hidden inside the letter's side of the clip and slides out.
+ */
+.peek-title {
+  position: relative;
+}
+
+.title-peek {
+  --peek-inset: 0.04em;
+  --peek-size: clamp(22px, 0.62em, 58px);
+  position: relative;
+  display: inline-block;
+  width: 0;
+  height: 0;
+  z-index: -1;
+  letter-spacing: 0;
+  line-height: 0;
+  pointer-events: none;
+  user-select: none;
+}
+
+.title-peek-clip {
+  position: absolute;
+  bottom: 0;
+  width: calc(var(--peek-size) * 1.2);
+  height: calc(var(--peek-size) * 1.5);
+  overflow: hidden;
+}
+
+.title-peek-right .title-peek-clip {
+  left: calc(-1 * var(--peek-inset));
+}
+
+.title-peek-left .title-peek-clip {
+  right: calc(-1 * var(--peek-inset));
+}
+
+.title-peek img {
+  position: absolute;
+  bottom: 0;
+  width: var(--peek-size);
+  height: var(--peek-size);
+  transition: transform 0.7s cubic-bezier(0.34, 1.4, 0.5, 1);
+}
+
+.title-peek-right img {
+  left: 0;
+  transform-origin: 0 100%;
+  transform: translateX(-102%);
+}
+
+.title-peek-left img {
+  right: 0;
+  transform-origin: 100% 100%;
+  transform: translateX(102%);
+}
+
+.title-peek-right.is-peeking img {
+  transform: translateX(-42%) rotate(14deg);
+  animation: peek-look-right 3.2s ease-in-out 0.7s infinite;
+}
+
+.title-peek-left.is-peeking img {
+  transform: translateX(42%) rotate(-14deg);
+  animation: peek-look-left 3.2s ease-in-out 0.7s infinite;
+}
+
+/* Once out, it leans a little further to look, then back. */
+@keyframes peek-look-right {
+  0%,
+  100% {
+    transform: translateX(-42%) rotate(14deg);
+  }
+  50% {
+    transform: translateX(-34%) rotate(20deg);
+  }
+}
+
+@keyframes peek-look-left {
+  0%,
+  100% {
+    transform: translateX(42%) rotate(-14deg);
+  }
+  50% {
+    transform: translateX(34%) rotate(-20deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .duck *,
+  .duck,
+  .title-peek img {
+    animation: none !important;
+    transition: none !important;
+  }
+}
