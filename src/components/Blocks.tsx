@@ -1,6 +1,7 @@
 import { useState } from 'react'
 
 import type { Block } from '../content/pages'
+import { KText } from './KText'
 
 /** Grey lines standing in for prose that has not been written yet. */
 function Placeholder({ lines }: { lines: number }) {
@@ -14,7 +15,13 @@ function Placeholder({ lines }: { lines: number }) {
 }
 
 function Text({ lines, body }: { lines: number; body?: string }) {
-  return body ? <p className="prose">{body}</p> : <Placeholder lines={lines} />
+  return body ? (
+    <p className="prose">
+      <KText text={body} />
+    </p>
+  ) : (
+    <Placeholder lines={lines} />
+  )
 }
 
 /** A code sample; mono-spaced placeholder lines until it has a body. */

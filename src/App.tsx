@@ -8,8 +8,10 @@ import { useEffect, useMemo, useState } from 'react'
 import logo from './assets/kairos-logo.png'
 import duckHead from './assets/duck-head.png'
 import { BlockView } from './components/Blocks'
+import { KText } from './components/KText'
 import { caseStudy, pages, type Page } from './content/pages'
-import { PeekTitle } from './duck/PeekTitle'
+import { Duck } from './duck/Duck'
+import { PeekTitle, SECTION_SPOTS } from './duck/PeekTitle'
 import { RoamingDuck } from './duck/RoamingDuck'
 import { useDuckToggle } from './duck/useDuckToggle'
 
@@ -63,8 +65,18 @@ function Hero() {
   return (
     <header className="hero" id="top">
       <p className="eyebrow">Case Study</p>
-      <h1 className="hero-title">
-        <PeekTitle text={caseStudy.title} side="left" />
+      {/* The duck hides its body behind the K's upright stroke and peeks its head out past the left edge. */}
+      <h1 className="hero-title" aria-label={caseStudy.title}>
+        <span aria-hidden>
+          {caseStudy.title[0]}
+          {/* On the baseline, just after the K. */}
+          <span className="hero-anchor">
+            <span className="hero-hider">
+              <Duck pose="peek" />
+            </span>
+          </span>
+          <KText text={caseStudy.title.slice(1)} />
+        </span>
       </h1>
       <div className="hero-tagline placeholder" aria-label="Tagline to come">
         <span className="placeholder-line" style={{ width: '70%' }} />
@@ -82,7 +94,7 @@ function PageHead({ page }: { page: Page }) {
     <header className="page-head" id="top">
       <p className="eyebrow">Kairos</p>
       <h1 className="page-title">
-        <PeekTitle text={page.title} />
+        <PeekTitle text={page.title} spot="start" />
       </h1>
     </header>
   )
@@ -104,12 +116,12 @@ export function App() {
         <div className="topbar-pages">
           {pages.map((p) => (
             <a key={p.id} href={`#/${p.id}`} className={p.id === page.id ? 'topbar-page is-current' : 'topbar-page'} aria-current={p.id === page.id ? 'page' : undefined}>
-              {p.nav}
+              <KText text={p.nav} />
             </a>
           ))}
         </div>
         <button type="button" className="menu-toggle" aria-expanded={menuOpen} onClick={() => setMenuOpen((o) => !o)}>
-          Sections
+          <KText text="Sections" />
         </button>
         <button
           type="button"
@@ -124,7 +136,7 @@ export function App() {
           <span className="duck-toggle-switch" aria-hidden />
         </button>
         <a href={GITHUB_URL} className="topbar-link" target="_blank" rel="noreferrer">
-          GitHub
+          <KText text="GitHub" />
         </a>
       </nav>
 
@@ -141,7 +153,7 @@ export function App() {
                   onClick={() => setMenuOpen(false)}
                 >
                   <span className="toc-num">{String(i + 1).padStart(2, '0')}</span>
-                  {s.title}
+                  <KText text={s.title} />
                 </a>
               </li>
             ))}
@@ -153,7 +165,7 @@ export function App() {
             <section key={s.id} id={s.id} className="section">
               <h2 className="section-title">
                 <span className="section-num">{String(i + 1).padStart(2, '0')}</span>
-                <PeekTitle text={s.title} />
+                <PeekTitle text={s.title} spot={SECTION_SPOTS[i % SECTION_SPOTS.length]} />
               </h2>
               {s.blocks.map((b, j) => (
                 <BlockView key={j} block={b} />
@@ -166,7 +178,7 @@ export function App() {
       <footer className="footer">
         <img src={logo} alt="Kairos" className="brand-logo" />
         <a href={GITHUB_URL} target="_blank" rel="noreferrer">
-          GitHub
+          <KText text="GitHub" />
         </a>
       </footer>
 

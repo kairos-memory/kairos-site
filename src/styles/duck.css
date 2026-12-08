@@ -147,17 +147,23 @@
 
 /*
  * --- Ducks peeking out of titles (PeekTitle.tsx) ---
- * A zero-width anchor beside the first or last letter sits on the text baseline. From it, a clip box
- * opens away from the letter, its edge pulled --peek-inset into the letter so the duck seems to come
- * from behind the ink. The duck starts hidden inside the letter's side of the clip and slides out.
+ * The duck is the logo kit's full mascot (192x240, so its width is 0.8 of its height). It sits behind
+ * the letters (z-index -1; each title is its own stacking context), so the ink hides it and the gaps
+ * between letters show it.
+ *  - right/left: a zero-width anchor beside the last or first letter, on the baseline. The duck sits on
+ *    the baseline with part of it behind that letter.
+ *  - top: the anchor sits on the baseline just after a letter; the duck is centred over that letter
+ *    (--half, its half-width) and stands with its eyes just above the letter's top (--ascent).
+ * Section-title ducks always show behind the letters and slide out over 2 seconds once the title is on
+ * screen; the page title's duck ('left') is always peeking and never moves.
  */
 .peek-title {
   position: relative;
 }
 
 .title-peek {
-  --peek-inset: 0.04em;
-  --peek-size: clamp(22px, 0.62em, 58px);
+  --peek-h: clamp(32px, 0.92em, 96px);
+  --peek-w: calc(var(--peek-h) * 0.8);
   position: relative;
   display: inline-block;
   width: 0;
@@ -172,73 +178,69 @@
 .title-peek-clip {
   position: absolute;
   bottom: 0;
-  width: calc(var(--peek-size) * 1.2);
-  height: calc(var(--peek-size) * 1.5);
-  overflow: hidden;
-}
-
-.title-peek-right .title-peek-clip {
-  left: calc(-1 * var(--peek-inset));
-}
-
-.title-peek-left .title-peek-clip {
-  right: calc(-1 * var(--peek-inset));
+  width: var(--peek-w);
+  height: var(--peek-h);
 }
 
 .title-peek img {
   position: absolute;
   bottom: 0;
-  width: var(--peek-size);
-  height: var(--peek-size);
-  transition: transform 0.7s cubic-bezier(0.34, 1.4, 0.5, 1);
+  width: var(--peek-w);
+  height: var(--peek-h);
+  transition: transform 2s cubic-bezier(0.3, 0.8, 0.3, 1);
+}
+
+/* Beside the last letter: starts tucked behind it and slides right until both eyes are clear of it. */
+.title-peek-right .title-peek-clip {
+  left: -0.04em;
 }
 
 .title-peek-right img {
   left: 0;
-  transform-origin: 0 100%;
-  transform: translateX(-102%);
+  transform: translateX(-80%);
+}
+
+.title-peek-right.is-peeking img {
+  transform: translateX(-26%);
+}
+
+/* The page title's duck, out past the first letter: always there, never moves. */
+.title-peek-left .title-peek-clip {
+  right: -0.04em;
 }
 
 .title-peek-left img {
   right: 0;
-  transform-origin: 100% 100%;
-  transform: translateX(102%);
+  transform: translateX(26%);
+  transition: none;
 }
 
-.title-peek-right.is-peeking img {
-  transform: translateX(-42%) rotate(14deg);
-  animation: peek-look-right 3.2s ease-in-out 0.7s infinite;
+/*
+ * Over a letter: starts with the top of its head at the letter's top, and rises until its eyes show.
+ * Anything below the baseline is cut off, so it never hangs into the text under the title.
+ */
+.title-peek-top .title-peek-clip {
+  --box-bottom: calc(var(--ascent, 0.7em) - 0.03em - var(--peek-h) * 0.5);
+  bottom: var(--box-bottom);
+  clip-path: inset(-10em -10em calc(-1 * var(--box-bottom)) -10em);
+  /* The anchor sits after the title's letter-spacing, so step back over it to centre on the letter. */
+  left: calc(-1 * var(--title-tracking, 0em) - var(--half, 0.3em));
+  transform: translateX(-50%);
 }
 
-.title-peek-left.is-peeking img {
-  transform: translateX(42%) rotate(-14deg);
-  animation: peek-look-left 3.2s ease-in-out 0.7s infinite;
+.title-peek-top img {
+  left: 0;
+  transform: translateY(50%);
 }
 
-/* Once out, it leans a little further to look, then back. */
-@keyframes peek-look-right {
-  0%,
-  100% {
-    transform: translateX(-42%) rotate(14deg);
-  }
-  50% {
-    transform: translateX(-34%) rotate(20deg);
-  }
-}
-
-@keyframes peek-look-left {
-  0%,
-  100% {
-    transform: translateX(42%) rotate(-14deg);
-  }
-  50% {
-    transform: translateX(34%) rotate(-20deg);
-  }
+.title-peek-top.is-peeking img {
+  transform: translateY(0);
 }
 
 @media (prefers-reduced-motion: reduce) {
   .duck *,
   .duck,
+  .title-peek-clip,
   .title-peek img {
     animation: none !important;
     transition: none !important;

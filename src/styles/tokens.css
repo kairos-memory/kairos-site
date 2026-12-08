@@ -24,7 +24,9 @@
   /* The selected relationship (and the search result shown on the graph): a warm yellow. */
   --k-selected-fact: #ffcc66;
 
-  --k-font-sans: Manrope, sans-serif;
+  /* The logo kit's typeface (fonts.css); headings use its wordmark weight, 900. */
+  --k-font-sans: Montserrat, sans-serif;
+  --k-amber: #f6bd16;
   --k-font-mono: 'IBM Plex Mono', monospace;
   --k-font-serif: 'Instrument Serif', serif;
 

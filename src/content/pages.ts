@@ -29,7 +29,8 @@ export interface Page {
 export const caseStudy: Page = {
   id: 'case-study',
   nav: 'Case Study',
-  title: 'Kairos',
+  /** Lowercase, like the logo's wordmark. */
+  title: 'kairos',
   sections: [
     {
       id: 'introduction',

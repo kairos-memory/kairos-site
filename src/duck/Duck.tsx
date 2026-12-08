@@ -5,14 +5,14 @@
  */
 import type { ReactNode } from 'react'
 
-export type DuckPose = 'stand' | 'walk' | 'jump' | 'fly'
+export type DuckPose = 'stand' | 'walk' | 'jump' | 'fly' | 'peek'
 
 const INK = '#111111'
 const BODY = '#ffda68'
 const BILL = '#f6bd16'
 const FEET = '#f9c93f'
 
-type Eyes = 'open' | 'up'
+type Eyes = 'open' | 'up' | 'side'
 
 interface FigureProps {
   wingL?: number
@@ -43,6 +43,8 @@ function Wing({ side, angle, flap }: { side: 'l' | 'r'; angle: number; flap?: bo
 function Figure({ wingL = 18, wingR = -18, eyes = 'open', feet = 'stand', flap = false, bob = false }: FigureProps) {
   const footY = feet === 'tuck' ? 118 : feet === 'stretch' ? 132 : 127
   const eyeY = eyes === 'up' ? 50 : 54
+  /** Eyes (and bill) glance toward the duck's right; mirror the duck to glance left. */
+  const dx = eyes === 'side' ? 4 : 0
   return (
     <g className={bob ? 'duck-bob' : undefined}>
       {/* feet behind the body bottom edge */}
@@ -63,11 +65,11 @@ function Figure({ wingL = 18, wingR = -18, eyes = 'open', feet = 'stand', flap =
         <circle cx={60} cy={52} r={34} />
         <ellipse cx={60} cy={97} rx={33} ry={26} />
       </g>
-      <circle cx={42} cy={eyeY} r={3.6} fill={INK} />
-      <circle cx={80} cy={eyeY - 2} r={3.6} fill={INK} />
+      <circle cx={42 + dx} cy={eyeY} r={3.6} fill={INK} />
+      <circle cx={80 + dx} cy={eyeY - 2} r={3.6} fill={INK} />
       {/* bill: a flat, slightly tilted oval below and between the eyes */}
       <path
-        d={`M53 ${eyeY + 10} q9 -6 18 -4 q4 2 1 6 q-9 5 -17 3 q-4 -2 -2 -5z`}
+        d={`M${53 + dx} ${eyeY + 10} q9 -6 18 -4 q4 2 1 6 q-9 5 -17 3 q-4 -2 -2 -5z`}
         fill={BILL}
         stroke={INK}
         strokeWidth={2.4}
@@ -84,6 +86,8 @@ const POSES: Record<DuckPose, { viewBox: string; body: ReactNode }> = {
   walk: { viewBox: '-4 0 128 140', body: <Figure feet="walk" bob wingL={24} wingR={-24} /> },
   jump: { viewBox: '-20 0 160 140', body: <Figure feet="stretch" wingL={70} wingR={-70} eyes="up" /> },
   fly: { viewBox: '-30 0 180 140', body: <Figure feet="tuck" flap wingL={90} wingR={-90} /> },
+  /** Hiding behind the hero's K (site.css .hero-hider). */
+  peek: { viewBox: '-4 0 128 140', body: <Figure eyes="side" wingL={60} wingR={-60} /> },
 }
 
 /** A standing duck is 140 viewBox units tall; every pose is drawn at that same scale. */

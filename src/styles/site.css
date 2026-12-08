@@ -147,7 +147,7 @@ a {
 }
 
 .duck-toggle.is-on .duck-toggle-switch {
-  background: var(--kairos-amber, #f6bd16);
+  background: var(--k-amber);
 }
 
 .duck-toggle.is-on .duck-toggle-switch::after {
@@ -207,17 +207,50 @@ a {
 
 .hero-title {
   margin: 0.2em 0 0.15em;
-  font-weight: 800;
+  font-weight: 900;
   font-size: clamp(88px, 21vw, 290px);
   line-height: 0.9;
-  letter-spacing: -0.055em;
+  --title-tracking: 0em;
+  letter-spacing: var(--title-tracking);
   /* A stacking context, so the peeking duck (z-index -1) hides behind the letters. */
   isolation: isolate;
 }
 
-/* The hero K starts 0.07em into its box: the duck's clip edge sits on the ink, not the box. */
-.hero-title .title-peek {
-  --peek-inset: 0.07em;
+/* A zero-size anchor on the baseline, right after the K (its advance, --k-advance, is measured below). */
+.hero-anchor {
+  position: relative;
+  display: inline-block;
+  width: 0;
+  height: 0;
+}
+
+/*
+ * The duck hiding behind the K: it stands on the baseline with its body hidden behind the K's upright
+ * stroke, leaning left so its head sticks out past the letter's left edge. z-index -1 puts it behind the
+ * glyph (.hero-title is its stacking context). It holds still.
+ * The title is set like the logo's wordmark: lowercase, Montserrat Black, natural spacing. Its k:
+ * advance 0.701em, upright stroke from 0.05em to 0.276em (centre 0.163em).
+ */
+.hero-hider {
+  --duck-size: clamp(36px, 0.26em, 72px);
+  position: absolute;
+  z-index: -1;
+  left: calc(0.163em - 0.701em - var(--title-tracking, 0em));
+  bottom: 0;
+  letter-spacing: 0;
+  line-height: 0;
+  transform-origin: 50% 100%;
+  transform: translateX(-50%) rotate(-36deg);
+}
+
+/* Mirrored so the duck looks left, out past the letter. */
+.hero-hider .duck {
+  transform: scaleX(-1);
+}
+
+/* Mirroring puts this wing on the far side, where it would poke out through the K's notch. */
+.hero-hider .duck-wing-l {
+  display: none;
 }
 
 /* Other pages: a smaller title in place of the hero. */
@@ -229,11 +262,14 @@ a {
 
 .page-title {
   margin: 0.15em 0 0;
-  font-weight: 800;
+  font-weight: 900;
   font-size: clamp(48px, 9vw, 120px);
   line-height: 1;
-  letter-spacing: -0.045em;
+  --title-tracking: 0em;
+  letter-spacing: var(--title-tracking);
   isolation: isolate;
+  /* Room for the duck beside the first letter. */
+  padding-left: 0.5em;
 }
 
 .hero-tagline {
@@ -325,10 +361,11 @@ a {
   align-items: baseline;
   gap: 18px;
   margin: 0;
-  font-weight: 800;
+  font-weight: 900;
   font-size: clamp(34px, 5vw, 56px);
   line-height: 1.05;
-  letter-spacing: -0.03em;
+  --title-tracking: 0em;
+  letter-spacing: var(--title-tracking);
   isolation: isolate;
 }
 
@@ -344,6 +381,40 @@ a {
 
 .prose {
   margin: 0;
+}
+
+/*
+ * The wordmark's amber dot over every 'i' (KText.tsx measures the stem and sets the dot's box). The real
+ * 'i' turns transparent; ::before draws a dotless 'ı' in its place (line-height set to the font's own
+ * ascent + descent, so its baseline lands on the i's), and ::after draws the dot.
+ */
+.kai-i {
+  position: relative;
+}
+
+.ktext.is-measured .kai-i {
+  -webkit-text-fill-color: transparent;
+}
+
+.ktext.is-measured .kai-i::before {
+  content: 'ı';
+  position: absolute;
+  top: 0;
+  left: 0;
+  line-height: var(--i-box);
+  -webkit-text-fill-color: currentColor;
+  pointer-events: none;
+}
+
+.ktext.is-measured .kai-i::after {
+  content: '';
+  position: absolute;
+  left: var(--dot-left);
+  bottom: var(--dot-bottom);
+  width: var(--dot-width);
+  height: var(--dot-height);
+  background: var(--k-amber);
+  pointer-events: none;
 }
 
 /* --- Placeholders (text and visuals still to be written) --- */
@@ -546,7 +617,7 @@ a {
 
   /* Room in the gutter for the duck peeking around the K. */
   .hero-title {
-    padding-left: calc(clamp(22px, 0.62em, 58px) * 0.55);
+    padding-left: 0.12em;
   }
 
   .topbar-pages {
