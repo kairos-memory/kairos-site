@@ -1,3 +1,5 @@
+import type { PeekSpot } from '../duck/peekSpots'
+
 /**
  * The site's pages and their sections, as data. Text is not written yet: `text` and `code` blocks
  * render as placeholder lines until they get a `body`.
@@ -17,6 +19,8 @@ export type Block =
 export interface Section {
   id: string
   title: string
+  /** Pins where this title's duck hides (duck/peekSpots.ts); otherwise the page picks a spot. */
+  duck?: PeekSpot
   blocks: Block[]
 }
 
@@ -135,6 +139,8 @@ export const caseStudy: Page = {
     {
       id: 'future-work',
       title: 'Future Work',
+      // Behind the 'e' of "Future", peeking out to its right.
+      duck: { rightOf: 'Future' },
       blocks: [t(3), t(3), t(3)],
     },
     {

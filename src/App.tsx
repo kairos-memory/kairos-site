@@ -11,7 +11,8 @@ import { BlockView } from './components/Blocks'
 import { KText } from './components/KText'
 import { caseStudy, pages, type Page } from './content/pages'
 import { Duck } from './duck/Duck'
-import { PeekTitle, sectionSpots } from './duck/PeekTitle'
+import { PeekTitle } from './duck/PeekTitle'
+import { sectionSpots } from './duck/peekSpots'
 import { RoamingDuck } from './duck/RoamingDuck'
 import { useDuckToggle } from './duck/useDuckToggle'
 
@@ -104,7 +105,15 @@ export function App() {
   const { page } = useRoute()
   const ids = useMemo(() => page.sections.map((s) => s.id), [page])
   const active = useActiveSection(ids)
-  const spots = useMemo(() => sectionSpots(page.id, page.sections.length), [page])
+  const spots = useMemo(
+    () =>
+      sectionSpots(
+        page.id,
+        page.sections.map((s) => s.title),
+        page.sections.map((s) => s.duck),
+      ),
+    [page],
+  )
   const [menuOpen, setMenuOpen] = useState(false)
   const [duckOn, toggleDuck] = useDuckToggle()
 
