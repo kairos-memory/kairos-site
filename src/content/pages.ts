@@ -6,9 +6,12 @@ export type Block =
   | { type: 'text'; lines: number; body?: string }
   /** A code sample (commands, config, requests). */
   | { type: 'code'; lines: number; body?: string }
-  | { type: 'figure'; label: string }
+  /** A bulleted list. */
+  | { type: 'list'; items: number }
+  /** A diagram or image; the caption is a placeholder until it has a label. */
+  | { type: 'figure'; label?: string }
   | { type: 'slideshow'; label: string; slides: number }
-  /** A grid of team member cards. */
+  /** A row of team member cards. */
   | { type: 'team'; members: number }
 
 export interface Section {
@@ -23,8 +26,20 @@ export interface Page {
   /** Its name in the top bar. */
   nav: string
   title: string
+  /** 'team': a short intro and member cards, without the sections menu. */
+  layout?: 'sections' | 'team'
   sections: Section[]
 }
+
+/** How many people are on the team (the Team page and the case study's closing section). */
+export const TEAM_SIZE = 4
+
+/*
+ * Layout rhythm follows the Beekeeper case study (beekeeper-cli.github.io/case-study.html): a figure,
+ * slideshow, code sample or list after every one to three paragraphs.
+ */
+const t = (lines = 4): Block => ({ type: 'text', lines })
+const fig = (label?: string): Block => ({ type: 'figure', label })
 
 export const caseStudy: Page = {
   id: 'case-study',
@@ -35,75 +50,102 @@ export const caseStudy: Page = {
     {
       id: 'introduction',
       title: 'Introduction',
-      blocks: [
-        { type: 'text', lines: 5 },
-        { type: 'text', lines: 4 },
-        { type: 'figure', label: 'Architecture overview' },
-      ],
+      blocks: [t(5), t(), t(), fig('Architecture overview')],
     },
     {
       id: 'background',
       title: 'Background',
-      blocks: [
-        { type: 'text', lines: 3 },
-        { type: 'slideshow', label: 'What is AI memory?', slides: 5 },
-      ],
+      blocks: [t(3), { type: 'slideshow', label: 'What is AI memory?', slides: 5 }, t(), t(3), fig()],
     },
     {
       id: 'problem-domain',
       title: 'Problem Domain',
       blocks: [
-        { type: 'text', lines: 3 },
+        t(3),
         { type: 'slideshow', label: 'Challenges in AI memory', slides: 9 },
-        { type: 'text', lines: 8 },
-        { type: 'figure', label: 'Temporal knowledge graph' },
+        t(),
+        fig('Temporal knowledge graph'),
+        t(),
+        t(3),
+        t(),
+        fig(),
       ],
     },
     {
       id: 'solution-space',
       title: 'Solution Space',
-      blocks: [
-        { type: 'text', lines: 4 },
-        { type: 'text', lines: 3 },
-      ],
+      blocks: [t(), t(3), fig(), t(), t(3), fig(), t()],
     },
     {
       id: 'architecture',
       title: 'Architecture',
       blocks: [
-        { type: 'text', lines: 4 },
-        { type: 'figure', label: 'Kairos architecture' },
-        { type: 'figure', label: 'AWS deployment' },
+        t(),
+        fig('Kairos architecture'),
+        t(),
+        t(3),
+        t(),
+        fig(),
+        t(3),
+        { type: 'code', lines: 6 },
+        t(),
+        fig('AWS deployment'),
+        t(),
       ],
     },
     {
       id: 'walkthrough',
       title: 'Walkthrough',
       blocks: [
-        { type: 'text', lines: 3 },
+        t(3),
         { type: 'slideshow', label: 'Ingestion and search', slides: 4 },
+        t(),
+        fig(),
+        t(3),
+        fig(),
+        t(),
+        { type: 'code', lines: 5 },
       ],
     },
     {
       id: 'benchmarking',
       title: 'Benchmarking',
-      blocks: [
-        { type: 'text', lines: 4 },
-        { type: 'figure', label: 'Benchmark results' },
-      ],
+      blocks: [t(3), t(), fig(), t(3), t(), fig('Benchmark results'), t(), { type: 'list', items: 4 }],
     },
     {
       id: 'design-decisions',
       title: 'Design Decisions & Tradeoffs',
       blocks: [
-        { type: 'text', lines: 7 },
-        { type: 'text', lines: 4 },
+        t(3),
+        t(),
+        fig(),
+        t(),
+        t(3),
+        fig(),
+        t(),
+        t(3),
+        { type: 'code', lines: 6 },
+        t(),
+        t(),
+        { type: 'list', items: 3 },
+        t(3),
+        fig(),
       ],
     },
     {
       id: 'future-work',
       title: 'Future Work',
-      blocks: [{ type: 'text', lines: 4 }],
+      blocks: [t(3), t(3), t(3)],
+    },
+    {
+      id: 'references',
+      title: 'References',
+      blocks: [{ type: 'list', items: 8 }],
+    },
+    {
+      id: 'our-team',
+      title: 'Our Team',
+      blocks: [{ type: 'team', members: TEAM_SIZE }],
     },
   ],
 }
@@ -202,8 +244,9 @@ export const api: Page = {
 export const team: Page = {
   id: 'team',
   nav: 'Team',
-  title: 'Team',
-  sections: [{ id: 'members', title: 'Members', blocks: [{ type: 'team', members: 4 }] }],
+  title: 'Our Team',
+  layout: 'team',
+  sections: [{ id: 'members', title: 'Members', blocks: [t(3), { type: 'team', members: TEAM_SIZE }] }],
 }
 
 export const pages: Page[] = [caseStudy, quickStart, api, team]

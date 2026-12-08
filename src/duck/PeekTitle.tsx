@@ -18,7 +18,7 @@ import { KText } from '../components/KText'
 export type PeekSpot = 'start' | 'end' | number
 
 /** Points along a title for ducks rising over a letter, far enough apart to land on different letters. */
-const TOP_SPOTS = [0.5, 0.2, 0.8, 0.35, 0.65, 0.1, 0.9, 0.05, 0.95]
+const TOP_SPOTS = [0.5, 0.2, 0.8, 0.35, 0.65, 0.1, 0.9, 0.05, 0.95, 0.27, 0.43, 0.57, 0.73]
 
 /** A small seeded random generator (mulberry32), so a page's ducks are mixed but stay put between visits. */
 function seededRandom(seed: string): () => number {
@@ -49,7 +49,8 @@ function shuffle<T>(items: T[], random: () => number): T[] {
 export function sectionSpots(pageId: string, count: number): PeekSpot[] {
   const random = seededRandom(pageId)
   const sides: PeekSpot[] = count >= 2 ? ['start', 'end'] : [random() < 0.5 ? 'start' : 'end']
-  const tops = shuffle(TOP_SPOTS, random).slice(0, Math.max(0, count - sides.length))
+  const shuffled = shuffle(TOP_SPOTS, random)
+  const tops = Array.from({ length: Math.max(0, count - sides.length) }, (_, i) => shuffled[i % shuffled.length])
   return shuffle([...sides, ...tops], random)
 }
 

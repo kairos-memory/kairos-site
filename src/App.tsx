@@ -91,7 +91,7 @@ function Hero() {
 
 function PageHead({ page }: { page: Page }) {
   return (
-    <header className="page-head" id="top">
+    <header className={page.layout === 'team' ? 'page-head is-centred' : 'page-head'} id="top">
       <p className="eyebrow">Kairos</p>
       <h1 className="page-title">
         <PeekTitle text={page.title} spot="start" still />
@@ -116,14 +116,21 @@ export function App() {
         </a>
         <div className="topbar-pages">
           {pages.map((p) => (
-            <a key={p.id} href={`#/${p.id}`} className={p.id === page.id ? 'topbar-page is-current' : 'topbar-page'} aria-current={p.id === page.id ? 'page' : undefined}>
+            <a
+              key={p.id}
+              href={`#/${p.id}`}
+              className={p.id === page.id ? 'topbar-page is-current' : 'topbar-page'}
+              aria-current={p.id === page.id ? 'page' : undefined}
+            >
               <KText text={p.nav} />
             </a>
           ))}
         </div>
-        <button type="button" className="menu-toggle" aria-expanded={menuOpen} onClick={() => setMenuOpen((o) => !o)}>
-          <KText text="Sections" />
-        </button>
+        {page.layout !== 'team' && (
+          <button type="button" className="menu-toggle" aria-expanded={menuOpen} onClick={() => setMenuOpen((o) => !o)}>
+            <KText text="Sections" />
+          </button>
+        )}
         <button
           type="button"
           className={duckOn ? 'duck-toggle is-on' : 'duck-toggle'}
@@ -143,38 +150,49 @@ export function App() {
 
       {page === caseStudy ? <Hero /> : <PageHead page={page} />}
 
-      <div className="layout">
-        <aside className={menuOpen ? 'toc is-open' : 'toc'}>
-          <ol>
-            {page.sections.map((s, i) => (
-              <li key={s.id}>
-                <a
-                  href={`#/${page.id}/${s.id}`}
-                  className={s.id === active ? 'is-active' : undefined}
-                  onClick={() => setMenuOpen(false)}
-                >
-                  <span className="toc-num">{String(i + 1).padStart(2, '0')}</span>
-                  <KText text={s.title} />
-                </a>
-              </li>
+      {page.layout === 'team' ? (
+        // The Team page, after the Beekeeper team page: a short intro and the member cards, no sections menu.
+        <main className="team-page" key={page.id}>
+          {page.sections
+            .flatMap((s) => s.blocks)
+            .map((b, j) => (
+              <BlockView key={j} block={b} />
             ))}
-          </ol>
-        </aside>
-
-        <main className="content" key={page.id}>
-          {page.sections.map((s, i) => (
-            <section key={s.id} id={s.id} className="section">
-              <h2 className={spots[i] === 'start' ? 'section-title has-start-duck' : 'section-title'}>
-                <span className="section-num">{String(i + 1).padStart(2, '0')}</span>
-                <PeekTitle text={s.title} spot={spots[i]} />
-              </h2>
-              {s.blocks.map((b, j) => (
-                <BlockView key={j} block={b} />
-              ))}
-            </section>
-          ))}
         </main>
-      </div>
+      ) : (
+        <div className="layout">
+          <aside className={menuOpen ? 'toc is-open' : 'toc'}>
+            <ol>
+              {page.sections.map((s, i) => (
+                <li key={s.id}>
+                  <a
+                    href={`#/${page.id}/${s.id}`}
+                    className={s.id === active ? 'is-active' : undefined}
+                    onClick={() => setMenuOpen(false)}
+                  >
+                    <span className="toc-num">{String(i + 1).padStart(2, '0')}</span>
+                    <KText text={s.title} />
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </aside>
+
+          <main className="content" key={page.id}>
+            {page.sections.map((s, i) => (
+              <section key={s.id} id={s.id} className="section">
+                <h2 className={spots[i] === 'start' ? 'section-title has-start-duck' : 'section-title'}>
+                  <span className="section-num">{String(i + 1).padStart(2, '0')}</span>
+                  <PeekTitle text={s.title} spot={spots[i]} />
+                </h2>
+                {s.blocks.map((b, j) => (
+                  <BlockView key={j} block={b} />
+                ))}
+              </section>
+            ))}
+          </main>
+        </div>
+      )}
 
       <footer className="footer">
         <img src={logo} alt="Kairos" className="brand-logo" />
