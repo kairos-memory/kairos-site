@@ -176,9 +176,36 @@ a {
   display: none;
 }
 
+/*
+ * The Kairos Dashboard's star field (AmbientField.tsx), fixed behind everything at the dashboard's strength.
+ * Its star layers slide up at different rates as the page scrolls; the roaming duck's layer comes later in the page,
+ * so it is drawn over the stars.
+ */
+.ambient-field {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+.ambient-backdrop,
+.ambient-layer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+}
+
+.ambient-layer {
+  background-repeat: repeat-y;
+  will-change: transform;
+}
+
 /* --- Hero --- */
 
-/* Page content sits above the roaming duck's layer (see duck.css). */
+/* Page content sits above the star field and the roaming duck's layer (see duck.css). */
 .hero,
 .page-head,
 .layout,
@@ -338,7 +365,7 @@ a {
 
 .toc a.is-active {
   color: var(--k-text);
-  border-left-color: var(--k-action);
+  border-left-color: var(--k-amber);
 }
 
 .toc-num {
@@ -347,7 +374,7 @@ a {
 }
 
 .toc a.is-active .toc-num {
-  color: var(--k-action);
+  color: var(--k-amber);
 }
 
 /* --- Sections --- */

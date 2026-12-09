@@ -7,6 +7,7 @@ import { useEffect, useMemo, useState } from 'react'
 
 import logo from './assets/kairos-logo.png'
 import duckHead from './assets/duck-head.png'
+import { AmbientField } from './components/AmbientField'
 import { BlockView } from './components/Blocks'
 import { KText } from './components/KText'
 import { caseStudy, pages, type Page } from './content/pages'
@@ -119,6 +120,7 @@ export function App() {
 
   return (
     <>
+      <AmbientField />
       <nav className="topbar">
         <a href="#/" className="brand">
           <img src={logo} alt="Kairos" className="brand-logo" />
@@ -177,7 +179,11 @@ export function App() {
                   <a
                     href={`#/${page.id}/${s.id}`}
                     className={s.id === active ? 'is-active' : undefined}
-                    onClick={() => setMenuOpen(false)}
+                    onClick={(e) => {
+                      setMenuOpen(false)
+                      // Same address as now: no hashchange fires, so scroll to the section here.
+                      if (window.location.hash === e.currentTarget.hash) document.getElementById(s.id)?.scrollIntoView()
+                    }}
                   >
                     <span className="toc-num">{String(i + 1).padStart(2, '0')}</span>
                     <KText text={s.title} />
