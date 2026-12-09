@@ -1,7 +1,7 @@
 /* Duck animations and placements. */
 
 /*
- * Height of the roaming duck (Duck.tsx). Kept a little bigger than the duck in the top bar logo
+ * Height of the roaming duck (RoamingDuck.tsx). Kept a little bigger than the duck in the top bar logo
  * (about 28px), so it reads as the same mascot out for a walk.
  */
 :root {
@@ -51,8 +51,58 @@
   transition: transform 0.12s ease;
 }
 
-.roaming-duck .duck {
+/*
+ * The logo kit's duck standing up: its body (duck-figure.svg, 304x514) over its feet (DuckFeet.tsx, drawn in the
+ * same box), standing on the point under its feet. Standing makes it taller than the sitting mascot, so it is
+ * drawn a little taller to keep its head and body the same size.
+ */
+.roaming-duck-body {
+  position: relative;
+  height: calc(var(--duck-size) * 1.15);
+  width: calc(var(--duck-size) * 1.15 * 304 / 514);
+  transform-origin: 50% 100%;
   filter: drop-shadow(0 6px 10px rgb(0 0 0 / 35%));
+}
+
+.roaming-duck-img,
+.duck-feet {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  user-select: none;
+}
+
+/* Standing feet unless walking; walking swaps two steps (left foot down, then right) in time with the waddle. */
+.duck-feet-walk-a,
+.duck-feet-walk-b,
+.roaming-duck.is-walk .duck-feet-stand {
+  display: none;
+}
+
+.roaming-duck.is-walk .duck-feet-walk-a,
+.roaming-duck.is-walk .duck-feet-walk-b {
+  display: inline;
+  animation: duck-step 0.64s step-end infinite;
+}
+
+/* Each step shows while the duck leans onto its planted foot (the waddle's lean peaks every 0.32s). */
+.roaming-duck.is-walk .duck-feet-walk-a {
+  animation-delay: -0.16s;
+}
+
+.roaming-duck.is-walk .duck-feet-walk-b {
+  animation-delay: -0.48s;
+}
+
+@keyframes duck-step {
+  0% {
+    visibility: visible;
+  }
+  50% {
+    visibility: hidden;
+  }
 }
 
 .roaming-duck-shadow {
@@ -72,76 +122,58 @@
   opacity: 0;
 }
 
-/* Walking: feet step in turn. */
-.duck-foot {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: step 0.32s ease-in-out infinite alternate;
-}
-
-.duck-foot-b {
-  animation-delay: -0.32s;
-}
-
-@keyframes step {
-  from {
-    transform: translate(-3px, 0);
-  }
-  to {
-    transform: translate(3px, -5px);
-  }
-}
-
-/* Walking waddle, like a penguin: the whole duck tilts left and right on its feet, in step with them. */
-.duck-bob {
-  transform-box: view-box;
-  transform-origin: 60px 130px;
+/* Walking waddle, like a penguin: the duck rocks from foot to foot with a little hop. */
+.roaming-duck.is-walk .roaming-duck-body {
   animation: waddle 0.32s ease-in-out infinite alternate;
 }
 
 @keyframes waddle {
   from {
-    transform: rotate(-10deg);
+    transform: rotate(-9deg);
+  }
+  50% {
+    transform: translateY(-3px);
   }
   to {
-    transform: rotate(10deg);
+    transform: rotate(9deg);
   }
 }
 
-/* Running (off screen, catching up): the same steps and waddle, quicker. */
-.roaming-duck.is-running .duck-foot,
-.roaming-duck.is-running .duck-bob {
+/* Running (off screen, catching up): the same waddle and steps, twice as quick. */
+.roaming-duck.is-running .roaming-duck-body {
   animation-duration: 0.16s;
 }
 
-.roaming-duck.is-running .duck-foot-b {
-  animation-delay: -0.16s;
+.roaming-duck.is-running .duck-feet-walk-a,
+.roaming-duck.is-running .duck-feet-walk-b {
+  animation-duration: 0.32s;
 }
 
-/* Flying: wings beat. */
-.duck-wing-l.is-flapping {
-  animation: flap-l 0.16s ease-in-out infinite alternate;
+.roaming-duck.is-running .duck-feet-walk-a {
+  animation-delay: -0.08s;
 }
 
-.duck-wing-r.is-flapping {
-  animation: flap-r 0.16s ease-in-out infinite alternate;
+.roaming-duck.is-running .duck-feet-walk-b {
+  animation-delay: -0.24s;
 }
 
-@keyframes flap-l {
+/* Jumping: stretched tall, leaning into the leap. */
+.roaming-duck.is-jump .roaming-duck-body {
+  transform: rotate(8deg) scale(0.94, 1.08);
+  transition: transform 0.12s ease;
+}
+
+/* Flying: leaning forward and fluttering. */
+.roaming-duck.is-fly .roaming-duck-body {
+  animation: flutter 0.16s ease-in-out infinite alternate;
+}
+
+@keyframes flutter {
   from {
-    transform: rotate(40deg);
+    transform: rotate(14deg) translateY(0);
   }
   to {
-    transform: rotate(150deg);
-  }
-}
-
-@keyframes flap-r {
-  from {
-    transform: rotate(-40deg);
-  }
-  to {
-    transform: rotate(-150deg);
+    transform: rotate(20deg) translateY(-3px);
   }
 }
 
@@ -152,8 +184,6 @@
  * between letters show it.
  *  - right/left: a zero-width anchor beside the last or first letter, on the baseline. The duck sits on
  *    the baseline with part of it behind that letter.
- *  - top: the anchor sits on the baseline just after a letter; the duck is centred over that letter
- *    (--half, its half-width) and stands with its eyes just above the letter's top (--ascent).
  * Section-title ducks always show behind the letters and slide out over 2 seconds once the title is on
  * screen; a page's main title duck (.is-still) is always peeking and never moves.
  */
@@ -223,34 +253,19 @@
   transition: none;
 }
 
-/*
- * Over a letter: starts with the top of its head at the letter's top, and rises until its eyes show.
- * Anything below the baseline is cut off, so it never hangs into the text under the title.
- */
-.title-peek-top .title-peek-clip {
-  --box-bottom: calc(var(--ascent, 0.7em) - 0.03em - var(--peek-h) * 0.5);
-  bottom: var(--box-bottom);
-  clip-path: inset(-10em -10em calc(-1 * var(--box-bottom)) -10em);
-  /* The anchor sits after the title's letter-spacing, so step back over it to centre on the letter. */
-  left: calc(-1 * var(--title-tracking, 0em) - var(--half, 0.3em));
-  transform: translateX(-50%);
-}
-
-.title-peek-top img {
-  left: 0;
-  transform: translateY(50%);
-}
-
-.title-peek-top.is-peeking img {
-  transform: translateY(0);
-}
-
 @media (prefers-reduced-motion: reduce) {
   .duck *,
   .duck,
+  .roaming-duck-body,
+  .duck-feet *,
   .title-peek-clip,
   .title-peek img {
     animation: none !important;
     transition: none !important;
+  }
+
+  /* Without the steps, a walking duck keeps its left foot down. */
+  .roaming-duck.is-walk .duck-feet-walk-b {
+    display: none;
   }
 }

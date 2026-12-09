@@ -5,7 +5,7 @@
  */
 import { useEffect, useMemo, useState } from 'react'
 
-import logo from './assets/kairos-logo.png'
+import logo from './assets/kairos-logo.svg'
 import duckHead from './assets/duck-head.png'
 import { AmbientField } from './components/AmbientField'
 import { BlockView } from './components/Blocks'
@@ -74,7 +74,7 @@ function Hero() {
           {/* On the baseline, just after the K. */}
           <span className="hero-anchor">
             <span className="hero-hider">
-              <Duck pose="peek" />
+              <Duck />
             </span>
           </span>
           <KText text={caseStudy.title.slice(1)} />

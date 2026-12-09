@@ -13,8 +13,12 @@
  */
 import { useEffect, useRef, useState } from 'react'
 
-import { Duck, type DuckPose } from './Duck'
+import duckFigure from '../assets/duck-figure.svg'
+import { DuckFeet } from './DuckFeet'
 import { catchUpSpeed, click, createMotion, step, WALK_SPEED, walkToward, type Motion } from './duckMotion'
+
+/** What the duck is doing; duck.css animates the standing duck for each. */
+type DuckPose = 'stand' | 'walk' | 'jump' | 'fly'
 
 const EDGE_GAP = 12
 /** Keep the walking pose this long after the last step, so steady scrolling reads as one walk. */
@@ -171,7 +175,10 @@ export function RoamingDuck() {
     <div className={front ? 'duck-layer is-front' : 'duck-layer'} aria-hidden>
       <div ref={el} className={`roaming-duck is-${pose}`}>
         <div className="roaming-duck-flip">
-          <Duck pose={pose} />
+          <div className="roaming-duck-body">
+            <DuckFeet />
+            <img src={duckFigure} alt="" className="roaming-duck-img" draggable={false} />
+          </div>
         </div>
         <div className="roaming-duck-shadow" />
       </div>

@@ -63,7 +63,7 @@ a {
   flex-shrink: 0;
 }
 
-/* The kit's colour-on-dark logo (transparent background): duck plus white wordmark. */
+/* The revised Kairos logo (kairos-logo-revised.svg, cropped, transparent background): duck against the k. */
 .brand-logo {
   display: block;
   height: 32px;
@@ -490,10 +490,6 @@ a {
 .frame-art {
   position: relative;
   aspect-ratio: 16 / 9;
-  background-image:
-    linear-gradient(color-mix(in srgb, var(--k-line) 35%, transparent) 1px, transparent 1px),
-    linear-gradient(90deg, color-mix(in srgb, var(--k-line) 35%, transparent) 1px, transparent 1px);
-  background-size: 28px 28px;
 }
 
 .figure figcaption,
