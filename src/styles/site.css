@@ -1,0 +1,786 @@
+/* Case study page styles. Colours and fonts come from tokens.css (copied from the Kairos dashboard). */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 80px;
+}
+
+html,
+body {
+  margin: 0;
+  background: var(--k-bg);
+  color: var(--k-text);
+  font: 500 17px/1.7 var(--k-font-sans);
+  color-scheme: dark;
+}
+
+body {
+  /* The duck layer (duck.css) is positioned against the whole page. */
+  position: relative;
+  background:
+    radial-gradient(900px 500px at 85% -10%, rgb(118 216 255 / 9%), transparent 70%),
+    radial-gradient(700px 500px at -10% 30%, rgb(231 160 135 / 7%), transparent 70%),
+    var(--k-bg);
+  overflow-x: hidden;
+}
+
+a {
+  color: inherit;
+}
+
+:focus:not(:focus-visible) {
+  outline: none;
+}
+
+:focus-visible {
+  outline: 2px solid var(--k-cyan);
+  outline-offset: 3px;
+}
+
+/* --- Top bar --- */
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 10px var(--k-gutter);
+  background: color-mix(in srgb, var(--k-panel) 80%, transparent);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid color-mix(in srgb, var(--k-line) 60%, transparent);
+}
+
+.brand {
+  display: flex;
+  flex-shrink: 0;
+}
+
+/* The revised Kairos logo (kairos-logo-revised.svg, cropped, transparent background): duck against the k. */
+.brand-logo {
+  display: block;
+  height: 32px;
+  width: auto;
+}
+
+.topbar-pages {
+  display: flex;
+  gap: 4px;
+  margin-right: auto;
+  margin-left: 12px;
+}
+
+.topbar-page {
+  font: 600 14px var(--k-font-sans);
+  color: var(--k-muted);
+  text-decoration: none;
+  padding: 6px 12px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.topbar-page:hover {
+  color: var(--k-text);
+}
+
+.topbar-page.is-current {
+  color: var(--k-text);
+  background: var(--k-raised);
+}
+
+/* Roaming duck on/off switch. */
+.duck-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font: 600 14px var(--k-font-sans);
+  color: var(--k-muted);
+  background: none;
+  border: 1px solid var(--k-line);
+  border-radius: 999px;
+  padding: 4px 8px 4px 6px;
+  cursor: pointer;
+}
+
+.duck-toggle:hover {
+  color: var(--k-text);
+  border-color: var(--k-muted);
+}
+
+.duck-toggle-icon {
+  width: 22px;
+  height: 22px;
+  opacity: 0.55;
+  transition: opacity 0.15s ease;
+}
+
+.duck-toggle.is-on .duck-toggle-icon {
+  opacity: 1;
+}
+
+.duck-toggle-switch {
+  position: relative;
+  width: 28px;
+  height: 16px;
+  border-radius: 999px;
+  background: var(--k-line);
+  transition: background 0.15s ease;
+}
+
+.duck-toggle-switch::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--k-text);
+  transition: transform 0.15s ease;
+}
+
+.duck-toggle.is-on .duck-toggle-switch {
+  background: var(--k-amber);
+}
+
+.duck-toggle.is-on .duck-toggle-switch::after {
+  transform: translateX(12px);
+}
+
+.topbar-link,
+.menu-toggle {
+  font: 600 14px var(--k-font-sans);
+  color: var(--k-muted);
+  text-decoration: none;
+  background: none;
+  border: 1px solid var(--k-line);
+  border-radius: 999px;
+  padding: 6px 14px;
+  cursor: pointer;
+}
+
+.topbar-link:hover,
+.menu-toggle:hover {
+  color: var(--k-text);
+  border-color: var(--k-muted);
+}
+
+.menu-toggle {
+  display: none;
+}
+
+/*
+ * The Kairos Dashboard's star field (AmbientField.tsx), fixed behind everything at the dashboard's strength.
+ * Its star layers slide up at different rates as the page scrolls; the roaming duck's layer comes later in the page,
+ * so it is drawn over the stars.
+ */
+.ambient-field {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+.ambient-backdrop,
+.ambient-layer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+}
+
+.ambient-layer {
+  background-repeat: repeat-y;
+  will-change: transform;
+}
+
+/* --- Hero --- */
+
+/* Page content sits above the star field and the roaming duck's layer (see duck.css). */
+.hero,
+.page-head,
+.layout,
+.footer {
+  position: relative;
+  z-index: 1;
+}
+
+.hero {
+  min-height: calc(100svh - 59px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 80px var(--k-gutter) 60px;
+  max-width: 1280px;
+  margin: 0 auto;
+}
+
+.eyebrow {
+  margin: 0;
+  font: 400 15px var(--k-font-mono);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--k-cyan);
+}
+
+.hero-title {
+  margin: 0.2em 0 0.15em;
+  font-weight: 900;
+  font-size: clamp(88px, 21vw, 290px);
+  line-height: 0.9;
+  --title-tracking: 0em;
+  letter-spacing: var(--title-tracking);
+  /* A stacking context, so the peeking duck (z-index -1) hides behind the letters. */
+  isolation: isolate;
+}
+
+/* A zero-size anchor on the baseline, right after the K (its advance, --k-advance, is measured below). */
+.hero-anchor {
+  position: relative;
+  display: inline-block;
+  width: 0;
+  height: 0;
+}
+
+/*
+ * The duck hiding behind the K: it stands on the baseline with its body hidden behind the K's upright
+ * stroke, leaning left so its head sticks out past the letter's left edge. z-index -1 puts it behind the
+ * glyph (.hero-title is its stacking context). It holds still.
+ * The title is set like the logo's wordmark: lowercase, Montserrat Black, natural spacing. Its k:
+ * advance 0.701em, upright stroke from 0.05em to 0.276em (centre 0.163em).
+ */
+.hero-hider {
+  --duck-size: clamp(36px, 0.26em, 72px);
+  position: absolute;
+  z-index: -1;
+  left: calc(0.163em - 0.701em - var(--title-tracking, 0em));
+  bottom: 0;
+  letter-spacing: 0;
+  line-height: 0;
+  transform-origin: 50% 100%;
+  transform: translateX(-50%) rotate(-36deg);
+}
+
+/* Mirrored so the duck looks left, out past the letter. */
+.hero-hider .duck {
+  transform: scaleX(-1);
+}
+
+/* Mirroring puts this wing on the far side, where it would poke out through the K's notch. */
+.hero-hider .duck-wing-l {
+  display: none;
+}
+
+/* Other pages: a smaller title in place of the hero. */
+.page-head.is-centred {
+  text-align: center;
+}
+
+.page-head {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 96px var(--k-gutter) 24px;
+}
+
+.page-title {
+  margin: 0.15em 0 0;
+  font-weight: 900;
+  font-size: clamp(48px, 9vw, 120px);
+  line-height: 1;
+  --title-tracking: 0em;
+  letter-spacing: var(--title-tracking);
+  isolation: isolate;
+  /* Room for the duck beside the first letter. */
+  padding-left: 0.5em;
+}
+
+.hero-tagline {
+  max-width: 560px;
+  margin-bottom: 36px;
+}
+
+.cta {
+  align-self: flex-start;
+  font: 700 15px var(--k-font-sans);
+  color: var(--k-action-ink);
+  background: var(--k-action);
+  border-radius: 999px;
+  padding: 14px 26px;
+  text-decoration: none;
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+
+.cta:hover {
+  transform: translateY(-2px);
+  background: color-mix(in srgb, var(--k-action) 85%, white);
+}
+
+/* --- Layout --- */
+
+.layout {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 760px);
+  gap: 64px;
+  justify-content: center;
+  padding: 0 var(--k-gutter) 120px;
+}
+
+.toc {
+  position: sticky;
+  top: 90px;
+  align-self: start;
+}
+
+.toc ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-left: 1px solid var(--k-line);
+}
+
+.toc a {
+  display: flex;
+  gap: 10px;
+  padding: 6px 14px;
+  margin-left: -1px;
+  border-left: 2px solid transparent;
+  color: var(--k-muted);
+  font-size: 14px;
+  text-decoration: none;
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+.toc a:hover {
+  color: var(--k-text);
+}
+
+.toc a.is-active {
+  color: var(--k-text);
+  border-left-color: var(--k-amber);
+}
+
+.toc-num {
+  font-family: var(--k-font-mono);
+  color: var(--k-line);
+}
+
+.toc a.is-active .toc-num {
+  color: var(--k-amber);
+}
+
+/* --- Sections --- */
+
+.section {
+  padding-top: 72px;
+}
+
+.section > * + * {
+  margin-top: 28px;
+}
+
+.section-title {
+  display: flex;
+  align-items: baseline;
+  gap: 18px;
+  margin: 0;
+  font-weight: 900;
+  font-size: clamp(34px, 5vw, 56px);
+  line-height: 1.05;
+  --title-tracking: 0em;
+  letter-spacing: var(--title-tracking);
+  isolation: isolate;
+}
+
+/* Room for a duck peeking out past the first letter, clear of the section number. */
+.section-title.has-start-duck {
+  gap: 0.75em;
+}
+
+.section-num {
+  font: 400 16px var(--k-font-mono);
+  color: var(--k-action);
+  letter-spacing: 0;
+}
+
+.section-title-text {
+  position: relative;
+}
+
+.prose {
+  margin: 0;
+}
+
+/*
+ * The wordmark's amber dot over every 'i' (KText.tsx measures the stem and sets the dot's box). The real
+ * 'i' turns transparent; ::before draws a dotless 'ı' in its place (line-height set to the font's own
+ * ascent + descent, so its baseline lands on the i's), and ::after draws the dot.
+ */
+.kai-i {
+  position: relative;
+}
+
+.ktext.is-measured .kai-i {
+  -webkit-text-fill-color: transparent;
+}
+
+.ktext.is-measured .kai-i::before {
+  content: 'ı';
+  position: absolute;
+  top: 0;
+  left: 0;
+  line-height: var(--i-box);
+  -webkit-text-fill-color: currentColor;
+  pointer-events: none;
+}
+
+.ktext.is-measured .kai-i::after {
+  content: '';
+  position: absolute;
+  left: var(--dot-left);
+  bottom: var(--dot-bottom);
+  width: var(--dot-width);
+  height: var(--dot-height);
+  background: var(--k-amber);
+  pointer-events: none;
+}
+
+/* --- Placeholders (text and visuals still to be written) --- */
+
+.placeholder {
+  display: grid;
+  gap: 13px;
+  padding: 4px 0;
+}
+
+.placeholder-line {
+  display: block;
+  height: 11px;
+  border-radius: 6px;
+  background: linear-gradient(90deg, var(--k-raised), color-mix(in srgb, var(--k-line) 70%, var(--k-raised)), var(--k-raised));
+  background-size: 200% 100%;
+  animation: shimmer 2.4s ease-in-out infinite;
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: 100% 0;
+  }
+  100% {
+    background-position: -100% 0;
+  }
+}
+
+.frame {
+  margin: 0;
+  border: 1px solid var(--k-line);
+  border-radius: 14px;
+  background: var(--k-panel);
+  overflow: hidden;
+}
+
+.frame-art {
+  position: relative;
+  aspect-ratio: 16 / 9;
+}
+
+.figure figcaption,
+.slideshow-label {
+  font: 400 13px var(--k-font-mono);
+  color: var(--k-muted);
+}
+
+.figure figcaption {
+  padding: 12px 16px;
+  border-top: 1px solid var(--k-line);
+}
+
+/* --- Code samples --- */
+
+.code {
+  display: grid;
+  gap: 12px;
+  padding: 20px 22px;
+  font: 400 14px/1.6 var(--k-font-mono);
+  background: var(--k-raised);
+  overflow-x: auto;
+}
+
+/* --- Lists --- */
+
+.bullets {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding-left: 22px;
+}
+
+.bullets li::marker {
+  color: var(--k-action);
+}
+
+.bullets .placeholder-line {
+  display: inline-block;
+  vertical-align: middle;
+}
+
+.figure-caption-bar {
+  width: 36%;
+  height: 9px;
+}
+
+/* --- Team (after the Beekeeper team page) --- */
+
+.team-page {
+  position: relative;
+  z-index: 1;
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 0 var(--k-gutter) 120px;
+  display: grid;
+  gap: 56px;
+}
+
+/* The intro paragraph, centred under the title. */
+.team-page > .placeholder {
+  width: min(560px, 100%);
+  justify-self: center;
+  justify-items: center;
+}
+
+.team {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 36px 20px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.team-card {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  text-align: center;
+}
+
+.team-photo {
+  display: block;
+  width: min(100%, 180px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--k-raised);
+  border: 1px solid var(--k-line);
+  margin-bottom: 8px;
+}
+
+.team-name {
+  width: 62%;
+  height: 12px;
+}
+
+.team-place {
+  width: 44%;
+  height: 9px;
+}
+
+.team-links {
+  display: flex;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.team-link {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid var(--k-line);
+  color: var(--k-muted);
+}
+
+.team-link svg {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* --- Slideshow --- */
+
+.slideshow-count {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font: 400 15px var(--k-font-mono);
+  color: var(--k-line);
+}
+
+.slideshow-bar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 10px 12px 10px 16px;
+  border-top: 1px solid var(--k-line);
+}
+
+.slideshow-label {
+  margin-right: auto;
+}
+
+.slideshow-dots {
+  display: flex;
+  gap: 8px;
+}
+
+.dot {
+  width: 9px;
+  height: 9px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--k-line);
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.15s ease;
+}
+
+.dot.is-active {
+  background: var(--k-action);
+  transform: scale(1.3);
+}
+
+.slideshow-arrows {
+  display: flex;
+  gap: 6px;
+}
+
+.arrow {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid var(--k-line);
+  background: var(--k-raised);
+  color: var(--k-text);
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.arrow:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.arrow:not(:disabled):hover {
+  border-color: var(--k-action);
+  color: var(--k-action);
+}
+
+/* --- Footer --- */
+
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 28px var(--k-gutter) 120px;
+  border-top: 1px solid var(--k-line);
+  color: var(--k-muted);
+  font-size: 14px;
+}
+
+/* --- Mobile --- */
+
+@media (max-width: 900px) {
+  html {
+    scroll-padding-top: 110px;
+  }
+
+  /* The page links move to a second, scrollable row. */
+  .topbar {
+    flex-wrap: wrap;
+    row-gap: 6px;
+  }
+
+  .brand {
+    margin-right: auto;
+  }
+
+  .brand-logo {
+    height: 28px;
+  }
+
+  /* Kept in the footer; the switch keeps its icon. */
+  .topbar-link,
+  .duck-toggle-label {
+    display: none;
+  }
+
+  /* Room in the gutter for the duck peeking around the K. */
+  .hero-title {
+    padding-left: 0.12em;
+  }
+
+  .topbar-pages {
+    order: 5;
+    flex-basis: 100%;
+    margin: 0 calc(-1 * var(--k-gutter));
+    padding: 0 var(--k-gutter);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+
+  .menu-toggle {
+    display: inline-block;
+  }
+
+  .toc {
+    position: fixed;
+    top: 91px;
+    left: 0;
+    right: 0;
+    z-index: 19;
+    padding: 12px var(--k-gutter) 16px;
+    background: var(--k-panel);
+    border-bottom: 1px solid var(--k-line);
+    display: none;
+  }
+
+  .toc.is-open {
+    display: block;
+  }
+
+  .slideshow-label {
+    display: none;
+  }
+
+  .slideshow-bar {
+    justify-content: space-between;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .placeholder-line {
+    animation: none;
+  }
+}
