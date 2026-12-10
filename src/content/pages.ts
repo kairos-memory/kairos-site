@@ -30,8 +30,12 @@ export interface Page {
   /** Its name in the top bar. */
   nav: string
   title: string
-  /** 'team': a short intro and member cards, without the sections menu. */
-  layout?: 'sections' | 'team'
+  /** The header's button label; it links to the first section. */
+  cta?: string
+  /** A short summary for this page's card on the home page. */
+  summary?: string
+  /** 'team': a short intro and member cards, without the sections menu. 'home': the landing page's overview. */
+  layout?: 'sections' | 'team' | 'home'
   sections: Section[]
 }
 
@@ -48,6 +52,9 @@ const fig = (label?: string): Block => ({ type: 'figure', label })
 export const caseStudy: Page = {
   id: 'case-study',
   nav: 'Case Study',
+  cta: 'Read the case study',
+  summary:
+    'AI applications forget what they learned once a conversation ends. Kairos is our answer: a self-hosted service that turns conversations and documents into a temporal knowledge graph, built on Graphiti and Neo4j, with PostgreSQL for identity and configuration. The case study covers the problem, the options we weighed, the architecture, benchmarks, and the tradeoffs we made along the way.',
   /** Lowercase, like the logo's wordmark. */
   title: 'kairos',
   sections: [
@@ -159,6 +166,8 @@ export const caseStudy: Page = {
 export const quickStart: Page = {
   id: 'guides',
   nav: 'Quick Start',
+  cta: 'Start installing',
+  summary: 'Install Kairos, connect the Python SDK or the MCP server, and save your first memory.',
   title: 'Quick Start Guide',
   sections: [
     {
@@ -202,6 +211,8 @@ export const quickStart: Page = {
 export const api: Page = {
   id: 'api',
   nav: 'API',
+  cta: 'See the endpoints',
+  summary: 'The HTTP API for graphs, memories and search, with authentication and errors.',
   title: 'API',
   sections: [
     {
@@ -251,8 +262,25 @@ export const team: Page = {
   id: 'team',
   nav: 'Team',
   title: 'Our Team',
+  summary: 'The people who built Kairos.',
   layout: 'team',
   sections: [{ id: 'members', title: 'Members', blocks: [t(3), { type: 'team', members: TEAM_SIZE }] }],
 }
 
+/** The pages in the top bar, in order. */
 export const pages: Page[] = [caseStudy, quickStart, api, team]
+
+/** The landing page (#/): what Kairos is, and a card for each page above. Not in the top bar; the logo links here. */
+export const home: Page = {
+  id: 'home',
+  nav: 'Home',
+  title: 'kairos',
+  layout: 'home',
+  sections: [],
+}
+
+/** What Kairos is, for the home page's header. */
+export const TAGLINE = {
+  lead: 'Self-hosted memory infrastructure for AI applications.',
+  body: 'Turn conversations and documents into a temporal knowledge graph, retrieve relevant context, and track how facts change over time.',
+}

@@ -30,13 +30,69 @@
   --k-font-mono: 'IBM Plex Mono', monospace;
   --k-font-serif: 'Instrument Serif', serif;
 
+  /* Site palette (v2): a wider set of accents. Each page owns one (--k-page-accent, below); the rest cycle through sections. */
+  --k-teal: #2fd6b5;
+  --k-coral: #ff6b6b;
+  --k-purple: #a68bff;
+  --k-sky: #5cb8ff;
+  --k-pink: #ff8fc7;
+  --k-lime: #b8e05a;
+  --k-page-accent: var(--k-amber);
+  /* The accent as text (the page's name under the wordmark): darkened in light mode so it reads on white. */
+  --k-page-accent-text: var(--k-page-accent);
+  /* Text on an accent fill. */
+  --k-accent-ink: #0b0f16;
+
   --k-radius: 5px;
+  /* Buttons are squared off, not pills. */
+  --k-radius-button: 3px;
   --k-radius-small: 4px;
   --k-gutter: 20px;
+}
+
+/* Each page's own colour, for anything marked with data-page-colour (header squares, home page cards). */
+[data-page-colour='case-study'] {
+  --page-colour: var(--k-amber);
+}
+
+[data-page-colour='guides'] {
+  --page-colour: var(--k-teal);
+}
+
+[data-page-colour='api'] {
+  --page-colour: var(--k-coral);
+}
+
+[data-page-colour='team'] {
+  --page-colour: var(--k-purple);
+}
+
+:root[data-page='guides'] {
+  --k-page-accent: var(--k-teal);
+}
+
+:root[data-page='api'] {
+  --k-page-accent: var(--k-coral);
+}
+
+:root[data-page='team'] {
+  --k-page-accent: var(--k-purple);
 }
 
 @media (max-width: 580px) {
   :root {
     --k-gutter: 14px;
   }
+}
+
+/* Light mode (the theme switch in the top bar): a white page; the page accents stay, with darker text versions. */
+:root[data-theme='light'] {
+  --k-bg: #ffffff;
+  --k-panel: #f4f6f9;
+  --k-raised: #e8ecf1;
+  --k-line: #d2d9e3;
+  --k-text: #121821;
+  --k-muted: #4e5a6b;
+  --k-cyan: #0b78a8;
+  --k-page-accent-text: color-mix(in srgb, var(--k-page-accent) 62%, black);
 }
