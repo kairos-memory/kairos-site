@@ -1,4 +1,11 @@
 import '@fontsource/ibm-plex-mono/400.css'
+import '@fontsource/instrument-serif/400.css'
+import '@fontsource/instrument-serif/400-italic.css'
+import '@fontsource/manrope/400.css'
+import '@fontsource/manrope/500.css'
+import '@fontsource/oswald/300.css'
+import '@fontsource/oswald/500.css'
+import '@fontsource/unbounded/900.css'
 import './styles/site.css'
 import './styles/visuals.css'
 

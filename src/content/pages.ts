@@ -48,8 +48,8 @@ export interface Page {
   /** Its name in the top bar. */
   nav: string
   title: string
-  /** The header's button label; it links to the first section. */
-  cta?: string
+  /** One section at a time, each at its own address, with a breadcrumb and links to the previous and next. */
+  paged?: boolean
   /** A line under the page's name in the header. */
   tagline?: string
   /** A short summary for this page's card on the home page. */
@@ -72,7 +72,7 @@ const md = (source: string): Block[] => [{ type: 'markdown', source }]
 export const caseStudy: Page = {
   id: 'case-study',
   nav: 'Case Study',
-  cta: 'Read the case study',
+  paged: true,
   tagline: 'Kairos is an open-source, self-hosted memory system built around bi-temporal knowledge graphs.',
   summary:
     'Why AI applications forget, how memory systems try to fix it, and how we built Kairos on a bi-temporal knowledge graph: its architecture, a walkthrough, benchmarks, and the design decisions behind it.',
@@ -102,7 +102,6 @@ export const caseStudy: Page = {
 export const quickStart: Page = {
   id: 'guides',
   nav: 'Quick Start',
-  cta: 'Start installing',
   summary:
     'Run Kairos on your own host with Docker Compose, sign in to the dashboard and invite developers, then connect an application through the Python SDK or an agent through the MCP server, and save your first memory.',
   title: 'Quick Start Guide',
@@ -118,7 +117,6 @@ export const quickStart: Page = {
 export const api: Page = {
   id: 'api',
   nav: 'API',
-  cta: 'See the endpoints',
   summary:
     'The HTTP API behind the SDK and the MCP server: API keys and admin tokens, user and shared graphs, ingestion configs, episodes with retry and delete, search presets, context blocks and error codes.',
   title: 'API',

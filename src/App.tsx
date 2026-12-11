@@ -9,7 +9,7 @@ import logo from './assets/kairos-logo.svg'
 import logoLight from './assets/kairos-logo-light.svg'
 import { BlockView } from './components/Blocks'
 import { useThemeToggle } from './components/useThemeToggle'
-import { caseStudy, home, pages, TAGLINE, type Page } from './content/pages'
+import { caseStudy, home, pages, TAGLINE, type Page, type Section } from './content/pages'
 import { GraphScene } from './visuals/scenes'
 import { VisualFigure } from './visuals/Visual'
 
@@ -30,11 +30,19 @@ function useRoute() {
     window.addEventListener('hashchange', onHash)
     return () => window.removeEventListener('hashchange', onHash)
   }, [])
-  // After the page renders, go to the linked section, or to the top of a newly opened page.
+  // After the page renders, go to the linked section, or to the top of a newly opened page. A paged page shows one
+  // section at a time under the same header, so it only scrolls when the reader is already below the section's start.
   useEffect(() => {
     const target = route.section && document.getElementById(route.section)
-    if (target) target.scrollIntoView()
-    else window.scrollTo({ top: 0, behavior: 'instant' })
+    if (!target) window.scrollTo({ top: 0, behavior: 'instant' })
+    else if (!route.page.paged) target.scrollIntoView()
+    else {
+      // Bring the breadcrumb back into view, just under the top bar, when the reader is below it.
+      const content = target.closest('.content') ?? target
+      const bar = document.querySelector('.topbar')?.getBoundingClientRect().height ?? 0
+      const top = content.getBoundingClientRect().top - bar - 24
+      if (top < 0) window.scrollBy({ top, behavior: 'instant' })
+    }
   }, [route])
   return route
 }
@@ -72,19 +80,13 @@ function Masthead({ page }: { page: Page }) {
     <header className="masthead" id="top">
       <h1 className="masthead-title" aria-label={`Kairos ${page.nav}`}>
         <svg className="masthead-word" viewBox="0 0 1000 140" preserveAspectRatio="none" aria-hidden>
-          <text x="0" y="140" textLength="1000" lengthAdjust="spacingAndGlyphs">
+          <text x="0" y="137" textLength="1000" lengthAdjust="spacingAndGlyphs">
             KAIROS
           </text>
         </svg>
       </h1>
       <div className="masthead-meta">
-        <p className="meta-label">{page.nav}</p>
         <p className="masthead-tagline">{page.tagline}</p>
-        {page.cta && (
-          <a className="meta-link" href={`#/${page.id}/${page.sections[0].id}`}>
-            {page.cta} →
-          </a>
-        )}
       </div>
     </header>
   )
@@ -102,6 +104,8 @@ function PageHead({ page }: { page: Page }) {
 
 /** The landing page: what Kairos is and where to go, on one screen. */
 function Home() {
+  // The last page hovered in the index keeps its lines drawn until another is hovered.
+  const [lit, setLit] = useState<string | null>(null)
   return (
     <main className="home">
       <ul className="home-strip">
@@ -154,7 +158,12 @@ function Home() {
       </div>
       <nav className="home-index" aria-label="Pages">
         {pages.map((p) => (
-          <a key={p.id} href={`#/${p.id}`} className="home-index-item">
+          <a
+            key={p.id}
+            href={`#/${p.id}`}
+            className={p.id === lit ? 'home-index-item is-lit' : 'home-index-item'}
+            onMouseEnter={() => setLit(p.id)}
+          >
             <span className="home-index-name">{p.nav}</span>
             <span className="home-index-summary">{p.summary}</span>
             <span className="home-index-arrow" aria-hidden>
@@ -167,10 +176,51 @@ function Home() {
   )
 }
 
+/** Where the reader is in a paged page: the trail above the section. */
+function Breadcrumb({ page, section }: { page: Page; section: Section }) {
+  return (
+    <nav className="breadcrumb" aria-label="Breadcrumb">
+      <a href="#/">Kairos</a>
+      <span aria-hidden>/</span>
+      <a href={`#/${page.id}`}>{page.nav}</a>
+      <span aria-hidden>/</span>
+      <span aria-current="page">{section.title}</span>
+    </nav>
+  )
+}
+
+/** Links to the sections before and after this one, by name. */
+function Pager({ page, index }: { page: Page; index: number }) {
+  const previous = page.sections[index - 1]
+  const next = page.sections[index + 1]
+  return (
+    <nav className="pager" aria-label="Sections">
+      {previous ? (
+        <a className="pager-link is-previous" href={`#/${page.id}/${previous.id}`}>
+          <span className="pager-label">← Previous</span>
+          <span className="pager-title">{previous.title}</span>
+        </a>
+      ) : (
+        <span />
+      )}
+      {next && (
+        <a className="pager-link is-next" href={`#/${page.id}/${next.id}`}>
+          <span className="pager-label">Next →</span>
+          <span className="pager-title">{next.title}</span>
+        </a>
+      )}
+    </nav>
+  )
+}
+
 export function App() {
-  const { page } = useRoute()
-  const ids = useMemo(() => page.sections.map((s) => s.id), [page])
-  const active = useActiveSection(ids)
+  const { page, section } = useRoute()
+  // A paged page shows one section at a time: the one in the address, or its first.
+  const pageIndex = page.paged ? Math.max(0, page.sections.findIndex((s) => s.id === section)) : -1
+  const shown = page.paged ? [page.sections[pageIndex]] : page.sections
+  const ids = useMemo(() => (page.paged ? [] : page.sections.map((s) => s.id)), [page])
+  const observed = useActiveSection(ids)
+  const active = page.paged ? page.sections[pageIndex].id : observed
   const [menuOpen, setMenuOpen] = useState(false)
   useLayoutEffect(() => {
     document.documentElement.dataset.page = page.id
@@ -272,7 +322,8 @@ export function App() {
               </aside>
 
               <main className="content" key={page.id}>
-                {page.sections.map((s) => (
+                {page.paged && <Breadcrumb page={page} section={shown[0]} />}
+                {shown.map((s) => (
                   <section key={s.id} id={s.id} className="section">
                     <h2 className="section-title">{s.title}</h2>
                     {s.blocks.map((b, j) => (
@@ -280,6 +331,7 @@ export function App() {
                     ))}
                   </section>
                 ))}
+                {page.paged && <Pager page={page} index={pageIndex} />}
               </main>
             </div>
           )}
