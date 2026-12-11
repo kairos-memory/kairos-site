@@ -1,8 +1,0 @@
-/* Montserrat, the Kairos logo kit's typeface (SIL Open Font License: src/assets/fonts/OFL.txt). */
-@font-face {
-  font-family: Montserrat;
-  src: url('../assets/fonts/Montserrat-Variable.ttf') format('truetype');
-  font-weight: 100 900;
-  font-style: normal;
-  font-display: swap;
-}

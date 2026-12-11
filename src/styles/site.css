@@ -1,4 +1,30 @@
-/* Case study page styles. Colours and fonts come from tokens.css (copied from the Kairos dashboard). */
+/*
+ * V3: an editorial, research-paper design. Times-style serif for reading, a small mono for labels, ink on paper,
+ * and thin rules instead of boxes. Light by default; dark swaps paper and ink (<html data-theme>).
+ */
+:root {
+  --paper: #fbfaf7;
+  --ink: #141412;
+  --muted: #6a6862;
+  --rule: #141412;
+  --hair: #d9d6cf;
+  --code-bg: #f2f0ea;
+  --serif: 'Times New Roman', Times, 'Liberation Serif', 'Nimbus Roman', serif;
+  --mono: 'IBM Plex Mono', ui-monospace, Menlo, monospace;
+  --bar-h: 52px;
+  --gutter: clamp(16px, 3vw, 40px);
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  --paper: #131311;
+  --ink: #ecebe6;
+  --muted: #a19f98;
+  --rule: #ecebe6;
+  --hair: #3a3935;
+  --code-bg: #1d1d1a;
+  color-scheme: dark;
+}
 
 *,
 *::before,
@@ -8,1035 +34,846 @@
 
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: 80px;
+  scroll-padding-top: calc(var(--bar-h) + 16px);
 }
 
-html,
 body {
   margin: 0;
-  background: var(--k-bg);
-  color: var(--k-text);
-  font: 500 17px/1.7 var(--k-font-sans);
-  color-scheme: dark;
-}
-
-body {
-  /* The duck layer (duck.css) is positioned against the whole page. */
-  position: relative;
-  background:
-    radial-gradient(900px 500px at 85% -10%, rgb(118 216 255 / 9%), transparent 70%),
-    radial-gradient(700px 500px at -10% 30%, rgb(231 160 135 / 7%), transparent 70%),
-    var(--k-bg);
-  overflow-x: hidden;
-}
-
-/* Light mode: an all-white page, without the star field's glow. */
-:root[data-theme='light'] {
-  color-scheme: light;
-}
-
-:root[data-theme='light'] body {
-  background: var(--k-bg);
-}
-
-:root[data-theme='light'] .ambient-field {
-  display: none;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: 19px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
 }
 
 a {
   color: inherit;
 }
 
-:focus:not(:focus-visible) {
-  outline: none;
+button {
+  font: inherit;
+  color: inherit;
 }
 
-:focus-visible {
-  outline: 2px solid var(--k-cyan);
-  outline-offset: 3px;
+/* Small mono labels, the design's second voice. */
+.meta-label,
+.toc-head,
+.toc-top,
+.topbar-page,
+.topbar-link,
+.theme-toggle,
+.menu-toggle,
+.meta-link {
+  font-family: var(--mono);
+  font-size: 11.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
-/* --- Top bar --- */
+.meta-label {
+  margin: 0;
+  color: var(--muted);
+}
+
+.meta-link {
+  color: var(--ink);
+  text-decoration: none;
+  border-bottom: 1px solid var(--rule);
+  padding-bottom: 2px;
+  white-space: nowrap;
+}
+
+.meta-link:hover {
+  color: var(--muted);
+}
+
+/* ---------- Top bar ---------- */
 
 .topbar {
   position: sticky;
   top: 0;
   z-index: 20;
-  display: flex;
+  height: var(--bar-h);
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
   align-items: center;
   gap: 16px;
-  padding: 10px var(--k-gutter);
-  background: color-mix(in srgb, var(--k-panel) 80%, transparent);
-  backdrop-filter: blur(10px);
-  border-bottom: 1px solid color-mix(in srgb, var(--k-line) 60%, transparent);
+  padding: 0 var(--gutter);
+  background: var(--paper);
+  border-bottom: 1px solid var(--rule);
 }
 
 .brand {
-  display: flex;
-  flex-shrink: 0;
+  font-family: var(--serif);
+  font-size: 24px;
+  letter-spacing: -0.01em;
+  text-decoration: none;
 }
 
-/* The revised Kairos logo (kairos-logo-revised.svg, cropped, transparent background): duck against the k. */
 .brand-logo {
   display: block;
-  height: 32px;
+  height: 30px;
   width: auto;
 }
 
 .topbar-pages {
   display: flex;
-  gap: 4px;
-  margin-right: auto;
-  margin-left: 12px;
+  gap: 28px;
 }
 
-.topbar-page {
-  font: 600 14px var(--k-font-sans);
-  color: var(--k-muted);
+.topbar-page,
+.topbar-link {
   text-decoration: none;
-  padding: 6px 12px;
-  border: 1px solid transparent;
-  border-radius: var(--k-radius-button);
+  color: var(--muted);
+  padding: 4px 0;
+  border-bottom: 1px solid transparent;
   white-space: nowrap;
 }
 
-.topbar-page:hover {
-  color: var(--k-text);
+.topbar-page:hover,
+.topbar-link:hover {
+  color: var(--ink);
 }
 
 .topbar-page.is-current {
-  color: var(--k-accent-ink);
-  background: var(--k-page-accent);
+  color: var(--ink);
+  border-bottom-color: var(--rule);
 }
 
-/* Roaming duck on/off switch. */
-.duck-toggle {
-  display: inline-flex;
+.topbar-tools {
+  display: flex;
+  justify-content: flex-end;
   align-items: center;
-  gap: 8px;
-  font: 600 14px var(--k-font-sans);
-  color: var(--k-muted);
+  gap: 20px;
+}
+
+.theme-toggle,
+.menu-toggle {
   background: none;
-  border: 1px solid var(--k-line);
-  border-radius: var(--k-radius-button);
-  padding: 4px 8px 4px 6px;
+  border: 0;
+  padding: 4px 0;
   cursor: pointer;
+  color: var(--muted);
 }
 
-.duck-toggle:hover {
-  color: var(--k-text);
-  border-color: var(--k-muted);
-}
-
-.duck-toggle-icon {
-  width: 22px;
-  height: 22px;
-  opacity: 0.55;
-  transition: opacity 0.15s ease;
-}
-
-.duck-toggle.is-on .duck-toggle-icon {
-  opacity: 1;
-}
-
-.duck-toggle-switch {
-  position: relative;
-  width: 28px;
-  height: 16px;
-  border-radius: 2px;
-  background: var(--k-line);
-  transition: background 0.15s ease;
-}
-
-.duck-toggle-switch::after {
-  content: '';
-  position: absolute;
-  top: 2px;
-  left: 2px;
-  width: 12px;
-  height: 12px;
-  border-radius: 1px;
-  background: var(--k-text);
-  transition: transform 0.15s ease;
-}
-
-.duck-toggle.is-on .duck-toggle-switch {
-  background: var(--k-amber);
-}
-
-.duck-toggle.is-on .duck-toggle-switch::after {
-  transform: translateX(12px);
-}
-
-.topbar-link,
-.menu-toggle,
-.theme-toggle {
-  font: 600 14px var(--k-font-sans);
-  color: var(--k-muted);
-  text-decoration: none;
-  background: none;
-  border: 1px solid var(--k-line);
-  border-radius: var(--k-radius-button);
-  padding: 6px 14px;
-  cursor: pointer;
-}
-
-.topbar-link:hover,
-.menu-toggle:hover,
-.theme-toggle:hover {
-  color: var(--k-text);
-  border-color: var(--k-muted);
+.theme-toggle:hover,
+.menu-toggle:hover {
+  color: var(--ink);
 }
 
 .menu-toggle {
   display: none;
 }
 
-/* Light/dark switch: an icon and the mode it switches to. */
-.theme-toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
+/* ---------- Masthead: KAIROS across the full width ---------- */
+
+.masthead {
+  padding: 20px var(--gutter) 0;
 }
 
-.theme-toggle-icon {
-  font-size: 15px;
-  line-height: 1;
-}
-
-/*
- * The Kairos Dashboard's star field (AmbientField.tsx), fixed behind everything at the dashboard's strength.
- * Its star layers slide up at different rates as the page scrolls; the roaming duck's layer comes later in the page,
- * so it is drawn over the stars.
- */
-.ambient-field {
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  overflow: hidden;
-  opacity: 0.55;
-  pointer-events: none;
-}
-
-.ambient-backdrop,
-.ambient-layer {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-}
-
-.ambient-layer {
-  background-repeat: repeat-y;
-  will-change: transform;
-}
-
-/* --- Hero --- */
-
-/* Page content sits above the star field and the roaming duck's layer (see duck.css). */
-.hero,
-.layout,
-.footer {
-  position: relative;
-  z-index: 1;
-}
-
-.hero {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  padding: 72px var(--k-gutter) 40px;
-  max-width: 1280px;
-  margin: 0 auto;
-}
-
-/* The case study's opening fills the screen. */
-.hero.is-full {
-  min-height: calc(100svh - 59px);
-  padding: 80px var(--k-gutter) 60px;
-}
-
-/* One faint square per page, in its colour, behind the header's right side; the current page's is larger. */
-.hero-swatches {
-  position: absolute;
-  z-index: -1;
-  top: 12%;
-  right: var(--k-gutter);
-  width: min(36vw, 380px);
-  aspect-ratio: 1;
-  pointer-events: none;
-}
-
-.hero-swatch {
-  position: absolute;
-  width: var(--swatch-size);
-  aspect-ratio: 1;
-  background: var(--page-colour);
-  opacity: 0.14;
-  /* Placed by its centre, so a square grows in place. */
-  transform: translate(-50%, -50%);
-  transition: width 0.3s ease;
-}
-
-/* The scattered layout from before; only the current page's square changes, to the largest size. */
-/* Fainter colours need more strength to show on white. */
-:root[data-theme='light'] .hero-swatch {
-  opacity: 0.3;
-}
-
-.hero-swatch.is-current {
-  width: 34%;
-}
-
-.hero-swatch[data-page-colour='case-study'] {
-  --swatch-size: 22%;
-  left: 22%;
-  top: 20%;
-}
-
-.hero-swatch[data-page-colour='guides'] {
-  --swatch-size: 20%;
-  left: 68%;
-  top: 28%;
-}
-
-.hero-swatch[data-page-colour='api'] {
-  --swatch-size: 15%;
-  left: 33%;
-  top: 60%;
-}
-
-.hero-swatch[data-page-colour='team'] {
-  --swatch-size: 26%;
-  left: 77%;
-  top: 68%;
-}
-
-/* The home page's header: what Kairos is, in place of a page name. */
-.hero-lead {
-  max-width: 820px;
-  font-size: clamp(20px, 2.6vw, 30px);
-  margin-bottom: 14px;
-}
-
-.hero-intro {
-  max-width: 640px;
+.masthead-title {
   margin: 0;
-  color: var(--k-muted);
-}
-
-/* The page's name, under the wordmark, in its accent colour. */
-.hero-category {
-  margin: 0 0 28px;
-  font-weight: 800;
-  font-size: clamp(22px, 3.2vw, 38px);
-  line-height: 1.1;
-  color: var(--k-page-accent-text);
-}
-
-.hero-title {
-  margin: 0.1em 0 0.12em;
-  font-weight: 900;
-  font-size: clamp(88px, 21vw, 290px);
-  line-height: 0.9;
-  --title-tracking: 0em;
-  letter-spacing: var(--title-tracking);
-  /* A stacking context, so the peeking duck (z-index -1) hides behind the letters. */
-  isolation: isolate;
-}
-
-/* A zero-size anchor on the baseline, right after the K (its advance, --k-advance, is measured below). */
-.hero-anchor {
-  position: relative;
-  display: inline-block;
-  width: 0;
-  height: 0;
-}
-
-/*
- * The duck hiding behind the K: it stands on the baseline with its body hidden behind the K's upright
- * stroke, leaning left so its head sticks out past the letter's left edge. z-index -1 puts it behind the
- * glyph (.hero-title is its stacking context). It holds still.
- * The title is set like the logo's wordmark: lowercase, Montserrat Black, natural spacing. Its k:
- * advance 0.701em, upright stroke from 0.05em to 0.276em (centre 0.163em).
- */
-.hero-hider {
-  --duck-size: clamp(36px, 0.26em, 72px);
-  position: absolute;
-  z-index: -1;
-  left: calc(0.163em - 0.701em - var(--title-tracking, 0em));
-  bottom: 0;
-  letter-spacing: 0;
   line-height: 0;
-  transform-origin: 50% 100%;
-  transform: translateX(-50%) rotate(-36deg);
 }
 
-/* Mirrored so the duck looks left, out past the letter. */
-.hero-hider .duck {
-  transform: scaleX(-1);
+.masthead-word {
+  display: block;
+  width: 100%;
+  height: clamp(200px, 44vh, 520px);
+  overflow: visible;
 }
 
-/* Mirroring puts this wing on the far side, where it would poke out through the K's notch. */
-.hero-hider .duck-wing-l {
-  display: none;
+.masthead-word text {
+  font-family: var(--serif);
+  /* Times' capitals are about 0.66em tall: at this size they fill the 140-unit viewBox. */
+  font-size: 212px;
+  fill: var(--ink);
 }
 
-.hero-tagline {
-  max-width: 560px;
-  margin-bottom: 36px;
-}
-
-.cta {
-  align-self: flex-start;
-  font: 700 15px var(--k-font-sans);
-  color: var(--k-accent-ink);
-  background: var(--k-page-accent);
-  border-radius: var(--k-radius-button);
-  padding: 14px 26px;
-  text-decoration: none;
-  transition: transform 0.15s ease, background 0.15s ease;
-}
-
-.cta:hover {
-  transform: translateY(-2px);
-  background: color-mix(in srgb, var(--k-page-accent) 85%, white);
-}
-
-/* --- Home page overview: a card per page --- */
-
-.overview {
-  position: relative;
-  z-index: 1;
+.masthead-meta {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 20px;
-  max-width: 1280px;
-  margin: 0 auto;
-  padding: 24px var(--k-gutter) 120px;
+  grid-template-columns: 1fr 2fr 1fr;
+  align-items: baseline;
+  gap: 24px;
+  margin-top: 18px;
+  padding: 14px 0;
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
 }
 
-.overview-card {
+.masthead-meta .meta-link {
+  justify-self: end;
+}
+
+.masthead-tagline {
+  margin: 0;
+  font-size: 21px;
+  line-height: 1.35;
+  font-style: italic;
+}
+
+.page-head {
+  padding: 72px var(--gutter) 28px;
+  border-bottom: 1px solid var(--rule);
+  text-align: center;
+}
+
+.page-title {
+  margin: 8px 0 10px;
+  font-weight: 400;
+  font-size: clamp(56px, 9vw, 120px);
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+/* ---------- Landing page: one screen, sized by its content ---------- */
+
+.home {
+  max-height: calc(100svh - var(--bar-h));
+  display: grid;
+  grid-template-rows: auto auto auto;
+  padding: 0 var(--gutter);
+}
+
+.home-strip {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-bottom: 1px solid var(--rule);
+}
+
+.home-strip li {
+  padding: 12px 0;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.home-strip li + li {
+  padding-left: 16px;
+  border-left: 1px solid var(--hair);
+}
+
+.home-main {
+  display: grid;
+  grid-template-columns: 64fr 36fr;
+}
+
+/* The headline fills its column: sized so its longest line spans the width, capped by the window's height. */
+.home-head {
+  align-self: center;
+  margin: 0;
+  padding: 20px 32px 24px 0;
+  font-weight: 400;
+  font-size: min(9.2vw, 15vh);
+  line-height: 0.98;
+  letter-spacing: -0.035em;
+}
+
+.home-side {
   display: flex;
   flex-direction: column;
+  justify-content: flex-end;
   gap: 14px;
-  padding: 20px 0 8px;
-  border-top: 5px solid var(--page-colour);
+  padding: 20px 0 24px 28px;
+  border-left: 1px solid var(--rule);
 }
 
-.overview-title {
+.home-summary {
   margin: 0;
-  font-weight: 900;
-  font-size: clamp(26px, 3vw, 34px);
+  font-size: 17.5px;
+  line-height: 1.45;
+}
+
+.home-side .meta-link {
+  align-self: flex-start;
+}
+
+.home-visual {
+  display: flex;
+  height: min(120px, 15vh);
+  order: -1;
+}
+
+.home-visual .viz {
+  flex: 1;
+  display: flex;
+  margin: 0;
+  padding: 0;
+  min-height: 0;
+  border: 0;
+}
+
+.home-visual .viz-stage {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+
+.home-visual .v-svg {
+  width: 100%;
+  height: 100%;
+}
+
+.home-index {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  border-top: 1px solid var(--rule);
+}
+
+.home-index-item {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 6px;
+  padding: 16px 20px 18px 0;
+  text-decoration: none;
+}
+
+.home-index-item + .home-index-item {
+  padding-left: 20px;
+  border-left: 1px solid var(--rule);
+}
+
+.home-index-name {
+  font-size: 28px;
   line-height: 1.1;
 }
 
-.overview-title a {
-  text-decoration: none;
+.home-index-summary {
+  font-size: 15px;
+  line-height: 1.4;
+  color: var(--muted);
 }
 
-.overview-summary {
-  margin: 0;
-  color: var(--k-muted);
-}
-
-/*
- * The page's sections, as small upright coloured bars (in the same colour order as the section titles' bars). Under
- * the bars is an empty strip; on hover or keyboard focus a bar's section name opens down into it, so the bars never
- * move or get covered.
- */
-.overview-sections {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin: 0;
-  /* The empty strip the names open into. */
-  padding: 0 0 40px;
-  list-style: none;
-}
-
-.overview-sections li {
-  --bar: var(--k-amber);
-  position: relative;
-}
-
-.overview-sections li:nth-child(7n + 2) {
-  --bar: var(--k-teal);
-}
-
-.overview-sections li:nth-child(7n + 3) {
-  --bar: var(--k-coral);
-}
-
-.overview-sections li:nth-child(7n + 4) {
-  --bar: var(--k-purple);
-}
-
-.overview-sections li:nth-child(7n + 5) {
-  --bar: var(--k-sky);
-}
-
-.overview-sections li:nth-child(7n + 6) {
-  --bar: var(--k-pink);
-}
-
-.overview-sections li:nth-child(7n) {
-  --bar: var(--k-lime);
-}
-
-.overview-sections a {
-  display: block;
-  width: 8px;
-  height: 28px;
-  background: var(--bar);
-  border-radius: 2px;
-  text-decoration: none;
+.home-index-arrow {
+  font-family: var(--mono);
+  font-size: 14px;
   transition: transform 0.2s ease;
 }
 
-/* The name sits in the strip under the bar, hidden until the bar is hovered or focused (screen readers always get it). */
-.overview-section-name {
-  position: absolute;
-  top: calc(100% + 8px);
-  left: 0;
-  z-index: 2;
-  padding: 3px 10px;
-  white-space: nowrap;
-  font: 700 13px/20px var(--k-font-sans);
-  color: var(--k-accent-ink);
-  background: var(--bar);
-  border-radius: 2px;
-  opacity: 0;
-  transform: translateY(-6px);
-  pointer-events: none;
-  transition: opacity 0.15s ease, transform 0.2s ease;
+.home-index-item:hover .home-index-name {
+  font-style: italic;
 }
 
-.overview-sections a:hover,
-.overview-sections a:focus-visible {
-  transform: translateY(3px);
+.home-index-item:hover .home-index-arrow {
+  transform: translateX(6px);
 }
 
-.overview-sections a:hover .overview-section-name,
-.overview-sections a:focus-visible .overview-section-name {
-  opacity: 1;
-  transform: translateY(0);
-}
-
-/* Pushed to the card's bottom, so the four line up. */
-.overview-open {
-  align-self: flex-start;
-  margin-top: auto;
-  padding: 8px 14px;
-  font: 700 14px var(--k-font-sans);
-  color: var(--k-accent-ink);
-  background: var(--page-colour);
-  border-radius: var(--k-radius-button);
-  text-decoration: none;
-}
-
-.overview-open:hover {
-  color: #ffffff;
-  background: color-mix(in srgb, var(--page-colour) 70%, black);
-}
-
-/* --- Layout --- */
+/* ---------- Sections layout and menu ---------- */
 
 .layout {
   display: grid;
-  grid-template-columns: 240px minmax(0, 760px);
-  gap: 64px;
-  justify-content: center;
-  padding: 0 var(--k-gutter) 120px;
+  grid-template-columns: 168px minmax(0, 720px);
+  justify-content: start;
+  gap: clamp(32px, 6vw, 96px);
+  padding: 0 var(--gutter);
 }
 
-.toc {
+/* The whole height under the top bar; the menu sits in its middle, so the space above and below is even. */
+.toc-sticky {
   position: sticky;
-  top: 90px;
-  align-self: start;
+  top: var(--bar-h);
+  height: calc(100svh - var(--bar-h));
+  display: flex;
+  align-items: center;
 }
 
+/* No taller than the view, and no shorter than three quarters of it. */
+.toc {
+  width: 100%;
+  min-height: min(75svh, calc(100svh - var(--bar-h) - 24px));
+  max-height: calc(100svh - var(--bar-h) - 24px);
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+}
+
+.toc-head {
+  margin: 0;
+  padding: clamp(5px, 1.2vh, 10px) 0;
+  color: var(--muted);
+  border-bottom: 1px solid var(--hair);
+}
+
+/* Every entry fits without scrolling: rows share the height, and the text shrinks with short windows. */
 .toc ol {
-  list-style: none;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
   margin: 0;
   padding: 0;
-  border-left: 1px solid var(--k-line);
+  list-style: none;
+}
+
+.toc li {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  min-height: 0;
+}
+
+.toc li + li {
+  border-top: 1px solid var(--hair);
 }
 
 .toc a {
-  display: flex;
-  padding: 6px 14px;
-  margin-left: -1px;
-  border-left: 3px solid transparent;
-  border-radius: 0 var(--k-radius-button) var(--k-radius-button) 0;
-  color: var(--k-muted);
-  font-size: 14px;
+  display: block;
+  width: 100%;
+  padding: clamp(2px, 0.6vh, 7px) 0 clamp(2px, 0.6vh, 7px) 10px;
+  font-size: clamp(11px, 1.75vh, 14.5px);
+  line-height: 1.25;
+  color: var(--muted);
   text-decoration: none;
-  transition: color 0.15s ease, border-color 0.15s ease;
+  border-left: 2px solid transparent;
+  transition: color 0.15s ease;
 }
 
 .toc a:hover {
-  color: var(--k-text);
+  color: var(--ink);
 }
 
 .toc a.is-active {
-  color: var(--k-text);
-  background: color-mix(in srgb, var(--k-page-accent) 22%, transparent);
-  border-left-color: var(--k-page-accent);
+  color: var(--ink);
+  font-style: italic;
+  border-left-color: var(--rule);
 }
 
-/* --- Sections --- */
+.toc-top {
+  align-self: flex-start;
+  padding: clamp(5px, 1.2vh, 10px) 0;
+  background: none;
+  border: 0;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.toc-top:hover {
+  color: var(--ink);
+}
+
+/* ---------- Article ---------- */
+
+.content {
+  padding: 40px 0 96px;
+  counter-reset: figure;
+}
 
 .section {
-  --swatch: var(--k-amber);
-  padding-top: 72px;
+  padding-top: 28px;
+  margin-bottom: 64px;
+  border-top: 1px solid var(--rule);
 }
 
-.section:nth-child(7n + 2) {
-  --swatch: var(--k-teal);
-}
-
-.section:nth-child(7n + 3) {
-  --swatch: var(--k-coral);
-}
-
-.section:nth-child(7n + 4) {
-  --swatch: var(--k-purple);
-}
-
-.section:nth-child(7n + 5) {
-  --swatch: var(--k-sky);
-}
-
-.section:nth-child(7n + 6) {
-  --swatch: var(--k-pink);
-}
-
-.section:nth-child(7n) {
-  --swatch: var(--k-lime);
-}
-
-.section > * + * {
-  margin-top: 28px;
+.section:first-child {
+  border-top: 0;
+  padding-top: 0;
 }
 
 .section-title {
-  display: flex;
-  align-items: baseline;
-  gap: 18px;
-  margin: 0;
-  font-weight: 900;
-  font-size: clamp(34px, 5vw, 56px);
-  line-height: 1.05;
-  --title-tracking: 0em;
-  letter-spacing: var(--title-tracking);
-  isolation: isolate;
-  /* A short bar in the section's colour under the title. */
-  padding-bottom: 18px;
-  background: linear-gradient(var(--swatch), var(--swatch)) left bottom / 48px 5px no-repeat;
-}
-
-.section-title-text {
-  position: relative;
+  margin: 0 0 22px;
+  font-weight: 400;
+  font-size: clamp(32px, 4vw, 44px);
+  line-height: 1.08;
+  letter-spacing: -0.015em;
 }
 
 .prose {
-  margin: 0;
+  margin: 0 0 18px;
 }
 
-/*
- * The wordmark's amber dot over every 'i' (KText.tsx measures the stem and sets the dot's box). The real
- * 'i' turns transparent; ::before draws a dotless 'ı' in its place (line-height set to the font's own
- * ascent + descent, so its baseline lands on the i's), and ::after draws the dot.
- */
-.kai-i {
-  position: relative;
+.md-h3 {
+  margin: 40px 0 12px;
+  font-weight: 400;
+  font-style: italic;
+  font-size: 27px;
+  line-height: 1.2;
 }
 
-.ktext.is-measured .kai-i {
-  -webkit-text-fill-color: transparent;
+.md-h4 {
+  margin: 36px 0 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--hair);
+  font-family: var(--mono);
+  font-weight: 400;
+  font-size: 11.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
 }
 
-.ktext.is-measured .kai-i::before {
-  content: 'ı';
-  position: absolute;
-  top: 0;
-  left: 0;
-  line-height: var(--i-box);
-  -webkit-text-fill-color: currentColor;
-  pointer-events: none;
+.md a {
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
 }
 
-.ktext.is-measured .kai-i::after {
-  content: '';
-  position: absolute;
-  left: var(--dot-left);
-  bottom: var(--dot-bottom);
-  width: var(--dot-width);
-  height: var(--dot-height);
-  background: var(--k-amber);
-  pointer-events: none;
+.md a:hover {
+  color: var(--muted);
 }
 
-/* --- Placeholders (text and visuals still to be written) --- */
-
-.placeholder {
-  display: grid;
-  gap: 13px;
-  padding: 4px 0;
+.md code {
+  overflow-wrap: anywhere;
+  font-family: var(--mono);
+  font-size: 0.78em;
+  padding: 1px 4px;
+  background: var(--code-bg);
 }
-
-.placeholder-line {
-  display: block;
-  height: 11px;
-  border-radius: 6px;
-  background: linear-gradient(90deg, var(--k-raised), color-mix(in srgb, var(--k-line) 70%, var(--k-raised)), var(--k-raised));
-  background-size: 200% 100%;
-  animation: shimmer 2.4s ease-in-out infinite;
-}
-
-@keyframes shimmer {
-  0% {
-    background-position: 100% 0;
-  }
-  100% {
-    background-position: -100% 0;
-  }
-}
-
-.frame {
-  margin: 0;
-  border: 1px solid var(--k-line);
-  border-radius: var(--k-radius-small);
-  background: var(--k-panel);
-  overflow: hidden;
-}
-
-.frame-art {
-  position: relative;
-  aspect-ratio: 16 / 9;
-}
-
-.figure figcaption,
-.slideshow-label {
-  font: 400 13px var(--k-font-mono);
-  color: var(--k-muted);
-}
-
-.figure figcaption {
-  padding: 12px 16px;
-  border-top: 1px solid var(--k-line);
-}
-
-/* --- Code samples --- */
 
 .code {
-  display: grid;
-  gap: 12px;
-  padding: 20px 22px;
-  font: 400 14px/1.6 var(--k-font-mono);
-  background: var(--k-raised);
-  border-left: 4px solid var(--swatch, var(--k-page-accent));
+  margin: 0 0 22px;
+  padding: 16px 18px;
   overflow-x: auto;
+  background: var(--code-bg);
+  border-left: 2px solid var(--rule);
+  font-family: var(--mono);
+  font-size: 13px;
+  line-height: 1.6;
 }
 
-/* --- Lists --- */
+.code code {
+  padding: 0;
+  background: none;
+  font-size: inherit;
+  white-space: pre;
+}
 
 .bullets {
-  display: grid;
-  gap: 14px;
-  margin: 0;
-  padding-left: 22px;
+  margin: 0 0 20px;
+  padding-left: 1.4em;
+}
+
+.bullets li {
+  margin-bottom: 8px;
 }
 
 .bullets li::marker {
-  color: var(--swatch, var(--k-page-accent));
+  font-family: var(--mono);
+  font-size: 0.7em;
+  color: var(--muted);
 }
 
-.bullets .placeholder-line {
-  display: inline-block;
-  vertical-align: middle;
+.bullets .bullets {
+  margin: 8px 0 0;
 }
 
-.figure-caption-bar {
-  width: 36%;
-  height: 9px;
+.md-item-line {
+  display: block;
 }
 
-/* --- Team (after the Beekeeper team page) --- */
+.md-item-line + .md-item-line {
+  margin-top: 4px;
+  color: var(--muted);
+}
+
+.md-divider {
+  border: 0;
+  border-top: 1px solid var(--hair);
+  margin: 36px 0;
+}
+
+/* Figures: numbered like a paper's, ruled above and below. */
+.figure {
+  margin: 30px 0 32px;
+  padding: 0 0 12px;
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--hair);
+}
+
+.figure figcaption {
+  margin-top: 10px;
+  font-size: 15.5px;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+.content .figure figcaption::before {
+  counter-increment: figure;
+  content: 'Figure ' counter(figure) '. ';
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+/* ---------- Team ---------- */
 
 .team-page {
-  position: relative;
-  z-index: 1;
-  max-width: 1040px;
-  margin: 0 auto;
-  padding: 0 var(--k-gutter) 120px;
-  display: grid;
-  gap: 56px;
-}
-
-/* The intro paragraph, centred under the title. */
-.team-page > .placeholder {
-  width: min(560px, 100%);
-  justify-self: center;
-  justify-items: center;
+  padding: 48px var(--gutter) 96px;
 }
 
 .team {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  gap: 36px 20px;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
   margin: 0;
   padding: 0;
   list-style: none;
+  border-top: 1px solid var(--rule);
 }
 
 .team-card {
-  display: grid;
-  justify-items: center;
-  gap: 12px;
-  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 20px 20px 24px 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.team-card + .team-card {
+  padding-left: 20px;
+  border-left: 1px solid var(--rule);
 }
 
 .team-photo {
-  display: block;
-  width: min(100%, 180px);
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  background: var(--code-bg);
+  border: 1px solid var(--hair);
+}
+
+.content .team-photo {
   aspect-ratio: 1;
-  border-radius: 50%;
-  background: var(--k-raised);
-  border: 3px solid var(--ring, var(--k-line));
-  margin-bottom: 8px;
 }
 
-/* Each member's photo ring takes a different colour of the palette. */
-.team-card:nth-child(6n + 1) {
-  --ring: var(--k-amber);
+.team-name-text {
+  font-size: 24px;
+  line-height: 1.15;
 }
 
-.team-card:nth-child(6n + 2) {
-  --ring: var(--k-teal);
-}
-
-.team-card:nth-child(6n + 3) {
-  --ring: var(--k-coral);
-}
-
-.team-card:nth-child(6n + 4) {
-  --ring: var(--k-purple);
-}
-
-.team-card:nth-child(6n + 5) {
-  --ring: var(--k-sky);
-}
-
-.team-card:nth-child(6n) {
-  --ring: var(--k-pink);
+.placeholder-line {
+  display: block;
+  height: 10px;
+  background: var(--hair);
 }
 
 .team-name {
-  width: 62%;
-  height: 12px;
+  width: 60%;
+  height: 18px;
+  margin: 4px 0;
 }
 
 .team-place {
-  width: 44%;
-  height: 9px;
+  width: 40%;
 }
 
 .team-links {
   display: flex;
-  gap: 10px;
-  margin-top: 6px;
+  gap: 8px;
 }
 
 .team-link {
   display: grid;
   place-items: center;
-  width: 34px;
-  height: 34px;
-  border-radius: var(--k-radius-button);
-  border: 1px solid var(--k-line);
-  color: var(--k-muted);
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--hair);
+  color: var(--muted);
 }
 
 .team-link svg {
-  width: 17px;
-  height: 17px;
+  width: 15px;
+  height: 15px;
   fill: none;
   stroke: currentColor;
-  stroke-width: 1.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+  stroke-width: 1.5;
 }
 
-/* --- Slideshow --- */
-
-.slideshow-count {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  font: 400 15px var(--k-font-mono);
-  color: var(--k-line);
+.team-link.is-live {
+  border-color: var(--rule);
+  color: var(--ink);
 }
 
-.slideshow-bar {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  padding: 10px 12px 10px 16px;
-  border-top: 1px solid var(--k-line);
+.team-link.is-live:hover {
+  background: var(--ink);
+  color: var(--paper);
 }
 
-.slideshow-label {
-  margin-right: auto;
-}
-
-.slideshow-dots {
-  display: flex;
-  gap: 8px;
-}
-
-.dot {
-  width: 9px;
-  height: 9px;
-  padding: 0;
-  border: 0;
-  border-radius: 1px;
-  background: var(--k-line);
-  cursor: pointer;
-  transition: background 0.15s ease, transform 0.15s ease;
-}
-
-.dot.is-active {
-  background: var(--swatch, var(--k-page-accent));
-  transform: scale(1.3);
-}
-
-.slideshow-arrows {
-  display: flex;
-  gap: 6px;
-}
-
-.arrow {
-  width: 36px;
-  height: 36px;
-  border-radius: var(--k-radius-button);
-  border: 1px solid var(--k-line);
-  background: var(--k-raised);
-  color: var(--k-text);
-  font-size: 16px;
-  cursor: pointer;
-}
-
-.arrow:disabled {
-  opacity: 0.35;
-  cursor: default;
-}
-
-.arrow:not(:disabled):hover {
-  border-color: var(--swatch, var(--k-page-accent));
-  color: var(--swatch, var(--k-page-accent));
-}
-
-/* --- Footer --- */
+/* ---------- Footer ---------- */
 
 .footer {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   justify-content: space-between;
-  padding: 28px var(--k-gutter) 120px;
-  border-top: 1px solid var(--k-line);
-  color: var(--k-muted);
-  font-size: 14px;
+  gap: 16px;
+  padding: 22px var(--gutter) 28px;
+  border-top: 1px solid var(--rule);
 }
 
-/* --- Mobile --- */
+/* ---------- Narrow screens ---------- */
 
-@media (max-width: 900px) {
-  html {
-    scroll-padding-top: 110px;
+@media (max-width: 860px) {
+  :root {
+    --bar-h: 88px;
   }
 
-  /* The page links move to a second, scrollable row. */
   .topbar {
-    flex-wrap: wrap;
-    row-gap: 6px;
-  }
-
-  .brand {
-    margin-right: auto;
-  }
-
-  .brand-logo {
-    height: 28px;
-  }
-
-  /* Kept in the footer; the switch keeps its icon. */
-  .topbar-link,
-  .duck-toggle-label,
-  .theme-toggle-label {
-    display: none;
-  }
-
-  /* Room in the gutter for the duck peeking around the K. */
-  .hero-title {
-    padding-left: 0.12em;
+    grid-template-columns: auto 1fr;
+    grid-template-rows: 48px 39px;
+    gap: 0 12px;
   }
 
   .topbar-pages {
-    order: 5;
-    flex-basis: 100%;
-    margin: 0 calc(-1 * var(--k-gutter));
-    padding: 0 var(--k-gutter);
+    grid-column: 1 / -1;
+    grid-row: 2;
+    align-self: stretch;
+    align-items: center;
+    gap: 20px;
     overflow-x: auto;
-    scrollbar-width: none;
-  }
-
-  .layout,
-  .overview {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .layout {
-    gap: 0;
+    border-top: 1px solid var(--hair);
   }
 
   .menu-toggle {
     display: inline-block;
   }
 
-  .toc {
-    position: fixed;
-    top: 91px;
-    left: 0;
-    right: 0;
-    z-index: 19;
-    padding: 12px var(--k-gutter) 16px;
-    background: var(--k-panel);
-    border-bottom: 1px solid var(--k-line);
-    display: none;
+  .masthead-meta {
+    grid-template-columns: 1fr;
+    gap: 10px;
   }
 
-  .toc.is-open {
+  .masthead-meta .meta-link {
+    justify-self: start;
+  }
+
+  .masthead-word {
+    height: clamp(140px, 30vh, 260px);
+  }
+
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* The menu opens from the Sections button, under the top bar. */
+  .toc-sticky {
+    position: static;
+    height: auto;
     display: block;
   }
 
-  .slideshow-label {
+  .toc {
+    display: none;
+    position: fixed;
+    z-index: 15;
+    top: var(--bar-h);
+    left: 0;
+    right: 0;
+    min-height: 0;
+    max-height: 70svh;
+    padding: 0 var(--gutter);
+    background: var(--paper);
+    border-top: 0;
+  }
+
+  .toc.is-open {
+    display: flex;
+  }
+
+  /* The phone menu is a dropdown: entries keep their size and the list scrolls. */
+  .toc ol {
+    overflow-y: auto;
+  }
+
+  .toc li {
+    flex: 0 0 auto;
+  }
+
+  .toc a {
+    padding: 9px 0 9px 10px;
+    font-size: 15px;
+  }
+
+  .content {
+    padding-top: 24px;
+  }
+
+  .home {
+    min-height: 0;
+  }
+
+  .home-strip {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .home-strip li,
+  .home-strip li + li {
+    padding: 8px 8px 8px 0;
+    border-left: 0;
+  }
+
+  .home-strip li:nth-child(even) {
+    padding-left: 12px;
+    border-left: 1px solid var(--hair);
+  }
+
+  .home-strip li:nth-child(n + 3) {
+    border-top: 1px solid var(--hair);
+  }
+
+  .home-main {
+    grid-template-columns: 1fr;
+    align-content: end;
+  }
+
+  .home-head {
+    font-size: min(13vw, 8vh);
+    padding: 16px 0;
+  }
+
+  .home-side {
+    border-left: 0;
+    border-top: 1px solid var(--hair);
+    padding: 14px 0 18px;
+    gap: 12px;
+  }
+
+  .home-summary {
+    font-size: 16px;
+  }
+
+  .home-visual {
     display: none;
   }
 
-  .slideshow-bar {
-    justify-content: space-between;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
+  .home-index {
+    grid-template-columns: 1fr 1fr;
   }
 
-  .placeholder-line {
-    animation: none;
+  .home-index-item,
+  .home-index-item + .home-index-item {
+    padding: 12px 12px 12px 0;
+    border-left: 0;
+  }
+
+  .home-index-item:nth-child(even) {
+    padding-left: 12px;
+    border-left: 1px solid var(--rule);
+  }
+
+  .home-index-item:nth-child(n + 3) {
+    border-top: 1px solid var(--rule);
+  }
+
+  .home-index-name {
+    font-size: 21px;
+  }
+
+  .home-index-summary {
+    display: none;
+  }
+
+  .team-card + .team-card {
+    padding-left: 0;
+    border-left: 0;
+  }
+
+  .footer {
+    flex-wrap: wrap;
   }
 }

@@ -1,12 +1,11 @@
 # Kairos site
 
-The Kairos website: the case study, a quick start guide (SDK and MCP setup), the API reference and the team. React + Vite, styled with the Kairos dashboard's colour tokens (`src/styles/tokens.css`); logo, favicon and duck head come from the Kairos logo kit.
+The Kairos website: the case study, a quick start guide (SDK and MCP setup), the API reference and the team. React + Vite, in an editorial style: a Times-style serif, a small mono for labels, and thin rules (`src/styles/site.css`).
 
-- Pages and their sections live in `src/content/pages.ts`. Text and code blocks show placeholder lines until they get a `body`.
-- Pages are addressed by hash: `#/case-study`, `#/guides`, `#/api`, `#/team`, plus `/<section-id>` to jump to a section. `#/` (or any unknown address) is the home page: what Kairos is and a card for each page.
-- Light/dark switch in the top bar (dark by default, remembered in localStorage); light mode uses `src/assets/kairos-logo-light.svg`.
-- Titles: a duck peeks out from behind a letter two seconds after the title comes into view (`src/duck/PeekTitle.tsx`).
-- The roaming duck (off by default, "Duck" switch in the top bar): `src/duck/RoamingDuck.tsx`, movement rules in `src/duck/duckMotion.ts` (unit tested in `tests/`), drawing in `src/duck/Duck.tsx`.
+- Pages and their sections live in `src/content/pages.ts`. Each section's text is a Markdown file in `src/content/case-study/`, `src/content/guides/` or `src/content/api/`, in the small subset `src/components/Markdown.tsx` describes (headings, lists, code and diagrams in ``` fences, `<visual: …>` lines for figures). The Quick Start and API text follows the Kairos READMEs. The team (names and emails) is `TEAM` in `pages.ts`.
+- Each `<visual: …>` line is drawn as an animated diagram that replays on hover, focus or tap: `src/visuals/Visual.tsx` picks the scene by a phrase in the line, and `src/visuals/scenes.tsx` draws it (styles in `src/styles/visuals.css`). `tests/visuals.test.ts` checks that every visual line has exactly one scene.
+- Pages are addressed by hash: `#/case-study`, `#/guides`, `#/api`, `#/team`, plus `/<section-id>` to jump to a section. `#/` (or any unknown address) is the landing page, which fits on one screen.
+- Light/dark switch in the top bar (light by default, remembered in localStorage).
 
 `node_modules` is currently a link to `../../Kairos/dashboard/node_modules` (same package versions). To give this site its own copy, delete the link and run `npm install`.
 

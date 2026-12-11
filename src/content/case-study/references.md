@@ -1,0 +1,11 @@
+1. Rasmussen, P., Paliychuk, P., Beauvais, T., Ryan, J., & Chalef, D. (2025). *Zep: A Temporal Knowledge Graph Architecture for Agent Memory.* [arXiv:2501.13956](https://arxiv.org/abs/2501.13956)
+2. Graphiti: build real-time knowledge graphs for AI agents. [github.com/getzep/graphiti](https://github.com/getzep/graphiti)
+3. Maharana, A., Lee, D., Tulyakov, S., Bansal, M., Barbieri, F., & Fang, Y. (2024). *Evaluating Very Long-Term Conversational Memory of LLM Agents* (LoCoMo). [arXiv:2402.17753](https://arxiv.org/abs/2402.17753)
+4. Wu, D., Wang, H., Yu, W., Zhang, Y., Chang, K.-W., & Yu, D. (2024). *LongMemEval: Benchmarking Chat Assistants on Long-Term Interactive Memory.* [arXiv:2410.10813](https://arxiv.org/abs/2410.10813)
+5. Liu, N. F., Lin, K., Hewitt, J., Paranjape, A., Bevilacqua, M., Petroni, F., & Liang, P. (2023). *Lost in the Middle: How Language Models Use Long Contexts.* [arXiv:2307.03172](https://arxiv.org/abs/2307.03172)
+6. Cormack, G. V., Clarke, C. L. A., & Büttcher, S. (2009). *Reciprocal Rank Fusion Outperforms Condorcet and Individual Rank Learning Methods.* SIGIR 2009.
+7. Mem0: the memory layer for AI agents. [github.com/mem0ai/mem0](https://github.com/mem0ai/mem0)
+8. Cognee: memory for AI agents. [github.com/topoteretes/cognee](https://github.com/topoteretes/cognee)
+9. Neo4j graph database. [neo4j.com](https://neo4j.com)
+10. Model Context Protocol. [modelcontextprotocol.io](https://modelcontextprotocol.io)
+11. Kairos source code. [github.com/kairos-memory/kairos](https://github.com/kairos-memory/kairos)

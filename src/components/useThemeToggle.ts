@@ -5,15 +5,15 @@ export type Theme = 'dark' | 'light'
 const STORAGE_KEY = 'kairos-site:theme'
 
 /**
- * Light or dark mode. Dark by default; the reader's choice is remembered in localStorage. The theme is set on
- * <html data-theme> before paint, and tokens.css and site.css restyle the page from it.
+ * Light or dark mode. Light by default; the reader's choice is remembered in localStorage. The theme is set on
+ * <html data-theme> before paint, and site.css restyles the page from it.
  */
 export function useThemeToggle(): [Theme, () => void] {
   const [theme, setTheme] = useState<Theme>(() => {
     try {
-      return localStorage.getItem(STORAGE_KEY) === 'light' ? 'light' : 'dark'
+      return localStorage.getItem(STORAGE_KEY) === 'dark' ? 'dark' : 'light'
     } catch {
-      return 'dark'
+      return 'light'
     }
   })
   useLayoutEffect(() => {

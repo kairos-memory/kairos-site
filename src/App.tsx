@@ -7,19 +7,14 @@ import { useEffect, useLayoutEffect, useMemo, useState } from 'react'
 
 import logo from './assets/kairos-logo.svg'
 import logoLight from './assets/kairos-logo-light.svg'
-import duckHead from './assets/duck-head.png'
-import { AmbientField } from './components/AmbientField'
 import { BlockView } from './components/Blocks'
-import { KText } from './components/KText'
 import { useThemeToggle } from './components/useThemeToggle'
 import { caseStudy, home, pages, TAGLINE, type Page } from './content/pages'
-import { Duck } from './duck/Duck'
-import { PeekTitle } from './duck/PeekTitle'
-import { sectionSpots } from './duck/peekSpots'
-import { RoamingDuck } from './duck/RoamingDuck'
-import { useDuckToggle } from './duck/useDuckToggle'
+import { GraphScene } from './visuals/scenes'
+import { VisualFigure } from './visuals/Visual'
 
-const GITHUB_URL = 'https://github.com/kairos-memory'
+/** The Kairos repository. */
+const GITHUB_URL = 'https://github.com/kairos-memory/kairos'
 
 /** The address is #/<page>/<section>; both parts are optional (the home page is the default). */
 function parseHash(hash: string): { page: Page; section: string | null } {
@@ -65,111 +60,109 @@ function useActiveSection(ids: string[]): string {
   return active
 }
 
-/*
- * Two designs, picked by the theme switch: light mode is the new design (every page opens with the wordmark and the
- * page's name, colours per page, no numbers); dark mode is the original design (classic.css): the wordmark on the case
- * study and home page only, a smaller title on the others, and numbered sections.
- */
-const WORDMARK = caseStudy.title
+/** The pages that open with the full-width KAIROS masthead; the others open with a plain title. */
+const MASTHEAD_PAGES = new Set([caseStudy.id, 'guides', 'api'])
 
-/** The original design's header for pages other than the case study and home page. */
+/**
+ * KAIROS set across the whole width of the page and stretched tall, as on an editorial masthead. The letters are SVG
+ * text fitted to the box: textLength spreads them edge to edge, and the unscaled viewBox stretches them to its height.
+ */
+function Masthead({ page }: { page: Page }) {
+  return (
+    <header className="masthead" id="top">
+      <h1 className="masthead-title" aria-label={`Kairos ${page.nav}`}>
+        <svg className="masthead-word" viewBox="0 0 1000 140" preserveAspectRatio="none" aria-hidden>
+          <text x="0" y="140" textLength="1000" lengthAdjust="spacingAndGlyphs">
+            KAIROS
+          </text>
+        </svg>
+      </h1>
+      <div className="masthead-meta">
+        <p className="meta-label">{page.nav}</p>
+        <p className="masthead-tagline">{page.tagline}</p>
+        {page.cta && (
+          <a className="meta-link" href={`#/${page.id}/${page.sections[0].id}`}>
+            {page.cta} →
+          </a>
+        )}
+      </div>
+    </header>
+  )
+}
+
 function PageHead({ page }: { page: Page }) {
   return (
-    <header className={page.layout === 'team' ? 'page-head is-centred' : 'page-head'} id="top">
-      <p className="eyebrow">Kairos</p>
-      <h1 className="page-title">
-        <PeekTitle text={page.title} spot="start" still />
-      </h1>
+    <header className="page-head" id="top">
+      <p className="meta-label">Kairos</p>
+      <h1 className="page-title">{page.title}</h1>
+      {page.tagline && <p className="masthead-tagline">{page.tagline}</p>}
     </header>
   )
 }
 
-function Hero({ page, classic }: { page: Page; classic: boolean }) {
-  if (classic && page !== caseStudy && page !== home) return <PageHead page={page} />
+/** The landing page: what Kairos is and where to go, on one screen. */
+function Home() {
   return (
-    <header className={page === caseStudy ? 'hero is-full' : 'hero'} id="top">
-      {!classic && (
-        // One faint square per page in its colour; the current page's is larger.
-        <div className="hero-swatches" aria-hidden>
-          {pages.map((p) => (
-            <span
-              key={p.id}
-              className={p.id === page.id ? 'hero-swatch is-current' : 'hero-swatch'}
-              data-page-colour={p.id}
-            />
-          ))}
-        </div>
-      )}
-      {classic && page === caseStudy && <p className="eyebrow">Case Study</p>}
-      {/* The duck hides its body behind the K's upright stroke and peeks its head out past the left edge. */}
-      <h1 className="hero-title" aria-label={WORDMARK}>
-        <span aria-hidden>
-          {WORDMARK[0]}
-          {/* On the baseline, just after the K. */}
-          <span className="hero-anchor">
-            <span className="hero-hider">
-              <Duck />
-            </span>
-          </span>
-          <KText text={WORDMARK.slice(1)} />
-        </span>
-      </h1>
-      {page === home ? (
-        // The home page says what Kairos is in place of a page name.
-        <>
-          <p className="hero-category hero-lead">{TAGLINE.lead}</p>
-          <p className="hero-intro">{TAGLINE.body}</p>
-        </>
-      ) : (
-        <>
-          {!classic && (
-            <p className="hero-category">
-              <KText text={page.nav} />
-            </p>
-          )}
-          <div className="hero-tagline placeholder" aria-label="Tagline to come">
-            <span className="placeholder-line" style={{ width: '70%' }} />
-            <span className="placeholder-line" style={{ width: '46%' }} />
-          </div>
-        </>
-      )}
-      {page.cta && (
-        <a className="cta" href={`#/${page.id}/${page.sections[0].id}`}>
-          {page.cta}
-        </a>
-      )}
-    </header>
-  )
-}
-
-/** The home page: a card for each page, with its summary and links to its sections. */
-function Overview() {
-  return (
-    <main className="overview">
-      {pages.map((p) => (
-        <article key={p.id} className="overview-card" data-page-colour={p.id}>
-          <h2 className="overview-title">
-            <a href={`#/${p.id}`}>
-              <KText text={p.nav} />
-            </a>
-          </h2>
-          <p className="overview-summary">{p.summary}</p>
-          {p.layout !== 'team' && (
-            <ul className="overview-sections">
-              {p.sections.map((s) => (
-                <li key={s.id}>
-                  <a href={`#/${p.id}/${s.id}`}>
-                    <span className="overview-section-name">{s.title}</span>
-                  </a>
-                </li>
-              ))}
-            </ul>
-          )}
-          <a className="overview-open" href={`#/${p.id}`}>
-            Open {p.nav} →
+    <main className="home">
+      <ul className="home-strip">
+        <li>Open source · Apache 2.0</li>
+        <li>Self-hosted</li>
+        <li>Bi-temporal knowledge graphs</li>
+        <li>HTTP API · Python SDK · MCP</li>
+      </ul>
+      <div className="home-main">
+        <h1 className="home-head">
+          Memory that
+          <br />
+          knows <em>when</em>
+          <br />
+          things were true.
+        </h1>
+        <div className="home-side">
+          <p className="home-summary">
+            {TAGLINE.lead} {TAGLINE.body}
+          </p>
+          <a className="meta-link" href={`#/${caseStudy.id}`}>
+            Read the case study →
           </a>
-        </article>
-      ))}
+          <div className="home-visual">
+            {/* One fact with both of its times: the idea Kairos is built on. Hover replays it. */}
+            <VisualFigure>
+              <GraphScene
+                viewBox="190 58 256 84"
+                stampOffset={38}
+                nodes={[
+                  { id: 'alice', label: 'Alice', x: 230, y: 80, tone: 'blue' },
+                  { id: 'acme', label: 'Acme', x: 410, y: 80, tone: 'green' },
+                ]}
+                edges={[
+                  {
+                    from: 'alice',
+                    to: 'acme',
+                    label: 'WORKS_AT',
+                    at: 0.6,
+                    stamps: [
+                      { text: 'valid_at: Dec 4, 2026 · in the world', at: 1.2, tone: 'blue' },
+                      { text: 'created_at: Dec 4, 2026 · in Kairos', at: 1.7, tone: 'purple' },
+                    ],
+                  },
+                ]}
+              />
+            </VisualFigure>
+          </div>
+        </div>
+      </div>
+      <nav className="home-index" aria-label="Pages">
+        {pages.map((p) => (
+          <a key={p.id} href={`#/${p.id}`} className="home-index-item">
+            <span className="home-index-name">{p.nav}</span>
+            <span className="home-index-summary">{p.summary}</span>
+            <span className="home-index-arrow" aria-hidden>
+              →
+            </span>
+          </a>
+        ))}
+      </nav>
     </main>
   )
 }
@@ -178,33 +171,19 @@ export function App() {
   const { page } = useRoute()
   const ids = useMemo(() => page.sections.map((s) => s.id), [page])
   const active = useActiveSection(ids)
-  const spots = useMemo(
-    () =>
-      sectionSpots(
-        page.id,
-        page.sections.map((s) => s.title),
-        page.sections.map((s) => s.duck),
-      ),
-    [page],
-  )
   const [menuOpen, setMenuOpen] = useState(false)
-  // Each page has its own accent colour (tokens.css reads data-page); set before paint so it never flashes the last page's.
   useLayoutEffect(() => {
     document.documentElement.dataset.page = page.id
   }, [page])
-  const [duckOn, toggleDuck] = useDuckToggle()
   const [theme, toggleTheme] = useThemeToggle()
-  const brandLogo = theme === 'light' ? logoLight : logo
-  // Dark mode shows the original design.
-  const classic = theme === 'dark'
   const hasSections = page.layout !== 'team' && page.layout !== 'home'
 
   return (
     <>
-      <AmbientField />
       <nav className="topbar">
         <a href="#/" className="brand">
-          <img src={brandLogo} alt="Kairos" className="brand-logo" />
+          {/* The logo kit's logo on a transparent background: dark letters in light mode, white in dark. */}
+          <img src={theme === 'light' ? logoLight : logo} alt="Kairos" className="brand-logo" />
         </a>
         <div className="topbar-pages">
           {pages.map((p) => (
@@ -214,104 +193,106 @@ export function App() {
               className={p.id === page.id ? 'topbar-page is-current' : 'topbar-page'}
               aria-current={p.id === page.id ? 'page' : undefined}
             >
-              <KText text={p.nav} />
+              {p.nav}
             </a>
           ))}
         </div>
-        {hasSections && (
-          <button type="button" className="menu-toggle" aria-expanded={menuOpen} onClick={() => setMenuOpen((o) => !o)}>
-            <KText text="Sections" />
+        <div className="topbar-tools">
+          {hasSections && (
+            <button type="button" className="menu-toggle" aria-expanded={menuOpen} onClick={() => setMenuOpen((o) => !o)}>
+              Sections
+            </button>
+          )}
+          <button
+            type="button"
+            className="theme-toggle"
+            aria-pressed={theme === 'dark'}
+            title={theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode'}
+            onClick={toggleTheme}
+          >
+            {theme === 'light' ? 'Dark' : 'Light'}
           </button>
-        )}
-        <button
-          type="button"
-          className={duckOn ? 'duck-toggle is-on' : 'duck-toggle'}
-          aria-pressed={duckOn}
-          title={duckOn ? 'Send the duck home' : 'Let the duck follow you'}
-          onClick={toggleDuck}
-          data-duck-toggle
-        >
-          <img src={duckHead} alt="" className="duck-toggle-icon" />
-          <span className="duck-toggle-label">Duck</span>
-          <span className="duck-toggle-switch" aria-hidden />
-        </button>
-        <button
-          type="button"
-          className="theme-toggle"
-          aria-pressed={theme === 'light'}
-          title={theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode'}
-          onClick={toggleTheme}
-        >
-          <span className="theme-toggle-icon" aria-hidden>
-            {theme === 'light' ? '☾' : '☀'}
-          </span>
-          <span className="theme-toggle-label">{theme === 'light' ? 'Dark' : 'Light'}</span>
-        </button>
-        <a href={GITHUB_URL} className="topbar-link" target="_blank" rel="noreferrer">
-          <KText text="GitHub" />
-        </a>
+          <a href={GITHUB_URL} className="topbar-link" target="_blank" rel="noreferrer">
+            GitHub ↗
+          </a>
+        </div>
       </nav>
 
-      <Hero page={page} classic={classic} />
-
       {page.layout === 'home' ? (
-        <Overview />
-      ) : page.layout === 'team' ? (
-        // The Team page, after the Beekeeper team page: a short intro and the member cards, no sections menu.
-        <main className="team-page" key={page.id}>
-          {page.sections
-            .flatMap((s) => s.blocks)
-            .map((b, j) => (
-              <BlockView key={j} block={b} />
-            ))}
-        </main>
+        <Home />
       ) : (
-        <div className="layout">
-          <aside className={menuOpen ? 'toc is-open' : 'toc'}>
-            <ol>
-              {page.sections.map((s, i) => (
-                <li key={s.id}>
-                  <a
-                    href={`#/${page.id}/${s.id}`}
-                    className={s.id === active ? 'is-active' : undefined}
-                    onClick={(e) => {
-                      setMenuOpen(false)
-                      // Same address as now: no hashchange fires, so scroll to the section here.
-                      if (window.location.hash === e.currentTarget.hash) document.getElementById(s.id)?.scrollIntoView()
-                    }}
-                  >
-                    {classic && <span className="toc-num">{String(i + 1).padStart(2, '0')}</span>}
-                    <KText text={s.title} />
-                  </a>
-                </li>
-              ))}
-            </ol>
-          </aside>
-
-          <main className="content" key={page.id}>
-            {page.sections.map((s, i) => (
-              <section key={s.id} id={s.id} className="section">
-                <h2 className={spots[i] === 'start' ? 'section-title has-start-duck' : 'section-title'}>
-                  {classic && <span className="section-num">{String(i + 1).padStart(2, '0')}</span>}
-                  <PeekTitle text={s.title} spot={spots[i]} />
-                </h2>
-                {s.blocks.map((b, j) => (
+        <>
+          {MASTHEAD_PAGES.has(page.id) ? <Masthead page={page} /> : <PageHead page={page} />}
+          {page.layout === 'team' ? (
+            <main className="team-page" key={page.id}>
+              {page.sections
+                .flatMap((s) => s.blocks)
+                .map((b, j) => (
                   <BlockView key={j} block={b} />
                 ))}
-              </section>
-            ))}
-          </main>
-        </div>
+            </main>
+          ) : (
+            <div className="layout">
+              <aside className="toc-col">
+                {/* Fills the height under the top bar and centres the menu in it, so the space above and below is even. */}
+                <div className="toc-sticky">
+                  <nav className={menuOpen ? 'toc is-open' : 'toc'} aria-label="Sections">
+                    <p className="toc-head">Contents</p>
+                    <ol>
+                      {page.sections.map((s) => (
+                        <li key={s.id}>
+                          <a
+                            href={`#/${page.id}/${s.id}`}
+                            className={s.id === active ? 'is-active' : undefined}
+                            aria-current={s.id === active ? 'location' : undefined}
+                            onClick={(e) => {
+                              setMenuOpen(false)
+                              // Same address as now: no hashchange fires, so scroll to the section here.
+                              if (window.location.hash === e.currentTarget.hash)
+                                document.getElementById(s.id)?.scrollIntoView()
+                            }}
+                          >
+                            {s.title}
+                          </a>
+                        </li>
+                      ))}
+                    </ol>
+                    <button
+                      type="button"
+                      className="toc-top"
+                      onClick={() => {
+                        setMenuOpen(false)
+                        window.scrollTo({ top: 0 })
+                      }}
+                    >
+                      ↑ Top
+                    </button>
+                  </nav>
+                </div>
+              </aside>
+
+              <main className="content" key={page.id}>
+                {page.sections.map((s) => (
+                  <section key={s.id} id={s.id} className="section">
+                    <h2 className="section-title">{s.title}</h2>
+                    {s.blocks.map((b, j) => (
+                      <BlockView key={j} block={b} />
+                    ))}
+                  </section>
+                ))}
+              </main>
+            </div>
+          )}
+
+          <footer className="footer">
+            <span className="brand">Kairos</span>
+            <span className="meta-label">Self-hosted memory for AI applications</span>
+            <a href={GITHUB_URL} target="_blank" rel="noreferrer" className="meta-link">
+              GitHub ↗
+            </a>
+          </footer>
+        </>
       )}
-
-      <footer className="footer">
-        <img src={brandLogo} alt="Kairos" className="brand-logo" />
-        <a href={GITHUB_URL} target="_blank" rel="noreferrer">
-          <KText text="GitHub" />
-        </a>
-      </footer>
-
-      {duckOn && <RoamingDuck />}
     </>
   )
 }

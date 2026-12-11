@@ -1,0 +1,365 @@
+/**
+ * A figure for each `<visual: …>` line in the case study. The line's text (written while drafting) picks the scene
+ * below by a phrase it contains; the figure's caption is the scene's own. A line no scene matches draws a plain graph
+ * captioned with the line itself.
+ */
+import { useState, type ReactNode } from 'react'
+
+import {
+  ArchScene,
+  BloatScene,
+  ChatScene,
+  cluster,
+  ConfigScene,
+  EpisodeScene,
+  FailureScene,
+  GraphScene,
+  TableScene,
+  TeamScene,
+  VectorScene,
+  type GEdge,
+  type GNode,
+  type VPoint,
+} from './scenes'
+
+interface SceneEntry {
+  /** A phrase from the visual's line in the Markdown. */
+  match: string
+  caption: string
+  render: () => ReactNode
+}
+
+const ALICE_FACTS: VPoint[] = [
+  ...cluster(200, 238, 6, 'grey', 30),
+  { x: 330, y: 55, tone: 'blue', label: '“I work at Shopify”' },
+  { x: 345, y: 185, tone: 'blue', label: '“I just got a new job at Acme”' },
+  { x: 315, y: 120, tone: 'blue', label: '“I just got fired from Shopify”' },
+]
+const ALICE_QUERY = { x: 500, y: 150, label: '“Where does Alice work?”' }
+
+const aliceShopify = (stamps: GEdge['stamps'] = []): { nodes: GNode[]; edges: GEdge[] } => ({
+  nodes: [
+    { id: 'alice', label: 'Alice', x: 150, y: 140, tone: 'blue' },
+    { id: 'shopify', label: 'Shopify', x: 490, y: 140, tone: 'green' },
+  ],
+  edges: [{ from: 'alice', to: 'shopify', label: 'WORKS_AT', at: 0.6, stamps }],
+})
+
+export const SCENES: SceneEntry[] = [
+  {
+    match: 'the 3 people',
+    caption: 'Mark, Ivy and Alex each work with their own agent, and the project’s knowledge is split between them.',
+    render: () => <TeamScene />,
+  },
+  {
+    match: 'common payment methods',
+    caption: 'The application passes Mark’s question to the LLM and returns its answer.',
+    render: () => (
+      <ChatScene
+        lines={[
+          { who: 'Mark', side: 'user', text: 'What are some common payment methods for an e-commerce application?', at: 0 },
+          { who: 'LLM', side: 'ai', text: 'Common options include credit cards, digital wallets and bank transfers.', at: 1.1 },
+        ]}
+      />
+    ),
+  },
+  {
+    match: 'repeated over 2',
+    caption: 'Each request starts from nothing: the LLM keeps no memory between turns.',
+    render: () => (
+      <ChatScene
+        lines={[
+          { who: 'Mark', side: 'user', text: 'Our application only accepts credit cards.', at: 0 },
+          { who: 'LLM', side: 'ai', text: 'OK.', at: 0.8 },
+          { divider: 'new request · no history', at: 1.5 },
+          { who: 'Mark', side: 'user', text: 'What payment methods do we support?', at: 2 },
+          { who: 'LLM', side: 'ai', text: 'I don’t know.', at: 2.8 },
+        ]}
+      />
+    ),
+  },
+  {
+    match: 'only accepts credit cards’ and',
+    caption: 'Mark tells the LLM a fact about the project.',
+    render: () => (
+      <ChatScene
+        lines={[
+          { who: 'Mark', side: 'user', text: 'Our application only accepts credit cards.', at: 0 },
+          { who: 'LLM', side: 'ai', text: 'OK.', at: 0.9 },
+        ]}
+      />
+    ),
+  },
+  {
+    match: 'what payment methods do we support',
+    caption: 'In the next request, the fact is gone.',
+    render: () => (
+      <ChatScene
+        lines={[
+          { who: 'Mark', side: 'user', text: 'What payment methods do we support?', at: 0 },
+          { who: 'LLM', side: 'ai', text: 'I don’t know.', at: 0.9 },
+        ]}
+      />
+    ),
+  },
+  {
+    match: 'history appended',
+    caption: 'With the history sent along with each request, the LLM can answer.',
+    render: () => (
+      <ChatScene
+        lines={[
+          { who: 'Mark · history', side: 'user', text: 'Our application only accepts credit cards.', at: 0, ghost: true },
+          { who: 'LLM · history', side: 'ai', text: 'OK.', at: 0.4, ghost: true },
+          { who: 'Mark', side: 'user', text: 'What payment methods do we support?', at: 1 },
+          { who: 'LLM', side: 'ai', text: 'Your application only accepts credit cards.', at: 1.8 },
+        ]}
+      />
+    ),
+  },
+  {
+    match: 'entire history of the universe',
+    caption: 'Sending everything costs more tokens, lowers answer quality and loses what sits in the middle.',
+    render: () => <BloatScene />,
+  },
+  {
+    match: 'holding the three facts',
+    caption: 'Vector search finds all three memories, ranked by similarity, and leaves the LLM to guess which is true today.',
+    render: () => (
+      <VectorScene
+        points={ALICE_FACTS}
+        query={ALICE_QUERY}
+        hits={[6, 7, 8]}
+        labelSide="left"
+        answer={{ text: 'Which one is true today?', tone: 'pink' }}
+      />
+    ),
+  },
+  {
+    match: 'comparison table',
+    caption: 'Existing memory systems compared. The rows are still to be written.',
+    render: () => <TableScene columns={['Zep', 'Mem0', 'Graphiti', 'Cognee']} rows={4} />,
+  },
+  {
+    match: 'the original episode',
+    caption: 'An episode: the source text, exactly as it arrived.',
+    render: () => (
+      <EpisodeScene
+        source="meeting notes"
+        parts={['During checkout, check the inventory first before accepting an order.']}
+      />
+    ),
+  },
+  {
+    match: 'the entities checkout',
+    caption: 'Extraction finds the entities in the episode.',
+    render: () => (
+      <>
+        <EpisodeScene
+          source="meeting notes"
+          parts={[
+            'During ',
+            { mark: 'checkout', tone: 'blue' },
+            ', check the ',
+            { mark: 'inventory', tone: 'green' },
+            ' first before accepting an ',
+            { mark: 'order', tone: 'pink' },
+            '.',
+          ]}
+        />
+        <GraphScene
+          height={110}
+          nodes={[
+            { id: 'checkout', label: 'checkout', x: 140, y: 55, tone: 'blue', at: 1 },
+            { id: 'inventory', label: 'inventory', x: 320, y: 55, tone: 'green', at: 1.45 },
+            { id: 'order', label: 'order', x: 500, y: 55, tone: 'pink', at: 1.9 },
+          ]}
+          edges={[]}
+        />
+      </>
+    ),
+  },
+  {
+    match: 'the facts “checkout',
+    caption: 'Facts connect the entities: each is an edge with a name.',
+    render: () => (
+      <GraphScene
+        nodes={[
+          { id: 'checkout', label: 'checkout', x: 150, y: 140, tone: 'blue' },
+          { id: 'inventory', label: 'inventory', x: 470, y: 60, tone: 'green' },
+          { id: 'order', label: 'order', x: 470, y: 220, tone: 'pink' },
+        ]}
+        edges={[
+          { from: 'checkout', to: 'inventory', label: 'REVIEWS', bend: -20 },
+          { from: 'checkout', to: 'order', label: 'ACCEPTS', bend: 20 },
+        ]}
+      />
+    ),
+  },
+  {
+    match: 'prefer to code',
+    caption: 'A developer’s preference, said in passing, becomes an episode.',
+    render: () => (
+      <ChatScene
+        lines={[{ who: 'Ivy', side: 'user', text: 'I prefer small, focused pull requests with tests alongside.', at: 0 }]}
+        chip={{ text: 'saved to Kairos as an episode', at: 1 }}
+      />
+    ),
+  },
+  {
+    match: 'specific tech stack',
+    caption: 'A team decision, recorded once and available to every agent.',
+    render: () => (
+      <ChatScene
+        lines={[{ who: 'Alex', side: 'user', text: 'We decided on Python, FastAPI and Neo4j for the backend.', at: 0 }]}
+        chip={{ text: 'saved to the team’s shared graph', at: 1 }}
+      />
+    ),
+  },
+  {
+    match: 'Kairos architecture',
+    caption: 'Kairos ingests episodes from where the team works and gives each agent the context it needs.',
+    render: () => <ArchScene />,
+  },
+  {
+    match: 'custom entity',
+    caption: 'An ingestion config tells extraction what matters in this graph.',
+    render: () => (
+      <ConfigScene
+        rows={[
+          { key: 'entity type', value: 'Component: a part of the team’s own software' },
+          { key: 'edge type', value: 'DEPENDS_ON: one component calls another' },
+          { key: 'relationship', value: 'Component → DEPENDS_ON → Component' },
+          { key: 'instructions', value: 'Names such as “the MCP server” mean the team’s own components.' },
+        ]}
+      />
+    ),
+  },
+  {
+    match: 'two nodes connected',
+    caption: 'Two entities and the fact between them.',
+    render: () => <GraphScene {...aliceShopify()} />,
+  },
+  {
+    match: 'one timestamp added',
+    caption: 'A temporal knowledge graph adds a time to the fact.',
+    render: () => <GraphScene {...aliceShopify([{ text: 'valid_at: Sept 14, 2024', at: 1.2, tone: 'blue' }])} />,
+  },
+  {
+    match: 'both real-world',
+    caption: 'A bi-temporal graph records when the fact was true in the world and when the system learned it.',
+    render: () => (
+      <GraphScene
+        {...aliceShopify([
+          { text: 'valid_at: Sept 14, 2024 · in the world', at: 1.2, tone: 'blue' },
+          { text: 'created_at: Sept 14, 2024 · in Kairos', at: 1.7, tone: 'purple' },
+        ])}
+      />
+    ),
+  },
+  {
+    match: 'growing with each episode',
+    caption: 'Each episode adds to the graph; a contradicting fact closes the old one instead of deleting it.',
+    render: () => (
+      <GraphScene
+        steps={[
+          { text: 'Episode 1 · “I work at Shopify!”', at: 0 },
+          { text: 'Episode 2 · Bob: “she’s leaking company secrets to Zep”', at: 1.6 },
+          { text: 'Episode 3 · “I just got fired”', at: 3 },
+        ]}
+        nodes={[
+          { id: 'alice', label: 'Alice', x: 140, y: 190, tone: 'blue', at: 0.3 },
+          { id: 'shopify', label: 'Shopify', x: 520, y: 90, tone: 'green', at: 0.5 },
+          { id: 'zep', label: 'Zep', x: 520, y: 250, tone: 'purple', at: 1.9 },
+        ]}
+        edges={[
+          {
+            from: 'alice',
+            to: 'shopify',
+            label: 'WORKS_AT',
+            bend: -90,
+            at: 0.8,
+            invalidAt: 3.9,
+            stamps: [{ text: 'invalid_at: May 13, 2025', at: 4.1, tone: 'pink' }],
+          },
+          { from: 'alice', to: 'zep', label: 'LEAKING_SECRETS_TO', bend: 10, at: 2.2 },
+          { from: 'alice', to: 'shopify', label: 'FIRED_FROM', bend: 40, at: 3.3 },
+        ]}
+      />
+    ),
+  },
+  {
+    match: 'how vector databases',
+    caption: 'Similar meanings sit close together; the query is embedded and its nearest neighbours are retrieved.',
+    render: () => (
+      <VectorScene
+        points={[...cluster(140, 110, 9, 'blue'), ...cluster(300, 190, 9, 'pink'), ...cluster(320, 80, 9, 'green')]}
+        query={{ x: 200, y: 140, label: '“payment methods?”' }}
+        hits={[0, 3, 5]}
+        answer={{ text: 'top 3 similar chunks', tone: 'blue' }}
+      />
+    ),
+  },
+  {
+    match: 'two main failure modes',
+    caption: 'Vector search alone cannot tell which fact is current, or follow one fact to a related one.',
+    render: () => <FailureScene />,
+  },
+  {
+    match: 'temporal metadata answers',
+    caption: 'Temporal metadata on each chunk says which memory is still valid.',
+    render: () => (
+      <VectorScene
+        points={[
+          ...ALICE_FACTS.slice(0, 6),
+          { ...ALICE_FACTS[6], sub: 'valid Sept 14, 2024 → May 13, 2025', subTone: 'pink' },
+          { ...ALICE_FACTS[7], sub: 'valid since Dec 4, 2026', subTone: 'green' },
+          { ...ALICE_FACTS[8], sub: 'valid since May 13, 2025', subTone: 'blue' },
+        ]}
+        query={ALICE_QUERY}
+        hits={[6, 7, 8]}
+        labelSide="left"
+        answer={{ text: '✓ Alice works at Acme', tone: 'green' }}
+      />
+    ),
+  },
+]
+
+/** A figure whose scene replays on hover, focus or tap. Without a caption it is just the scene. */
+export function VisualFigure({ caption, children }: { caption?: string; children: ReactNode }) {
+  // A tap (touch or pen) replays the build by mounting the scene afresh; a mouse uses hover instead.
+  const [run, setRun] = useState(0)
+  return (
+    <figure
+      className={run ? 'figure viz is-playing' : 'figure viz'}
+      tabIndex={0}
+      onPointerUp={(e) => {
+        if (e.pointerType !== 'mouse') setRun((r) => r + 1)
+      }}
+    >
+      <div className="viz-stage" key={run}>
+        {children}
+      </div>
+      {caption && <figcaption>{caption}</figcaption>}
+    </figure>
+  )
+}
+
+/** The figure for one `<visual: …>` line. */
+export function Visual({ label }: { label: string }) {
+  const scene = SCENES.find((s) => label.includes(s.match))
+  return (
+    <VisualFigure caption={scene ? scene.caption : label}>
+      {scene ? (
+        scene.render()
+      ) : (
+        <GraphScene
+          nodes={[
+            { id: 'a', label: 'entity', x: 180, y: 140, tone: 'blue' },
+            { id: 'b', label: 'entity', x: 460, y: 140, tone: 'green' },
+          ]}
+          edges={[{ from: 'a', to: 'b', label: 'FACT' }]}
+        />
+      )}
+    </VisualFigure>
+  )
+}
