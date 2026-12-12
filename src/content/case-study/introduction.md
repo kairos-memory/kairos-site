@@ -1,4 +1,4 @@
-Kairos is an open-source, self-hosted memory system that supplies agentic applications with accurate, time-aware knowledge that provides time-aware context for AI agents that operate over changing, interconnected information.
+The world is constantly evolving: what was true yesterday might not be true today, and every change ripples outwards. Agents need memory that keeps up. **Kairos** is an open-source, self-hosted memory system that gives agentic applications accurate, time-aware context.
 
 ### Why memory matters
 
