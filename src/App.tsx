@@ -223,6 +223,21 @@ export function App() {
   const observed = useActiveSection(ids)
   const active = page.paged ? page.sections[pageIndex].id : observed
   const [menuOpen, setMenuOpen] = useState(false)
+  // The phone menu closes on another page, on Escape, and on a tap anywhere outside it (the top bar included).
+  useEffect(() => setMenuOpen(false), [page])
+  useEffect(() => {
+    if (!menuOpen) return
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setMenuOpen(false)
+    const onPointer = (e: PointerEvent) => {
+      if (!(e.target as Element).closest('.toc, .menu-toggle')) setMenuOpen(false)
+    }
+    window.addEventListener('keydown', onKey)
+    document.addEventListener('pointerdown', onPointer)
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      document.removeEventListener('pointerdown', onPointer)
+    }
+  }, [menuOpen])
   useLayoutEffect(() => {
     document.documentElement.dataset.page = page.id
   }, [page])
@@ -250,8 +265,14 @@ export function App() {
         </div>
         <div className="topbar-tools">
           {hasSections && (
-            <button type="button" className="menu-toggle" aria-expanded={menuOpen} onClick={() => setMenuOpen((o) => !o)}>
-              Sections
+            <button
+              type="button"
+              className={menuOpen ? 'menu-toggle is-open' : 'menu-toggle'}
+              aria-expanded={menuOpen}
+              aria-label={menuOpen ? 'Close sections menu' : 'Open sections menu'}
+              onClick={() => setMenuOpen((o) => !o)}
+            >
+              {menuOpen ? 'Close' : <span className="burger" aria-hidden />}
             </button>
           )}
           <button
@@ -284,6 +305,8 @@ export function App() {
             </main>
           ) : (
             <div className={page.glossary ? 'layout has-glossary' : 'layout'}>
+              {/* Phones: dims the page under the open menu and keeps a tap there from reaching a link. */}
+              {menuOpen && <div className="menu-backdrop" onClick={() => setMenuOpen(false)} />}
               <aside className="toc-col">
                 {/* Fills the height under the top bar and centres the menu in it, so the space above and below is even. */}
                 <div className="toc-sticky">
