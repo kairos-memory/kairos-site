@@ -97,7 +97,7 @@ Improving relational reasoning in a vector-based system is difficult, as each em
 2. Using an LLM, extract relevant entities from the retrieved facts.
    “Bob”
 3. Using an LLM, generate a follow-up question using the user query and the extracted entities.
-   “Where does Ivy’s manager Bob live?”
+   “Where does Bob live?”
 4. Search the vector store for facts similar to the follow-up question.
    “Where does Bob live?” → “Bob lives in Vancouver.”
 5. Repeat until the original question can be answered.
