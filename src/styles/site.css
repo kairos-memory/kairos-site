@@ -821,10 +821,12 @@ button {
     border-top: 1px solid var(--hair);
   }
 
+  /* As wide as "Close", so the tabs beside it don't move when the menu opens. */
   .menu-toggle {
     display: inline-flex;
+    flex: 0 0 auto;
     align-items: center;
-    min-width: 24px;
+    width: 48px;
     min-height: 24px;
   }
 
@@ -855,6 +857,11 @@ button {
 
   .burger::after {
     top: 6px;
+  }
+
+  /* The phone menu has no "Top" button. */
+  .toc-top {
+    display: none;
   }
 
   .menu-toggle.is-open {

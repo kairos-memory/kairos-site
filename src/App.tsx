@@ -252,6 +252,18 @@ export function App() {
           <img src={theme === 'light' ? logoLight : logo} alt="Kairos" className="brand-logo" />
         </a>
         <div className="topbar-pages">
+          {/* Phones only: opens the sections menu, left of the page tabs. */}
+          {hasSections && (
+            <button
+              type="button"
+              className={menuOpen ? 'menu-toggle is-open' : 'menu-toggle'}
+              aria-expanded={menuOpen}
+              aria-label={menuOpen ? 'Close sections menu' : 'Open sections menu'}
+              onClick={() => setMenuOpen((o) => !o)}
+            >
+              {menuOpen ? 'Close' : <span className="burger" aria-hidden />}
+            </button>
+          )}
           {pages.map((p) => (
             <a
               key={p.id}
@@ -264,17 +276,6 @@ export function App() {
           ))}
         </div>
         <div className="topbar-tools">
-          {hasSections && (
-            <button
-              type="button"
-              className={menuOpen ? 'menu-toggle is-open' : 'menu-toggle'}
-              aria-expanded={menuOpen}
-              aria-label={menuOpen ? 'Close sections menu' : 'Open sections menu'}
-              onClick={() => setMenuOpen((o) => !o)}
-            >
-              {menuOpen ? 'Close' : <span className="burger" aria-hidden />}
-            </button>
-          )}
           <button
             type="button"
             className="theme-toggle"
