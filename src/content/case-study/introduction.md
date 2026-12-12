@@ -15,12 +15,10 @@ Kairos runs in your own environment, locally or in the cloud. It builds on Graph
 ### In this case study
 
 - [Background](#/case-study/background): what AI memory is, and why agents need it.
-- [Designing a Memory System](#/case-study/designing-a-memory-system): from full conversation history to vector search and temporal metadata.
-- [Core Problems in AI Memory](#/case-study/core-problems): context limitations, temporal blindness and fragmented knowledge.
-- [Temporal Knowledge Graphs](#/case-study/temporal-knowledge-graphs): how timestamps and relationships address them.
-- [Existing Solutions](#/case-study/existing-solutions): how Zep, Mem0, Graphiti and Cognee compare.
+- [Designing a Memory System](#/case-study/designing-a-memory-system): from full conversation history to vector search, temporal metadata and temporal knowledge graphs.
+- [Existing Solutions](#/case-study/existing-solutions): how Mem0, Cognee, Graphiti and Zep compare.
 - [Introducing Kairos](#/case-study/introducing-kairos): its architecture, ingestion and retrieval.
-- [Walkthrough](#/case-study/walkthrough): setting up access, then inspecting ingestion and retrieval.
+- [Walkthrough](#/case-study/walkthrough): from a fresh deployment to a first search and an MCP-connected agent.
 - [Benchmarking](#/case-study/benchmarking): how Kairos performs on LoCoMo and LongMemEval.
 - [Design Decisions & Tradeoffs](#/case-study/design-decisions): the choices we made while building it, and what each one cost.
 - [Future Work](#/case-study/future-work): what comes next.

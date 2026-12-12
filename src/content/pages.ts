@@ -1,23 +1,23 @@
 import background from './case-study/background.md?raw'
 import benchmarking from './case-study/benchmarking.md?raw'
-import coreProblems from './case-study/core-problems.md?raw'
 import designDecisions from './case-study/design-decisions.md?raw'
 import designingMemory from './case-study/designing-a-memory-system.md?raw'
 import existingSolutions from './case-study/existing-solutions.md?raw'
 import futureWork from './case-study/future-work.md?raw'
 import introducingKairos from './case-study/introducing-kairos.md?raw'
 import introduction from './case-study/introduction.md?raw'
-import temporalGraphs from './case-study/temporal-knowledge-graphs.md?raw'
 import references from './case-study/references.md?raw'
 import walkthrough from './case-study/walkthrough.md?raw'
 import firstMemory from './guides/first-memory.md?raw'
-import install from './guides/install.md?raw'
+import apiKey from './guides/api-key.md?raw'
 import mcpSetup from './guides/mcp-setup.md?raw'
 import sdkSetup from './guides/sdk-setup.md?raw'
+import selfHost from './guides/self-host.md?raw'
 import apiAuth from './api/authentication.md?raw'
-import apiEpisodes from './api/episodes.md?raw'
 import apiErrors from './api/errors.md?raw'
 import apiGraphs from './api/graphs.md?raw'
+import apiMemories from './api/memories.md?raw'
+import apiOverview from './api/overview.md?raw'
 import apiSearch from './api/search.md?raw'
 
 /**
@@ -57,7 +57,68 @@ export interface Page {
   /** 'team': a short intro and member cards, without the sections menu. 'home': the landing page's overview. */
   layout?: 'sections' | 'team' | 'home'
   sections: Section[]
+  /** Terms shown beside the text (components/Glossary.tsx). */
+  glossary?: Definition[]
 }
+
+/** One term in a page's Definitions; `definition` uses the Markdown inline subset. */
+export interface Definition {
+  term: string
+  definition: string
+}
+
+/** The terms the Quick Start and API pages use, as the Kairos code defines them. */
+const DEFINITIONS: Definition[] = [
+  {
+    term: 'Memory',
+    definition:
+      'One piece of source content saved to a graph: text, JSON, or a conversation message. The API calls it an *episode*, so its routes end in `/episodes`.',
+  },
+  {
+    term: 'Graph',
+    definition:
+      'A temporal knowledge graph that holds memories and the entities and facts extracted from them. Every memory and search names its graphs by ID.',
+  },
+  { term: 'User graph', definition: 'The graph for one end user of your application, keyed by your own `user_id`.' },
+  { term: 'Shared graph', definition: 'A graph of knowledge many users read, such as a team’s decisions or a handbook.' },
+  {
+    term: 'Application',
+    definition: 'What owns graphs and API keys. Operators create applications in the dashboard.',
+  },
+  {
+    term: 'API key',
+    definition:
+      'A secret starting `kairos_`, sent as `Authorization: Bearer`. It reaches every graph its application owns over the API and SDK.',
+  },
+  {
+    term: 'Admin token',
+    definition:
+      'An operator secret starting `kairos_admin_`, for the dashboard and the management routes. Not accepted on graph routes.',
+  },
+  {
+    term: 'Fact',
+    definition:
+      'A relationship Kairos extracts, as a sentence. `valid_at` and `invalid_at` say when it was true in the world; `created_at` and `expired_at` say when Kairos recorded and retired it.',
+  },
+  { term: 'Entity', definition: 'A person, place, thing, or idea a fact connects, with a summary.' },
+  {
+    term: 'Idempotency-Key',
+    definition:
+      'A header you choose for a write. Sending the same key and body again within 24 hours returns the saved result instead of writing twice.',
+  },
+  { term: 'Preset', definition: 'How hard search works: `fast`, `balanced` (the default), or `accurate`.' },
+  { term: 'Scope', definition: 'What search returns: `facts` (the default), `entities`, and `episodes`.' },
+  {
+    term: 'Developer invite',
+    definition:
+      'A single-use link an operator sends from the dashboard. Claiming it creates the developer’s work graph and an API key for MCP.',
+  },
+  {
+    term: 'Grant',
+    definition:
+      'A developer’s read or write access to a graph. Grants limit MCP only: over the API, a key reaches every graph its application owns.',
+  },
+]
 
 /** The team (the Team page and the case study's closing section). */
 export const TEAM: TeamMember[] = [
@@ -82,8 +143,6 @@ export const caseStudy: Page = {
     { id: 'introduction', title: 'Introduction', blocks: md(introduction) },
     { id: 'background', title: 'Background: What is AI Memory?', blocks: md(background) },
     { id: 'designing-a-memory-system', title: 'Designing a Memory System', blocks: md(designingMemory) },
-    { id: 'core-problems', title: 'Core Problems in AI Memory', blocks: md(coreProblems) },
-    { id: 'temporal-knowledge-graphs', title: 'Temporal Knowledge Graphs', blocks: md(temporalGraphs) },
     { id: 'existing-solutions', title: 'Existing Solutions', blocks: md(existingSolutions) },
     { id: 'introducing-kairos', title: 'Introducing Kairos', blocks: md(introducingKairos) },
     { id: 'walkthrough', title: 'Walkthrough', blocks: md(walkthrough) },
@@ -107,27 +166,31 @@ export const quickStart: Page = {
   title: 'Quick Start Guide',
   tagline: 'Install Kairos on your own host, connect an application or an agent, and save a first memory.',
   sections: [
-    { id: 'install', title: 'Install', blocks: md(install) },
+    { id: 'self-host', title: 'Self-host', blocks: md(selfHost) },
+    { id: 'api-key', title: 'Get an API Key', blocks: md(apiKey) },
     { id: 'sdk-setup', title: 'SDK Setup', blocks: md(sdkSetup) },
     { id: 'mcp-setup', title: 'MCP Setup', blocks: md(mcpSetup) },
     { id: 'first-memory', title: 'Your First Memory', blocks: md(firstMemory) },
   ],
+  glossary: DEFINITIONS,
 }
 
 export const api: Page = {
   id: 'api',
   nav: 'API',
   summary:
-    'The HTTP API behind the SDK and the MCP server: API keys and admin tokens, user and shared graphs, ingestion configs, episodes with retry and delete, search presets, context blocks and error codes.',
+    'The HTTP API behind the SDK and the MCP server: API keys and admin tokens, user and shared graphs, ingestion configs, memories with retry and delete, search presets, context blocks and error codes.',
   title: 'API',
-  tagline: 'An HTTP API for graphs, episodes and search. The Python SDK and the MCP server are built on it.',
+  tagline: 'An HTTP API for graphs, memories and search. The Python SDK and the MCP server are built on it.',
   sections: [
+    { id: 'overview', title: 'Overview', blocks: md(apiOverview) },
     { id: 'authentication', title: 'Authentication', blocks: md(apiAuth) },
     { id: 'graphs', title: 'Graphs', blocks: md(apiGraphs) },
-    { id: 'episodes', title: 'Episodes', blocks: md(apiEpisodes) },
+    { id: 'memories', title: 'Memories', blocks: md(apiMemories) },
     { id: 'search', title: 'Search', blocks: md(apiSearch) },
     { id: 'errors', title: 'Errors', blocks: md(apiErrors) },
   ],
+  glossary: DEFINITIONS,
 }
 
 export const team: Page = {

@@ -152,6 +152,23 @@
   stroke-width: 1.25;
 }
 
+.v-link.is-dashed {
+  stroke-dasharray: 4 4;
+}
+
+/* An outline that groups boxes, such as a cloud account. */
+.v-frame {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1.25;
+  stroke-dasharray: 5 5;
+}
+
+/* A tinted container behind other boxes. */
+.v-shape.is-frame {
+  fill: color-mix(in srgb, var(--fill) 45%, transparent);
+}
+
 .v-link.is-missed {
   stroke: #c63f73;
   stroke-dasharray: 4 4;
@@ -390,9 +407,9 @@
 
 .v-table {
   display: grid;
-  grid-template-columns: 1.4fr repeat(var(--cols), 1fr);
-  align-items: center;
-  gap: 0 12px;
+  grid-template-columns: 1.6fr repeat(var(--cols), 1fr);
+  align-items: stretch;
+  gap: 0;
 }
 
 .v-table-head {
@@ -405,16 +422,37 @@
   display: contents;
 }
 
-.v-skeleton {
-  display: block;
-  height: 10px;
-  margin: 14px 0;
-  background: var(--hair);
-  border-radius: 2px;
+.v-table-head,
+.v-table-cell {
+  text-align: center;
 }
 
-.v-skeleton.is-cell {
-  width: 50%;
+.v-table-label,
+.v-table-cell {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--hair);
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.v-table-cell {
+  font-size: 16px;
+}
+
+.v-table-cell.is-no {
+  color: var(--muted);
+}
+
+.v-table-cell.is-note {
+  font-size: 10px;
+  line-height: 1.3;
+}
+
+/* The highlighted column (Kairos), tinted from header to last row. */
+.v-table .is-ours {
+  background: color-mix(in srgb, var(--accent, #f6bd16) 18%, transparent);
 }
 
 /* ---------- Motion: only while the figure is hovered, focused or tapped ---------- */
@@ -524,7 +562,8 @@
 
 /* A dashed edge keeps its dashes: it fades in instead of drawing. */
 .viz:is(:hover, :focus-visible, .is-playing) .v-draw.is-invalid,
-.viz:is(:hover, :focus-visible, .is-playing) .v-draw.is-missed {
+.viz:is(:hover, :focus-visible, .is-playing) .v-draw.is-missed,
+.viz:is(:hover, :focus-visible, .is-playing) .v-draw.is-dashed {
   stroke-dasharray: 5 4;
   animation-name: v-fade;
 }

@@ -8,6 +8,7 @@ import { useEffect, useLayoutEffect, useMemo, useState } from 'react'
 import logo from './assets/kairos-logo.svg'
 import logoLight from './assets/kairos-logo-light.svg'
 import { BlockView } from './components/Blocks'
+import { Glossary } from './components/Glossary'
 import { useThemeToggle } from './components/useThemeToggle'
 import { caseStudy, home, pages, TAGLINE, type Page, type Section } from './content/pages'
 import { GraphScene } from './visuals/scenes'
@@ -282,7 +283,7 @@ export function App() {
                 ))}
             </main>
           ) : (
-            <div className="layout">
+            <div className={page.glossary ? 'layout has-glossary' : 'layout'}>
               <aside className="toc-col">
                 {/* Fills the height under the top bar and centres the menu in it, so the space above and below is even. */}
                 <div className="toc-sticky">
@@ -333,6 +334,7 @@ export function App() {
                 ))}
                 {page.paged && <Pager page={page} index={pageIndex} />}
               </main>
+              {page.glossary && <Glossary entries={page.glossary} />}
             </div>
           )}
 

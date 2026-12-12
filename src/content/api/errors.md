@@ -1,16 +1,28 @@
-Errors return a JSON body with a `detail` field. Request-validation errors list each problem as `{loc, msg, type}`.
-
-- `401`: a missing, invalid, or revoked key or token.
-- `404`: an unknown graph or episode, or one owned by another application.
-- `409`: an idempotency key reused with different data, or a request still in progress. Retry with the same key and body.
-- `422`: an invalid request body, unknown field, or malformed UUID. An episode whose extracted attributes do not match the graph's config also returns `422`.
-- `502`: the model provider or Neo4j failed, or search returned a result outside the selected graphs.
-- `503`: Postgres or Neo4j is unavailable.
-
-When ingestion fails after the source is saved, the error also includes its `episode_id` and last known `status`:
+Errors return a JSON body with a `detail` field, usually a sentence:
 
 ```json
-{"detail": "...", "episode_id": "<kairos-episode-uuid>", "status": "failed"}
+{"detail": "Graph not found"}
 ```
 
-Fix the cause, then retry the episode with `POST /v1/graphs/{graph_id}/episodes/{episode_id}/retry`. Kairos does not retry automatically.
+Request-validation errors return `422` and list each problem instead:
+
+```json
+{"detail": [{"loc": ["body", "graph_ids"], "msg": "Field required", "type": "missing"}]}
+```
+
+| Status | When |
+|---|---|
+| `401` | A missing, invalid, or revoked key or token |
+| `404` | An unknown graph or memory, or one owned by another application |
+| `409` | An idempotency key reused with a different body, a request with that key still in progress, or a shared graph name already in use |
+| `422` | An invalid request body, unknown field, or malformed ID; also a memory whose extracted attributes do not match the graph's config |
+| `502` | The model provider or Neo4j failed, or search returned a result outside the selected graphs |
+| `503` | Postgres or Neo4j is unavailable |
+
+When saving a memory fails after its source is stored, the error also carries its `episode_id` and last known `status`:
+
+```json
+{"detail": "...", "episode_id": "c41f0a2e-7b9d-4c63-8e15-0d6a2b7f9e38", "status": "failed"}
+```
+
+Fix the cause, then retry the memory with `POST /v1/graphs/{graph_id}/episodes/{episode_id}/retry`. Kairos does not retry automatically, and the API has no rate limit of its own: it saves one memory at a time.

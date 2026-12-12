@@ -1,37 +1,37 @@
-Create a user graph, ingest an episode, and search it. Kairos extracts entities and facts from the episode and writes them into a temporal knowledge graph.
+With the MCP server connected, saving a memory is one sentence to your agent. In Claude Code, tell it something worth keeping:
 
-```python
-import asyncio
-import os
+```text
+> Remember that Alice joined Acme as a data engineer in Vancouver.
 
-from kairos_sdk import AsyncKairos
-
-
-async def main():
-    async with AsyncKairos(api_key=os.environ["KAIROS_API_KEY"]) as client:
-        graph = await client.users.create(user_id="sdk-example-user", name="Alice")
-
-        episode = await client.episodes.create(
-            graph_id=graph.id,
-            name="Team update",
-            content="Alice joined Acme as a data engineer in Vancouver.",
-            type="text",
-            source_description="slack",
-        )
-
-        results = await client.search("Where does Alice work?", graph_ids=[graph.id])
-        for fact in results.facts:
-            print(fact.fact, fact.valid_at)
-
-        block = await client.get_context("Where does Alice work?", graph_ids=[graph.id])
-        print(block.context)
-
-
-asyncio.run(main())
+  kairos - add_memory (MCP)
+    content: "Alice joined Acme as a data engineer in Vancouver."
+    graph_id: "<your work graph>"
+    entry_type: "knowledge"
+  ⎿ {"graph_id": "<your work graph>", "name": "<your name> 2026-12-10T16:02:11Z", "status": "scheduled", "failed_memories": []}
 ```
 
-Ingestion waits for extraction, so `episodes.create` returns once the episode's facts are stored. Kairos saves the original content first: use the returned episode ID with `client.episodes.get(...)` to read it back, or `client.episodes.list(...)` to browse submission history.
+`add_memory` returns at once with `status: "scheduled"` while Kairos extracts the memory's entities and facts in the background. If a save fails, the next tool result lists it under `failed_memories`.
 
-`get_context` returns a ready-to-paste context block of dated facts and verbatim excerpts from the top source episodes, which you can place straight into your model's prompt.
+Later, tell it the news:
 
-Through MCP, the same thing is one sentence to your agent, for example: “Remember that our application only accepts credit cards.”
+```text
+> Remember that Alice moved to Acme's Berlin office.
+```
+
+Then ask:
+
+```text
+> Where does Alice work?
+
+  kairos - search_memory (MCP)
+    query: "Where does Alice work?"
+  ⎿ facts:
+      "Alice works at Acme's Berlin office."       valid_at 2026-12-11  invalid_at null
+      "Alice works at Acme in Vancouver."          valid_at 2026-12-10  invalid_at 2026-12-11
+
+  Alice works at Acme's Berlin office. She was previously based in Vancouver.
+```
+
+The Vancouver fact is not deleted: Kairos marks when it stopped being true with `invalid_at`, so your agent can answer both "where does Alice work?" and "where did she work before?". The exact sentences and dates above are an illustration; Kairos words each fact itself and dates it from when you saved it.
+
+To do the same from your own code, use the SDK from the previous step or the [HTTP API](#/api).

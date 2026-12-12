@@ -503,6 +503,86 @@ export function ArchScene() {
   )
 }
 
+/** A box with a title and an optional second line, popping in at `d` seconds. */
+function Box({ x, y, w, h, tone, title, sub, d }: { x: number; y: number; w: number; h: number; tone: Tone; title: string; sub?: string; d: number }) {
+  return (
+    <g className={`v-pop t-${tone}`} style={at(d)}>
+      <rect x={x} y={y} width={w} height={h} rx={6} className="v-shape" />
+      <text x={x + 10} y={sub ? y + h / 2 - 3 : y + h / 2 + 4} className="v-label">
+        {title}
+      </text>
+      {sub && (
+        <text x={x + 10} y={y + h / 2 + 11} className="v-label v-stamp">
+          {sub}
+        </text>
+      )}
+    </g>
+  )
+}
+
+/** The AWS deployment: one EC2 instance running the Compose stack inside the customer's own account. */
+export function AwsScene() {
+  const links = [
+    { d: 'M320 44 L320 128', dashed: false },
+    { d: 'M117 158 L117 184', dashed: false },
+    { d: 'M419 158 L419 172', dashed: false },
+    { d: 'M192 201 L240 201', dashed: false },
+    { d: 'M295 222 L295 236', dashed: false },
+    { d: 'M419 222 L419 236', dashed: false },
+    { d: 'M543 222 L543 236', dashed: false },
+    { d: 'M118 280 L118 296', dashed: true },
+    { d: 'M320 280 L320 296', dashed: true },
+    { d: 'M522 280 L522 296', dashed: true },
+    { d: 'M171 370 L171 388', dashed: true },
+    { d: 'M469 370 L469 388', dashed: true },
+  ]
+  return (
+    <svg viewBox="0 0 640 432" className="v-svg" role="img">
+      <rect x={10} y={70} width={620} height={300} rx={10} className="v-frame v-fade" style={at(0.2)} />
+      <text x={24} y={88} className="v-label v-fade" style={at(0.2)}>
+        Customer AWS account
+      </text>
+      <g className="v-pop t-yellow" style={at(0.4)}>
+        <rect x={26} y={100} width={588} height={180} rx={8} className="v-shape is-frame" />
+      </g>
+      <text x={40} y={119} className="v-label v-fade" style={at(0.4)}>
+        EC2 · Ubuntu · Docker Compose
+      </text>
+      {links.map((l, i) => (
+        <path
+          key={l.d}
+          d={l.d}
+          pathLength={1}
+          className={l.dashed ? 'v-link v-draw is-dashed' : 'v-link v-draw'}
+          style={at(1.2 + i * 0.08)}
+        />
+      ))}
+      <circle r={4} className="v-flow t-blue" style={{ offsetPath: "path('M320 44 L320 128')", ...at(2.2) }} />
+      <text x={330} y={60} className="v-label v-stamp v-fade" style={at(1.3)}>
+        HTTPS :443
+      </text>
+      <text x={124} y={175} className="v-label v-stamp v-fade" style={at(1.4)}>
+        /mcp
+      </text>
+      <text x={203} y={196} className="v-label v-stamp v-fade" style={at(1.5)}>
+        SDK
+      </text>
+      <Box x={170} y={10} w={300} h={34} tone="blue" title="External clients" sub="MCP agents · HTTP/SDK · browser" d={0} />
+      <Box x={42} y={128} w={556} h={30} tone="grey" title="Caddy · TLS proxy" d={0.6} />
+      <Box x={42} y={184} w={150} h={34} tone="purple" title="MCP server" d={0.75} />
+      <Box x={240} y={172} w={358} h={50} tone="yellow" title="Kairos API · FastAPI · Dashboard" sub="Graphiti runs in process" d={0.9} />
+      <Box x={240} y={236} w={110} h={30} tone="blue" title="Postgres" d={1.05} />
+      <Box x={364} y={236} w={110} h={30} tone="green" title="Neo4j" d={1.15} />
+      <Box x={488} y={236} w={110} h={30} tone="pink" title="TEI · BGE" d={1.25} />
+      <Box x={26} y={296} w={184} h={40} tone="grey" title="SSM Parameter Store" sub="boot-time secrets" d={1.5} />
+      <Box x={228} y={296} w={184} h={40} tone="grey" title="SSM Session Manager" sub="operator access" d={1.6} />
+      <Box x={430} y={296} w={184} h={40} tone="grey" title="Encrypted EBS" sub="data and TLS certificates" d={1.7} />
+      <Box x={26} y={388} w={290} h={34} tone="grey" title="GitHub repository" sub="boot fetches and builds a git ref" d={1.9} />
+      <Box x={324} y={388} w={290} h={34} tone="purple" title="OpenAI" sub="model calls over HTTPS" d={2} />
+    </svg>
+  )
+}
+
 /** The source text of one episode, with the entities in it marked one after another. */
 export function EpisodeScene({ source, parts }: { source: string; parts: (string | { mark: string; tone: Tone })[] }) {
   let n = 0
@@ -540,21 +620,42 @@ export function ConfigScene({ rows }: { rows: { key: string; value: string }[] }
   )
 }
 
-/** The comparison's frame: the products to compare, with the rows still to be written. */
-export function TableScene({ columns, rows }: { columns: string[]; rows: number }) {
+/** A comparison table: the products as columns, then one row of answers at a time. `ours` is the highlighted column. */
+export function TableScene({
+  columns,
+  rows,
+  ours,
+}: {
+  columns: string[]
+  rows: { label: string; cells: string[] }[]
+  ours?: string
+}) {
+  const mark = (cell: string) => (cell === 'yes' ? '✓' : cell === 'no' ? '✕' : cell)
   return (
-    <div className="v-table" style={{ '--cols': columns.length } as CSSProperties}>
+    <div className="v-table" style={{ '--cols': columns.length } as CSSProperties} role="table">
       <span />
       {columns.map((c, i) => (
-        <span key={c} className="v-table-head v-pop" style={at(i * 0.15)}>
+        <span key={c} className={c === ours ? 'v-table-head v-pop is-ours' : 'v-table-head v-pop'} style={at(i * 0.12)}>
           {c}
         </span>
       ))}
-      {Array.from({ length: rows }, (_, r) => (
-        <div key={r} className="v-table-row">
-          <span className="v-skeleton v-fade" style={{ ...at(0.6 + r * 0.15), width: `${60 + ((r * 23) % 30)}%` }} />
-          {columns.map((c, i) => (
-            <span key={c} className="v-skeleton is-cell v-fade" style={at(0.7 + r * 0.15 + i * 0.05)} />
+      {rows.map((r, ri) => (
+        <div key={r.label} className="v-table-row" role="row">
+          <span className="v-table-label v-fade" style={at(0.7 + ri * 0.35)}>
+            {r.label}
+          </span>
+          {r.cells.map((cell, ci) => (
+            <span
+              key={columns[ci]}
+              className={[
+                'v-table-cell v-pop',
+                cell === 'no' ? 'is-no' : cell === 'yes' ? 'is-yes' : 'is-note',
+                columns[ci] === ours ? 'is-ours' : '',
+              ].join(' ')}
+              style={at(0.8 + ri * 0.35 + ci * 0.06)}
+            >
+              {mark(cell)}
+            </span>
           ))}
         </div>
       ))}

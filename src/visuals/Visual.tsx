@@ -7,6 +7,7 @@ import { useState, type ReactNode } from 'react'
 
 import {
   ArchScene,
+  AwsScene,
   BloatScene,
   ChatScene,
   cluster,
@@ -122,22 +123,21 @@ export const SCENES: SceneEntry[] = [
     render: () => <BloatScene />,
   },
   {
-    match: 'holding the three facts',
-    caption: 'Vector search finds all three memories, ranked by similarity, and leaves the LLM to guess which is true today.',
+    match: 'comparison table',
+    caption: 'Existing memory systems compared with Kairos.',
     render: () => (
-      <VectorScene
-        points={ALICE_FACTS}
-        query={ALICE_QUERY}
-        hits={[6, 7, 8]}
-        labelSide="left"
-        answer={{ text: 'Which one is true today?', tone: 'pink' }}
+      <TableScene
+        columns={['Zep', 'Mem0', 'Graphiti', 'Cognee', 'Kairos']}
+        ours="Kairos"
+        rows={[
+          { label: 'Open source', cells: ['no', 'yes', 'yes', 'yes', 'yes'] },
+          { label: 'Self-hostable', cells: ['Enterprise only', 'yes', 'yes', 'yes', 'yes'] },
+          { label: 'Temporal knowledge graph', cells: ['yes', 'no', 'yes', 'Timestamps only', 'yes'] },
+          { label: 'Complete memory service', cells: ['yes', 'yes', 'no', 'yes', 'yes'] },
+          { label: 'Cost', cells: ['$$', '$', '$', '$', '$'] },
+        ]}
       />
     ),
-  },
-  {
-    match: 'comparison table',
-    caption: 'Existing memory systems compared. The rows are still to be written.',
-    render: () => <TableScene columns={['Zep', 'Mem0', 'Graphiti', 'Cognee']} rows={4} />,
   },
   {
     match: 'the original episode',
@@ -219,6 +219,11 @@ export const SCENES: SceneEntry[] = [
     match: 'Kairos architecture',
     caption: 'Kairos ingests episodes from where the team works and gives each agent the context it needs.',
     render: () => <ArchScene />,
+  },
+  {
+    match: 'AWS deployment',
+    caption: 'On AWS, one EC2 instance runs the whole Compose stack inside the customer’s own account.',
+    render: () => <AwsScene />,
   },
   {
     match: 'custom entity',

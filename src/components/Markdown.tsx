@@ -6,6 +6,8 @@
  *  - `- item` / `* item` and `1. item` lists, nested by indenting, with indented lines continuing an item;
  *  - fenced ``` blocks, shown as diagrams in a code frame;
  *  - a line `<visual: what goes here>`, drawn as the animated figure visuals/Visual.tsx picks for that description;
+ *  - a line `<endpoint: METHOD /path — summary>`, drawn as an API route heading with a method badge;
+ *  - `| a | b |` tables: a header row, a `|---|---|` row, then body rows (write `\|` for a literal bar);
  *  - `---` as a divider;
  *  - inline **bold**, *italic*, ~~struck~~, `code` and [links](href).
  * Anything else is shown as plain text.
@@ -13,6 +15,7 @@
 import type { ReactNode } from 'react'
 
 import { Visual } from '../visuals/Visual'
+import '../styles/reference.css'
 
 /** `value` is an ordered item's own number, so a numbered list can carry on from an earlier one. */
 type ListItem = { text: string[]; value?: number; children: ListNode | null }
@@ -23,10 +26,26 @@ type Node =
   | { type: 'code'; text: string }
   | { type: 'visual'; label: string }
   | { type: 'divider' }
+  | { type: 'endpoint'; method: string; path: string; summary: string }
+  | { type: 'table'; head: string[]; rows: string[][] }
   | ListNode
 
 const LIST_ITEM = /^(\s*)([-*]|\d+\.)\s+(.*)$/
 const VISUAL = /^<\s*visual\b:?\s*(.*?)\s*>$/i
+const ENDPOINT = /^<\s*endpoint\b:?\s*([A-Z]+)\s+(\S+)\s*(?:—\s*(.*?))?\s*>$/
+const TABLE_ROW = /^\|.*\|$/
+
+/** A table row's cells: split on bars that are not escaped as `\|`, without the outer bars. */
+const cellsOf = (line: string) =>
+  line
+    .trim()
+    .slice(1, -1)
+    .split(/(?<!\\)\|/)
+    .map((cell) => cell.trim().replace(/\\\|/g, '|'))
+
+/** A line that starts a block of its own, so it ends a paragraph. */
+const startsBlock = (trimmed: string) =>
+  /^(#{3,4}\s|```|---$)/.test(trimmed) || VISUAL.test(trimmed) || ENDPOINT.test(trimmed) || TABLE_ROW.test(trimmed)
 
 const indentOf = (line: string) => line.length - line.trimStart().length
 
@@ -96,19 +115,23 @@ export function parseMarkdown(source: string): Node[] {
     } else if (VISUAL.test(trimmed)) {
       nodes.push({ type: 'visual', label: VISUAL.exec(trimmed)![1] })
       i++
+    } else if (ENDPOINT.test(trimmed)) {
+      const [, method, path, summary = ''] = ENDPOINT.exec(trimmed)!
+      nodes.push({ type: 'endpoint', method, path, summary })
+      i++
+    } else if (TABLE_ROW.test(trimmed)) {
+      const rows: string[][] = []
+      while (i < lines.length && TABLE_ROW.test(lines[i].trim())) rows.push(cellsOf(lines[i++]))
+      // The second row is the `|---|` line under the header.
+      const [head, , ...body] = rows
+      nodes.push({ type: 'table', head, rows: body })
     } else if (LIST_ITEM.test(line)) {
       const [list, end] = parseList(lines, i)
       nodes.push(list)
       i = end
     } else {
       const text: string[] = []
-      while (
-        i < lines.length &&
-        lines[i].trim() &&
-        !LIST_ITEM.test(lines[i]) &&
-        !/^(#{3,4}\s|```|---$)/.test(lines[i].trim()) &&
-        !VISUAL.test(lines[i].trim())
-      ) {
+      while (i < lines.length && lines[i].trim() && !LIST_ITEM.test(lines[i]) && !startsBlock(lines[i].trim())) {
         text.push(lines[i++].trim())
       }
       nodes.push({ type: 'paragraph', text: text.join(' ') })
@@ -202,6 +225,42 @@ function render(node: Node, key: number): ReactNode {
       )
     case 'divider':
       return <hr key={key} className="md-divider" />
+    case 'endpoint':
+      return (
+        <p key={key} className="endpoint">
+          <span className={`endpoint-method is-${node.method.toLowerCase()}`}>{node.method}</span>
+          <code className="endpoint-path">{node.path}</code>
+          {node.summary && <span className="endpoint-summary">{node.summary}</span>}
+        </p>
+      )
+    case 'table':
+      return (
+        // Scrolls sideways on narrow screens instead of squashing its columns.
+        <div key={key} className="md-table-wrap" tabIndex={0} role="region" aria-label="Table">
+          <table className="md-table">
+            <thead>
+              <tr>
+                {node.head.map((cell, j) => (
+                  <th key={j}>
+                    <Inline text={cell} />
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {node.rows.map((row, r) => (
+                <tr key={r}>
+                  {row.map((cell, j) => (
+                    <td key={j}>
+                      <Inline text={cell} />
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )
     case 'list':
       return <List key={key} list={node} />
   }

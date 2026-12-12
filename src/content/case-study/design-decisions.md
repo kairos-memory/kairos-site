@@ -268,3 +268,45 @@ Each entry: **what we chose**, then the trade-off (what it cost or what we gave 
   - Trade-off: forces real timestamps for backfills, but differs from episodes.
 
 **Status: chose A.** It is consistent with episodes so users can expect consistent data. Since the entire bulk is being processed, a safe assumption is that they share the same ingestion time: one bulk, one ingestion.
+
+---
+
+### Key decisions at a glance
+
+The most consequential decision was to **let Graphiti own extraction and graph memory while Kairos owns the application boundary, source records, and retrieval policy**. That let the team ship a temporal memory system quickly. It also created the main engineering trade-offs: coordinating two databases, controlling model cost, and adapting Graphiti’s defaults to the accuracy and latency Kairos needed.
+
+#### Architecture Decisions
+
+| Decision | What it brought us | Trade-off |
+|---|---|---|
+| Wrap Graphiti and pin its version. | Temporal facts, entity resolution, contradiction handling, and graph retrieval without building them from scratch. | Kairos inherits Graphiti’s prompt behavior and bugs. The team patched multi-graph keyword search locally and owns compatibility when upgrading. |
+| Keep Postgres as the source record and Neo4j as graph memory. | Original episodes survive extraction failures. Callers use a stable Kairos episode ID for history, retry, and provenance. Multiple episodes can support one fact, so deleting one source can preserve a fact supported elsewhere. | The stores cannot commit atomically. Kairos uses graph-scoped idempotency, explicit retry, and mapping recovery. Search keeps authorized facts when a source mapping is missing, so the returned source list can be incomplete. |
+| Use logical graph namespaces in one Neo4j database. | User and shared graphs are inexpensive to provision and can be searched together. | Isolation depends on application ownership checks, graph filters, and result checks. Public HTTP keys authorize at the application level. Individual Postgres grants narrow MCP access, while the application backend owns end-user authorization over HTTP. |
+| Serialize regular ingestion in one API worker. | A straightforward write-ordering model. The HTTP request reports success after extraction and graph storage. | One slow extraction can hold up other ingestion requests, including requests for other graphs. Search can continue while ingestion is waiting on I/O. MCP’s early acknowledgment comes from an in-memory task, so a restart before the API saves the source can lose that submission. |
+| Ship a self-hosted Compose stack with separate operator and agent surfaces. | Customers control storage and model credentials. Operators provision access and handle permanent deletion through the dashboard. Agents use portable skills and MCP for recall and saving. | Customers operate the databases, TLS, backups, and model billing. MCP has its own access checks, and the team maintains the dashboard and SDK alongside the API. |
+
+#### Performance and quality decisions
+
+| Decision | Trade-off |
+|---|---|
+| Make ingestion configurable per graph, and gate fieldless auto-config with an extraction A/B test. | Teams can tune extraction to their data. Manual configs support typed attributes. Auto-config uses descriptions and instructions because the team’s custom-field tests added substantial input tokens without improving recall. The gate adds model calls up front and saves a proposal only if it passes. Reported results include **77.6% → 84.9% recall** on LoCoMo conv-26 and **~41% → 2.2% zero-edge episodes** on LongMemEval-S |
+| Keep LLM-based fact resolution and reduce its cost with prompt caching. | The team’s attempts to skip or batch contradiction checks either saved little or hurt recall. Caching the stable prompt and a rolling five-episode history block preserved the resolution step and cut reported ingestion cost by **37.6% for text** and **39.6% for chat**. The cache layout adds complexity and can omit older entries from the fetched history window. Selective `low` reasoning on extraction improved **87.5% → 89.6%** on a separate three-conversation A/B at roughly equal cost |
+| Run embeddings locally with BGE and TEI. | The team measured search latency dropping from **318/656 ms to 81/96 ms p50/p95** on LoCoMo conv-26. The trade-off was roughly **950 MiB RAM**, a small measured accuracy drop, and the need to regenerate stored vectors when switching models. The final Compose setup uses local BGE by default. |
+| Default to bounded `balanced` retrieval. | `fast` combines keyword and vector ranks. `balanced` adds up to five query-relevant facts within two hops for each matched graph. `accurate` adds broader traversal and model reranking. The team found broader traversal could fan out into irrelevant facts, and model reranking was roughly **4× slower** for a small gain in its tests. Reusing one query embedding and expanding only matched graphs reduced extra work on the default path. |
+| Give the answer model dated facts and source excerpts. | The team replaced entity summaries with dated facts and short, query-focused excerpts. This reduced duplication and made superseded facts visible as history. The reported 10-conversation LoCoMo evaluation rose from 81.2% to 88.0% answer accuracy with 27% fewer context tokens. The trade-off is that excerpt selection uses keyword heuristics and can miss relevant wording |
+
+#### Implementation Choices
+
+| Decision | Trade-off |
+|---|---|
+| Apply ingestion config changes to future episodes and explicit retries. | This avoids automatically reprocessing the graph every time a config changes. A graph can contain facts extracted under different rules. |
+| Use LLM reranking only for facts in `accurate` | Kairos keeps rank fusion for entities and episodes because the model-based reranker can collapse distinct records with identical names or content. This preserves those results while giving up model-based reranking for those scopes. |
+| Manage developer invites separately from graph permissions. | An invite issues a credential. MCP checks current grants, so redeeming an old invite cannot restore access an operator revoked. Canceling an invite leaves its grant records in place, so access changes are managed separately. |
+| Separate removing graph memory from permanently erasing the source. | Ordinary delete preserves the source record for history. Admin purge erases that record and its replay key, so resubmitting the old request can create a fresh episode. |
+| Kairos enforces per-developer graph grants at the MCP layer. | The same developer key can also call the HTTP API directly or through the SDK. On that path, Kairos checks whether the application owns the graph. For example, an MCP grant can limit a developer to Graph A in MCP while the same key can access Graph B through the API if both graphs belong to the same application. |
+
+#### Other
+
+- **Durable regular ingestion is an accepted design.** ADR 022 puts source acceptance and job creation in one Postgres transaction and keeps a single writer. That gets callers a durable receipt quickly. They then need to check status when they depend on the extracted facts.
+- **Bulk ingestion is a separate open PR.** It uses an in-process worker coordinated by a Postgres advisory lock, separate bulk tables, and fixed-count batches. This avoids another service and reuses the extraction client, while sharing API resources and giving bulk episodes a separate lifecycle. Graphiti can write part of a batch, so retries are explicit and reconcile existing writes first. The current diff **snapshots the ingestion config at submission** for consistent retries, even though the PR description still says each batch reloads it.
+- **Joint extraction and current-first search are still open.** PR #82 combines extraction calls for eligible episodes, distinguishes ongoing states from historical events, and reserves room for historical facts in search. The Terraform proof of concept is also open. It simplifies single-instance AWS deployment and preserves data across instance replacement, with a single instance as the availability boundary.

@@ -1,0 +1,212 @@
+/* The Quick Start and API pages' reference parts: endpoint headings and tables (components/Markdown.tsx) and the
+   Definitions rail (components/Glossary.tsx). Colours and type come from site.css's custom properties. */
+
+/* ---------- Endpoint heading: method badge, path, summary ---------- */
+
+.endpoint {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 10px;
+  margin: 36px 0 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--hair);
+}
+
+.endpoint-method {
+  padding: 2px 7px;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  letter-spacing: 0.08em;
+  color: var(--paper);
+  background: var(--ink);
+}
+
+.endpoint-method.is-post,
+.endpoint-method.is-patch,
+.endpoint-method.is-put {
+  background: var(--accent);
+  color: #141412;
+}
+
+.endpoint-method.is-delete {
+  background: none;
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--ink);
+}
+
+.md .endpoint-path {
+  padding: 0;
+  background: none;
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+
+.endpoint-summary {
+  flex-basis: 100%;
+  color: var(--muted);
+}
+
+/* ---------- Tables ---------- */
+
+.md-table-wrap {
+  margin: 0 0 22px;
+  overflow-x: auto;
+}
+
+.md-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+.md-table th,
+.md-table td {
+  padding: 8px 14px 8px 0;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--hair);
+}
+
+.md-table th {
+  font-family: var(--mono);
+  font-weight: 400;
+  font-size: 11.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  border-bottom-color: var(--rule);
+}
+
+/* Names (fields, codes, paths) stay on one line; a table too wide for the screen scrolls instead. */
+.md-table td:first-child,
+.md .md-table code {
+  white-space: nowrap;
+  overflow-wrap: normal;
+}
+
+/* ---------- Definitions: a rail on wide screens, a sheet otherwise ---------- */
+
+.glossary-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--hair);
+}
+
+.glossary-head p,
+.glossary-toggle,
+.glossary-close {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.glossary-toggle,
+.glossary-close {
+  background: none;
+  border: 0;
+  padding: 4px 0;
+  cursor: pointer;
+}
+
+.glossary-toggle:hover,
+.glossary-close:hover {
+  color: var(--ink);
+}
+
+.glossary dl {
+  margin: 0;
+}
+
+.glossary-entry {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--hair);
+}
+
+.glossary dt {
+  font-family: var(--serif);
+  font-size: 19px;
+  line-height: 1.2;
+}
+
+.glossary dd {
+  margin: 4px 0 0;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.glossary code {
+  font-family: var(--mono);
+  font-size: 0.85em;
+  overflow-wrap: anywhere;
+}
+
+/* Wide screens: a third column beside the text, sticky under the top bar and scrolling on its own. */
+@media (min-width: 1200px) {
+  .layout.has-glossary {
+    grid-template-columns: 168px minmax(0, 720px) 220px;
+  }
+
+  .glossary-toggle,
+  .glossary-close {
+    display: none;
+  }
+
+  .glossary-sticky {
+    position: sticky;
+    top: var(--bar-h);
+    max-height: calc(100svh - var(--bar-h));
+    overflow-y: auto;
+    padding: 40px 0 24px;
+  }
+
+  .glossary {
+    border-top: 1px solid var(--rule);
+  }
+}
+
+/* Narrower screens: a Definitions button in the corner opens the list as a sheet. */
+@media (max-width: 1199px) {
+  .glossary-toggle {
+    position: fixed;
+    z-index: 14;
+    right: var(--gutter);
+    bottom: 16px;
+    padding: 8px 12px;
+    color: var(--ink);
+    background: var(--paper);
+    border: 1px solid var(--rule);
+  }
+
+  .glossary {
+    display: none;
+    position: fixed;
+    z-index: 16;
+    right: 0;
+    bottom: 0;
+    width: min(380px, 100%);
+    max-height: 70svh;
+    overflow-y: auto;
+    padding: 0 var(--gutter) 16px;
+    background: var(--paper);
+    border-top: 1px solid var(--rule);
+    border-left: 1px solid var(--rule);
+  }
+
+  .glossary.is-open {
+    display: block;
+  }
+
+  .glossary-head {
+    position: sticky;
+    top: 0;
+    background: var(--paper);
+  }
+}
