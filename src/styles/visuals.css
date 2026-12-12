@@ -455,6 +455,33 @@
   background: color-mix(in srgb, var(--accent, #f6bd16) 18%, transparent);
 }
 
+/* Phones: tighter columns and smaller type, so five products fit the width. */
+@media (max-width: 560px) {
+  .v-table {
+    grid-template-columns: 1.3fr repeat(var(--cols), minmax(0, 1fr));
+  }
+
+  .v-table-head {
+    font-size: 12px;
+    overflow-wrap: anywhere;
+  }
+
+  .v-table-label {
+    font-size: 9px;
+    letter-spacing: 0.02em;
+    padding-right: 6px;
+  }
+
+  .v-table-cell {
+    font-size: 13px;
+  }
+
+  .v-table-cell.is-note {
+    font-size: 8px;
+    letter-spacing: 0;
+  }
+}
+
 /* ---------- Motion: only while the figure is hovered, focused or tapped ---------- */
 
 @keyframes v-pop {

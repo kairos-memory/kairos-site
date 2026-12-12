@@ -187,6 +187,8 @@ button {
 .masthead {
   --spill: 2.5vw;
   padding: 0 var(--gutter);
+  /* Clip the letters here too: iOS Safari ignores html's clip and would widen the page on phones. */
+  overflow-x: clip;
 }
 
 .masthead-title {
@@ -196,13 +198,13 @@ button {
 
 .masthead-word {
   display: block;
-  /* Wider than the window by --spill on each side; html clips the overflow, so the K and S are cut by the edges. */
+  /* Wider than the window by --spill on each side; the masthead clips the overflow, so the K and S are cut by the edges. */
   width: calc(100vw + 2 * var(--spill));
   margin-left: calc(-1 * var(--gutter) - var(--spill));
   /* A strip of paper between the top bar and the letters, so they never touch it. */
   margin-top: 18px;
-  /* The screen under the top bar, less that strip and the line of text under the title. */
-  height: max(260px, calc(100svh - var(--bar-h) - 122px));
+  /* Three quarters of the screen under the top bar (less that strip and the line of text under the title). */
+  height: max(195px, calc((100svh - var(--bar-h) - 122px) * 0.75));
   overflow: visible;
 }
 
@@ -823,7 +825,7 @@ button {
   }
 
   .masthead-word {
-    height: clamp(140px, 30vh, 260px);
+    height: clamp(105px, 22.5vh, 195px);
   }
 
   .layout {
@@ -877,23 +879,9 @@ button {
     min-height: 0;
   }
 
+  /* The feature strip is desktop only. */
   .home-strip {
-    grid-template-columns: 1fr 1fr;
-  }
-
-  .home-strip li,
-  .home-strip li + li {
-    padding: 8px 8px 8px 0;
-    border-left: 0;
-  }
-
-  .home-strip li:nth-child(even) {
-    padding-left: 12px;
-    border-left: 1px solid var(--hair);
-  }
-
-  .home-strip li:nth-child(n + 3) {
-    border-top: 1px solid var(--hair);
+    display: none;
   }
 
   .home-main {
