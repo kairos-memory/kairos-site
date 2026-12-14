@@ -9,7 +9,7 @@ Search reads one or more graphs at once: a user's graph alone, or a user's graph
 | `query` | string | yes | | What to look for, in plain language; not blank. Keyword matching uses about the first 100 words |
 | `graph_ids` | array of UUIDs | yes | | 1–20 graphs the application owns; duplicates are dropped |
 | `limit` | integer | no | `20` | 1–50 results for each scope |
-| `preset` | string | no | `balanced` | `fast`, `balanced`, or `accurate`; see [Presets](#/api/search) below |
+| `preset` | string | no | `balanced` | `fast`, `balanced`, or `accurate`; see [Presets](#/api/presets) below |
 | `scopes` | array of strings | no | `["facts"]` | Any of `facts`, `entities`, `episodes` |
 
 `limit` applies to each scope separately, so `{"limit": 10, "scopes": ["facts", "entities"]}` returns up to 10 facts and 10 entities, plus any context facts.

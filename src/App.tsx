@@ -229,7 +229,7 @@ export function App() {
     if (!menuOpen) return
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setMenuOpen(false)
     const onPointer = (e: PointerEvent) => {
-      if (!(e.target as Element).closest('.toc, .menu-toggle')) setMenuOpen(false)
+      if (!(e.target as Element).closest('.phone-menu, .menu-toggle')) setMenuOpen(false)
     }
     window.addEventListener('keydown', onKey)
     document.addEventListener('pointerdown', onPointer)
@@ -251,19 +251,8 @@ export function App() {
           {/* The logo kit's logo on a transparent background: dark letters in light mode, white in dark. */}
           <img src={theme === 'light' ? logoLight : logo} alt="Kairos" className="brand-logo" />
         </a>
+        {/* Wide screens only; phones reach the pages from the menu. */}
         <div className="topbar-pages">
-          {/* Phones only: opens the sections menu, left of the page tabs. */}
-          {hasSections && (
-            <button
-              type="button"
-              className={menuOpen ? 'menu-toggle is-open' : 'menu-toggle'}
-              aria-expanded={menuOpen}
-              aria-label={menuOpen ? 'Close sections menu' : 'Open sections menu'}
-              onClick={() => setMenuOpen((o) => !o)}
-            >
-              {menuOpen ? 'Close' : <span className="burger" aria-hidden />}
-            </button>
-          )}
           {pages.map((p) => (
             <a
               key={p.id}
@@ -288,8 +277,66 @@ export function App() {
           <a href={GITHUB_URL} className="topbar-link" target="_blank" rel="noreferrer">
             GitHub ↗
           </a>
+          {/* Phones only: opens the menu of pages and, on a page with sections, its contents. */}
+          <button
+            type="button"
+            className={menuOpen ? 'menu-toggle is-open' : 'menu-toggle'}
+            aria-expanded={menuOpen}
+            aria-controls="phone-menu"
+            aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+            onClick={() => setMenuOpen((o) => !o)}
+          >
+            {menuOpen ? 'Close' : <span className="burger" aria-hidden />}
+          </button>
         </div>
       </nav>
+
+      {menuOpen && (
+        <>
+          {/* Dims the page under the open menu and keeps a tap there from reaching a link. */}
+          <div className="menu-backdrop" onClick={() => setMenuOpen(false)} />
+          <nav id="phone-menu" className="phone-menu" aria-label="Menu">
+            <p className="phone-menu-head">Pages</p>
+            <ol>
+              {pages.map((p) => (
+                <li key={p.id}>
+                  <a
+                    href={`#/${p.id}`}
+                    className={p.id === page.id ? 'is-active' : undefined}
+                    aria-current={p.id === page.id ? 'page' : undefined}
+                    onClick={() => setMenuOpen(false)}
+                  >
+                    {p.nav}
+                  </a>
+                </li>
+              ))}
+            </ol>
+            {hasSections && (
+              <>
+                <p className="phone-menu-head">Contents</p>
+                <ol>
+                  {page.sections.map((s) => (
+                    <li key={s.id}>
+                      <a
+                        href={`#/${page.id}/${s.id}`}
+                        className={s.id === active ? 'is-active' : undefined}
+                        aria-current={s.id === active ? 'location' : undefined}
+                        onClick={(e) => {
+                          setMenuOpen(false)
+                          // Same address as now: no hashchange fires, so scroll to the section here.
+                          if (window.location.hash === e.currentTarget.hash) document.getElementById(s.id)?.scrollIntoView()
+                        }}
+                      >
+                        {s.title}
+                      </a>
+                    </li>
+                  ))}
+                </ol>
+              </>
+            )}
+          </nav>
+        </>
+      )}
 
       {page.layout === 'home' ? (
         <Home />
@@ -306,12 +353,10 @@ export function App() {
             </main>
           ) : (
             <div className={page.glossary ? 'layout has-glossary' : 'layout'}>
-              {/* Phones: dims the page under the open menu and keeps a tap there from reaching a link. */}
-              {menuOpen && <div className="menu-backdrop" onClick={() => setMenuOpen(false)} />}
               <aside className="toc-col">
                 {/* Fills the height under the top bar and centres the menu in it, so the space above and below is even. */}
                 <div className="toc-sticky">
-                  <nav className={menuOpen ? 'toc is-open' : 'toc'} aria-label="Sections">
+                  <nav className="toc" aria-label="Sections">
                     <p className="toc-head">Contents</p>
                     <ol>
                       {page.sections.map((s) => (
@@ -321,7 +366,6 @@ export function App() {
                             className={s.id === active ? 'is-active' : undefined}
                             aria-current={s.id === active ? 'location' : undefined}
                             onClick={(e) => {
-                              setMenuOpen(false)
                               // Same address as now: no hashchange fires, so scroll to the section here.
                               if (window.location.hash === e.currentTarget.hash)
                                 document.getElementById(s.id)?.scrollIntoView()
@@ -335,10 +379,7 @@ export function App() {
                     <button
                       type="button"
                       className="toc-top"
-                      onClick={() => {
-                        setMenuOpen(false)
-                        window.scrollTo({ top: 0 })
-                      }}
+                      onClick={() => window.scrollTo({ top: 0 })}
                     >
                       ↑ Top
                     </button>

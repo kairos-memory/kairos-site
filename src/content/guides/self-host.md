@@ -54,7 +54,7 @@ These optional variables in `.env` change how Kairos behaves. Restart the API af
 |---|---|---|
 | `KAIROS_EXTRACT_REASONING` | `low` | Reasoning effort for entity and fact extraction: `none`, `minimal`, `low`, `medium`, `high`, or `auto` for Graphiti's own setting. Any other value stops the API at startup |
 | `KAIROS_PROMPT_CACHE` | on | Lays out extraction prompts so the model provider can cache them; `0` turns it off |
-| `KAIROS_AUTO_CONFIG` | off | `1` runs [auto-config](#/api/ingestion-config) in the background after a graph's 5th and 10th succeeded memories |
+| `KAIROS_AUTO_CONFIG` | off | `1` runs [auto-config](#/api/post-v1-graphs-graph-id-ingestion-config-auto) in the background after a graph's 5th and 10th succeeded memories |
 | `KAIROS_ANSWER_MODEL` | `gpt-6-luna` | The model the dashboard uses to preview answers |
 | `KAIROS_DEV` | `0` | `1` turns on the developer UI |
 

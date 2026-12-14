@@ -23,7 +23,7 @@ Lists the graphs you can read, which of them you can write, and your name. Your 
 | `query` | required | A question or topic, such as "Who owns the ingestion worker?" |
 | `graph_ids` | every graph you can read | IDs from `list_graphs`, all readable. Pass them when you can read more than 20 graphs |
 | `limit` | `20` | 1–50 ranked facts |
-| `preset` | `balanced` | `fast`, `balanced`, or `accurate`, as in [the API's presets](#/api/search) |
+| `preset` | `balanced` | `fast`, `balanced`, or `accurate`, as in [the API's presets](#/api/presets) |
 
 It returns facts only, never entities or memories, in the same shape as the API's search, so one search across everyone's graphs finds what anyone recorded:
 

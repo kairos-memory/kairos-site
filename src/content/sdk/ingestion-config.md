@@ -30,4 +30,4 @@ except UnprocessableEntityError as error:
 [{'loc': ['body', 'entity_types', 0, 'name'], 'msg': "'Episodic' is reserved by Graphiti", 'type': 'reserved_type_name'}]
 ```
 
-The SDK has no method for [auto-config](#/api/ingestion-config) yet; call `POST /v1/graphs/{graph_id}/ingestion-config/auto` over HTTP.
+The SDK has no method for [auto-config](#/api/post-v1-graphs-graph-id-ingestion-config-auto) yet; call `POST /v1/graphs/{graph_id}/ingestion-config/auto` over HTTP.

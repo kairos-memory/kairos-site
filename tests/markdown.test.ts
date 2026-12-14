@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { highlight, toLines } from '../src/components/highlight'
-import { endpointId, parseMarkdown } from '../src/components/Markdown'
+import { endpointId, headingId, parseMarkdown } from '../src/components/Markdown'
 import { pages as sitePages } from '../src/content/pages'
 
 describe('Markdown endpoint lines', () => {
@@ -94,18 +94,25 @@ describe('Quick Start, API, SDK and MCP pages', () => {
 })
 
 describe('site links', () => {
-  // Every #/<page>/<target> link must reach a section of that page or an endpoint heading on it.
-  const targets = new Map(
-    sitePages.map((page) => {
-      const ids = new Set(page.sections.map((s) => s.id))
+  // Every #/<page>/<target> link must reach a section of that page, or, on a page that shows all its sections at once,
+  // an endpoint or ### heading on it. Every id on a page must be unique, or a link could land on the wrong one.
+  const idsOf = (page: (typeof sitePages)[number]) => {
+    const ids = page.sections.map((s) => s.id)
+    if (!page.paged)
       for (const section of page.sections)
         for (const block of section.blocks)
           if (block.type === 'markdown')
-            for (const node of parseMarkdown(block.source))
-              if (node.type === 'endpoint') ids.add(endpointId(node.method, node.path))
-      return [page.id, ids]
-    }),
-  )
+            for (const node of parseMarkdown(block.source)) {
+              if (node.type === 'endpoint') ids.push(endpointId(node.method, node.path))
+              if (node.type === 'heading' && node.level === 3) ids.push(headingId(node.text))
+            }
+    return ids
+  }
+  const targets = new Map(sitePages.map((page) => [page.id, new Set(idsOf(page))]))
+
+  it.each(sitePages.map((page) => [page.id, idsOf(page)] as const))('%s has no repeated ids', (_, ids) => {
+    expect(ids.filter((id, i) => ids.indexOf(id) !== i)).toEqual([])
+  })
 
   it.each(Object.entries(pages))('%s links only to places that exist', (_, text) => {
     for (const [, pageId, target] of text.matchAll(/\]\(#\/([\w-]+)(?:\/([\w-]+))?\)/g)) {

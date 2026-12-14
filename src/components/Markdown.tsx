@@ -1,7 +1,7 @@
 /**
  * The case study's written sections (src/content/case-study/*.md), in a small subset of Markdown so the team can edit
  * the text as plain files:
- *  - `### Heading` and `#### Heading`;
+ *  - `### Heading` and `#### Heading`; a `###` heading's id is headingId(text), so #/<page>/<id> links to it;
  *  - paragraphs (lines joined until a blank line);
  *  - `- item` / `* item` and `1. item` lists, nested by indenting, with indented lines continuing an item;
  *  - fenced ``` blocks, shown as diagrams in a code frame;
@@ -45,6 +45,14 @@ const LABELLED_FENCE = /^```\s*(\S*)\s+(tab|title)=(.+)$/
 /** The id of an endpoint heading: `POST /v1/graphs/{graph_id}` becomes `post-v1-graphs-graph-id`. */
 export const endpointId = (method: string, path: string) =>
   `${method}-${path}`
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '')
+
+/** The id of a `###` heading: `Search & Retrieval` becomes `search-retrieval`. */
+export const headingId = (text: string) =>
+  text
+    .replace(/[`*~]/g, '')
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '')
@@ -202,8 +210,19 @@ export function Inline({ text }: { text: string }) {
         if (part.startsWith('[')) {
           const [, label, href] = /^\[([^\]]+)\]\(([^)]+)\)$/.exec(part)!
           const external = /^https?:/.test(href)
+          // A link to the address already shown fires no hashchange, so scroll to its target here.
+          const scrollIfCurrent = () => {
+            if (window.location.hash !== href) return
+            const target = href.split('/').pop()
+            if (target) document.getElementById(target)?.scrollIntoView()
+          }
           return (
-            <a key={i} href={href} {...(external ? { target: '_blank', rel: 'noreferrer' } : {})}>
+            <a
+              key={i}
+              href={href}
+              {...(external ? { target: '_blank', rel: 'noreferrer' } : {})}
+              {...(href.startsWith('#/') ? { onClick: scrollIfCurrent } : {})}
+            >
               <Inline text={label} />
             </a>
           )
@@ -236,7 +255,7 @@ function render(node: Node, key: number): ReactNode {
   switch (node.type) {
     case 'heading':
       return node.level === 3 ? (
-        <h3 key={key} className="md-h3">
+        <h3 key={key} className="md-h3" id={headingId(node.text)}>
           <Inline text={node.text} />
         </h3>
       ) : (

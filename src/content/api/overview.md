@@ -22,7 +22,7 @@ The running example follows one end user, Alice: she joins Acme in Vancouver, la
 | A proposed config from the graph's own memories | Per graph | [`POST /v1/graphs/{graph_id}/ingestion-config/auto`](#/api/post-v1-graphs-graph-id-ingestion-config-auto), or `KAIROS_AUTO_CONFIG=1` on the server |
 | Speed against accuracy, what to return, how many results, which graphs | Per search | `preset`, `scopes`, `limit`, and `graph_ids` on [`POST /v1/search`](#/api/post-v1-search) |
 | When a memory happened, and where it came from | Per memory | `reference_time` and `source_description` on [`POST /v1/graphs/{graph_id}/episodes`](#/api/post-v1-graphs-graph-id-episodes) |
-| Extraction effort, prompt caching, background auto-config, the answer model | Server | Environment variables, under [Server settings](#/guides/self-host) |
+| Extraction effort, prompt caching, background auto-config, the answer model | Server | Environment variables, under [Server settings](#/guides/server-settings) |
 
 ### Routes
 

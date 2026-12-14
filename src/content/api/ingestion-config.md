@@ -2,7 +2,7 @@ Each graph can store an ingestion config that steers how memories are turned int
 
 A config is read when a memory request arrives, so a change affects later memories only. Kairos never re-extracts saved memories; a retry uses the graph's current config.
 
-### What you can configure
+### What a config can set
 
 | Field | Type | Limits | What it does |
 |---|---|---|---|
@@ -47,7 +47,7 @@ Merges the body into the stored config and returns the result. A field you leave
 
 #### Request body
 
-Any of the five fields under [What you can configure](#/api/ingestion-config), all optional.
+Any of the five fields under [What a config can set](#/api/what-a-config-can-set), all optional.
 
 #### Responses
 
