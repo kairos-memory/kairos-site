@@ -190,7 +190,7 @@ A config that breaks a rule returns `422` with one entry per problem. `loc` star
 
 | `type` | Cause |
 |---|---|
-| `reserved_type_name` | A type named `Entity`, `Episodic`, `Community`, `Saga`, `RELATES_TO`, `BaseEntity`, or `BaseEdge` |
+| `reserved_type_name` | An entity type named `Entity`, `Episodic`, `Community`, `Saga`, or `BaseEntity`, or an edge type named `RELATES_TO` or `BaseEdge` |
 | `duplicate_type_name` | Two types with the same name |
 | `undefined_entity_type` | An `edge_type_map` endpoint or excluded type that is not defined |
 | `undefined_edge_type` | An `edge_type_map` edge type that is not defined |
@@ -330,5 +330,7 @@ curl -X POST http://localhost:8000/v1/graphs/8b0e4f6a-2c1d-4e3b-9a57-6d2f1c0b7e9
 | `episodes_reviewed` | How many memories the model read |
 | `gate` | The test's counts, or `null` when it did not run. A failed proposal is revised and tested once more, so `attempts` is 1 or 2 |
 | `config` | The saved config if `applied`, the proposal if previewed, or the current config if rejected |
+
+One request makes many model calls (with the test on, about two extraction calls per sampled memory for each config, plus the proposal and the judging) and can take minutes. If the graph's config changes while the review runs, the review does not save, and `reason` says so.
 
 With `KAIROS_AUTO_CONFIG=1` on the server, the same review runs in the background, applied and tested, after a graph's 5th and 10th succeeded memories. Graphs whose config has fields are skipped.

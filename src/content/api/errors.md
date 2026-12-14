@@ -16,6 +16,7 @@ Request-validation errors return `422` and list each problem instead:
 | `404` | An unknown graph or memory, or one owned by another application; on management routes, an unknown application, key, or token |
 | `409` | An idempotency key reused with a different body or still in progress, a shared graph name already in use, a memory that cannot be retried, an auto-config that cannot run, or revoking the last admin token |
 | `422` | An invalid request body, unknown field, or malformed ID; also a memory whose extracted attributes do not match the graph's config |
+| `500` | An unexpected failure while saving or retrying a memory |
 | `502` | The model provider or Neo4j failed, or search returned a result outside the selected graphs |
 | `503` | Postgres or Neo4j is unavailable |
 

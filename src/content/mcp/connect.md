@@ -11,7 +11,7 @@ Any client works the same way: transport Streamable HTTP (or "HTTP"), the endpoi
 
 ### Server settings
 
-The MCP server reads these environment variables. Compose sets the first three for the `mcp` service, so a local or HTTPS install needs none of them.
+The MCP server reads these environment variables. Compose sets `KAIROS_BASE_URL`, `KAIROS_MCP_HOST`, and `KAIROS_MCP_ALLOWED_HOSTS` for the `mcp` service, and the port's default fits, so a local or HTTPS install needs none of them.
 
 | Variable | Default | Notes |
 |---|---|---|
