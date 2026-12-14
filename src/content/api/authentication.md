@@ -26,12 +26,14 @@ Application keys are not accepted on management routes, and admin tokens are not
 
 ### Management routes
 
-All of these take an admin token, and the dashboard calls them for you:
+All of these take an admin token:
 
 - `POST/GET /v1/applications` and `GET /v1/applications/{app_id}`
 - `POST/GET /v1/applications/{app_id}/api-keys`
 - `POST /v1/applications/{app_id}/api-keys/{key_id}/revoke`
 - `POST/GET /v1/admin-tokens` and `POST /v1/admin-tokens/{token_id}/revoke`
+
+The dashboard calls the application and API key routes for you; admin tokens are managed with the host CLI (`uv run kairos admin-tokens create`, `list`, and `revoke`).
 
 The first admin token comes from the host CLI, which writes it straight to Postgres and saves it in `.env`:
 

@@ -23,4 +23,4 @@ The running example follows one end user, Alice: she joins Acme in Vancouver, la
 | `POST` | `/v1/search/context` | Get a ready-to-paste context block |
 | `GET` | `/health` | Check that the API is up (no key needed) |
 
-The running API also serves its full reference, including the routes this page leaves out, at `http://localhost:8000/docs` (Swagger), `/redoc`, and `/openapi.json`.
+The running API also serves interactive docs with every request and response schema at `http://localhost:8000/docs` (Swagger), `/redoc`, and `/openapi.json`.
