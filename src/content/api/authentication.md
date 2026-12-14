@@ -24,19 +24,12 @@ Management routes return:
 
 Application keys are not accepted on management routes, and admin tokens are not accepted on graph routes. A graph that does not exist and a graph owned by another application both return `404`, so a key cannot discover other applications' graphs.
 
-### Management routes
-
-All of these take an admin token:
-
-- `POST/GET /v1/applications` and `GET /v1/applications/{app_id}`
-- `POST/GET /v1/applications/{app_id}/api-keys`
-- `POST /v1/applications/{app_id}/api-keys/{key_id}/revoke`
-- `POST/GET /v1/admin-tokens` and `POST /v1/admin-tokens/{token_id}/revoke`
-
-The dashboard calls the application and API key routes for you; admin tokens are managed with the host CLI (`uv run kairos admin-tokens create`, `list`, and `revoke`).
+### Getting credentials
 
 The first admin token comes from the host CLI, which writes it straight to Postgres and saves it in `.env`:
 
 ```bash
 uv run kairos admin-tokens bootstrap --name first-admin
 ```
+
+With it, create an application and an API key in the dashboard, or with the [management routes](#/api/management). Admin tokens are also managed with the host CLI (`uv run kairos admin-tokens create`, `list`, and `revoke`).

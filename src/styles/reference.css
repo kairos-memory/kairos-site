@@ -47,6 +47,90 @@
   color: var(--muted);
 }
 
+/* ---------- Code frames with tabs, line numbers and a copy button (components/CodeTabs.tsx) ---------- */
+
+.code-tabs {
+  margin: 0 0 22px;
+  background: var(--code-bg);
+  border-left: 2px solid var(--rule);
+}
+
+.code-tabs-bar {
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 10px 0 6px;
+  border-bottom: 1px solid var(--hair);
+  font-family: var(--mono);
+  font-size: 11.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.code-tabs-list {
+  display: flex;
+  overflow-x: auto;
+}
+
+.code-tab,
+.code-copy {
+  padding: 9px 10px 8px;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  color: var(--muted);
+  background: none;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+}
+
+.code-tab[aria-selected='true'] {
+  color: var(--ink);
+  border-bottom-color: var(--accent);
+}
+
+.code-tab:hover,
+.code-copy:hover {
+  color: var(--ink);
+}
+
+.code-tabs-title {
+  padding: 9px 10px 8px;
+  color: var(--muted);
+}
+
+.code-tabs-panel {
+  margin: 0;
+  padding: 14px 18px 14px 0;
+  overflow-x: auto;
+  font-family: var(--mono);
+  font-size: 13px;
+  line-height: 1.6;
+  counter-reset: code-line;
+}
+
+.md .code-tabs-panel code {
+  padding: 0;
+  background: none;
+  font-size: inherit;
+  white-space: pre;
+  overflow-wrap: normal;
+}
+
+.code-line::before {
+  counter-increment: code-line;
+  content: counter(code-line);
+  display: inline-block;
+  width: 3.2em;
+  padding-right: 1.2em;
+  text-align: right;
+  color: var(--muted);
+  opacity: 0.6;
+  user-select: none;
+}
+
 /* ---------- Tables ---------- */
 
 .md-table-wrap {

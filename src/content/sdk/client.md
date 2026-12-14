@@ -23,7 +23,7 @@ async with AsyncKairos(api_key=os.environ["KAIROS_API_KEY"]) as client:
 | `api_key` | none | Keyword only. Sent on graph, memory, and search calls |
 | `admin_token` | none | Keyword only. Sent on the management calls: applications, API keys, admin tokens |
 
-The SDK does not read `KAIROS_API_KEY` or `.env` on its own, so pass the key in, and it does not retry failed requests. Every method returns a Pydantic model with the same fields as the API's JSON.
+The SDK does not read `KAIROS_API_KEY` or `.env` on its own, so pass the key in, and it does not retry failed requests. Every method returns a Pydantic model with the same fields as the API's JSON. Each route in the [API reference](#/api) has a Python tab showing its method.
 
 | Area | Methods |
 |---|---|

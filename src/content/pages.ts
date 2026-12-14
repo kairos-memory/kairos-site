@@ -17,13 +17,14 @@ import apiAuth from './api/authentication.md?raw'
 import apiErrors from './api/errors.md?raw'
 import apiGraphs from './api/graphs.md?raw'
 import apiIngestionConfig from './api/ingestion-config.md?raw'
-import apiMemories from './api/memories.md?raw'
+import apiEpisodes from './api/episodes.md?raw'
+import apiManagement from './api/management.md?raw'
 import apiOverview from './api/overview.md?raw'
 import apiSearch from './api/search.md?raw'
+import apiUsers from './api/users.md?raw'
 import sdkClient from './sdk/client.md?raw'
 import sdkErrors from './sdk/errors.md?raw'
 import sdkIngestionConfig from './sdk/ingestion-config.md?raw'
-import sdkSearch from './sdk/search.md?raw'
 import mcpAccess from './mcp/access.md?raw'
 import mcpConnect from './mcp/connect.md?raw'
 import mcpGraphSetup from './mcp/graph-setup.md?raw'
@@ -212,16 +213,18 @@ export const api: Page = {
   id: 'api',
   nav: 'API',
   summary:
-    'The HTTP API behind the SDK and the MCP server: API keys and admin tokens, user and shared graphs, ingestion configs, memories with retry and delete, search presets, context blocks and error codes.',
+    'The HTTP API behind the SDK and the MCP server, route by route with cURL and Python examples: users, graphs, ingestion configs, episodes, search, management, and error codes.',
   title: 'API',
   tagline: 'An HTTP API for graphs, memories and search. The Python SDK and the MCP server are built on it.',
   sections: [
     { id: 'overview', title: 'Overview', blocks: md(apiOverview) },
     { id: 'authentication', title: 'Authentication', blocks: md(apiAuth) },
+    { id: 'users', title: 'Users', blocks: md(apiUsers) },
     { id: 'graphs', title: 'Graphs', blocks: md(apiGraphs) },
     { id: 'ingestion-config', title: 'Ingestion Config', blocks: md(apiIngestionConfig) },
-    { id: 'memories', title: 'Memories', blocks: md(apiMemories) },
+    { id: 'episodes', title: 'Episodes', blocks: md(apiEpisodes) },
     { id: 'search', title: 'Search', blocks: md(apiSearch) },
+    { id: 'management', title: 'Management', blocks: md(apiManagement) },
     { id: 'errors', title: 'Errors', blocks: md(apiErrors) },
   ],
   glossary: DEFINITIONS,
@@ -231,13 +234,12 @@ export const sdk: Page = {
   id: 'sdk',
   nav: 'SDK',
   summary:
-    'The async Python client for the Kairos API: client options, every method, ingestion configs written as Python classes, search options, and the errors it raises.',
+    'The async Python client for the Kairos API: client options, every method, ingestion configs written as Python classes, and the errors it raises.',
   title: 'SDK',
   tagline: 'An async Python client for the Kairos API, with ingestion configs written as Python classes.',
   sections: [
     { id: 'client', title: 'Client', blocks: md(sdkClient) },
     { id: 'ingestion-config', title: 'Ingestion Config', blocks: md(sdkIngestionConfig) },
-    { id: 'search', title: 'Search', blocks: md(sdkSearch) },
     { id: 'errors', title: 'Errors', blocks: md(sdkErrors) },
   ],
   glossary: DEFINITIONS,

@@ -5,8 +5,11 @@
  *  - paragraphs (lines joined until a blank line);
  *  - `- item` / `* item` and `1. item` lists, nested by indenting, with indented lines continuing an item;
  *  - fenced ``` blocks, shown as diagrams in a code frame;
+ *  - fences tagged ```lang tab=Label, grouped with the tab= fences right after them into one tabbed code frame, and
+ *    a fence tagged ```lang title=Label, a code frame of its own under that label (components/CodeTabs.tsx);
  *  - a line `<visual: what goes here>`, drawn as the animated figure visuals/Visual.tsx picks for that description;
- *  - a line `<endpoint: METHOD /path — summary>`, drawn as an API route heading with a method badge;
+ *  - a line `<endpoint: METHOD /path — summary>`, drawn as an API route heading with a method badge; its id is
+ *    endpointId(method, path), so #/<page>/<id> links to it;
  *  - `| a | b |` tables: a header row, a `|---|---|` row, then body rows (write `\|` for a literal bar);
  *  - `---` as a divider;
  *  - inline **bold**, *italic*, ~~struck~~, `code` and [links](href).
@@ -15,6 +18,7 @@
 import type { ReactNode } from 'react'
 
 import { Visual } from '../visuals/Visual'
+import { CodeTabs, type CodeTab } from './CodeTabs'
 import '../styles/reference.css'
 
 /** `value` is an ordered item's own number, so a numbered list can carry on from an earlier one. */
@@ -24,6 +28,7 @@ type Node =
   | { type: 'heading'; level: 3 | 4; text: string }
   | { type: 'paragraph'; text: string }
   | { type: 'code'; text: string }
+  | { type: 'tabs'; tabs: CodeTab[] }
   | { type: 'visual'; label: string }
   | { type: 'divider' }
   | { type: 'endpoint'; method: string; path: string; summary: string }
@@ -34,6 +39,23 @@ const LIST_ITEM = /^(\s*)([-*]|\d+\.)\s+(.*)$/
 const VISUAL = /^<\s*visual\b:?\s*(.*?)\s*>$/i
 const ENDPOINT = /^<\s*endpoint\b:?\s*([A-Z]+)\s+(\S+)\s*(?:—\s*(.*?))?\s*>$/
 const TABLE_ROW = /^\|.*\|$/
+/** A fence's opening line with a `tab=` or `title=` label: the language, the keyword and the label. */
+const LABELLED_FENCE = /^```\s*(\S*)\s+(tab|title)=(.+)$/
+
+/** The id of an endpoint heading: `POST /v1/graphs/{graph_id}` becomes `post-v1-graphs-graph-id`. */
+export const endpointId = (method: string, path: string) =>
+  `${method}-${path}`
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '')
+
+/** Reads the fence whose opening line is lines[start]; returns its body and the index of the line after it. */
+function readFence(lines: string[], start: number): [string, number] {
+  const body: string[] = []
+  let i = start + 1
+  while (i < lines.length && !lines[i].trim().startsWith('```')) body.push(lines[i++])
+  return [body.join('\n'), i + 1]
+}
 
 /** A table row's cells: split on bars that are not escaped as `\|`, without the outer bars. */
 const cellsOf = (line: string) =>
@@ -99,12 +121,27 @@ export function parseMarkdown(source: string): Node[] {
     const trimmed = line.trim()
     if (!trimmed) {
       i++
+    } else if (LABELLED_FENCE.test(trimmed)) {
+      const tabs: CodeTab[] = []
+      let keyword = ''
+      // A title= fence stands alone; tab= fences gather the tab= fences that follow, across blank lines.
+      do {
+        const [, lang, kind, label] = LABELLED_FENCE.exec(lines[i].trim())!
+        const [text, end] = readFence(lines, i)
+        tabs.push({ label: label.trim(), lang, text })
+        keyword = kind
+        i = end
+        let next = i
+        while (next < lines.length && !lines[next].trim()) next++
+        const match = keyword === 'tab' && next < lines.length ? LABELLED_FENCE.exec(lines[next].trim()) : null
+        if (!match || match[2] !== 'tab') break
+        i = next
+      } while (i < lines.length)
+      nodes.push({ type: 'tabs', tabs })
     } else if (trimmed.startsWith('```')) {
-      const body: string[] = []
-      i++
-      while (i < lines.length && !lines[i].trim().startsWith('```')) body.push(lines[i++])
-      i++
-      nodes.push({ type: 'code', text: body.join('\n') })
+      const [text, end] = readFence(lines, i)
+      i = end
+      nodes.push({ type: 'code', text })
     } else if (/^#{3,4}\s/.test(trimmed)) {
       const level = trimmed.startsWith('####') ? 4 : 3
       nodes.push({ type: 'heading', level, text: trimmed.replace(/^#+\s*/, '') })
@@ -167,7 +204,7 @@ export function Inline({ text }: { text: string }) {
           const external = /^https?:/.test(href)
           return (
             <a key={i} href={href} {...(external ? { target: '_blank', rel: 'noreferrer' } : {})}>
-              {label}
+              <Inline text={label} />
             </a>
           )
         }
@@ -219,15 +256,15 @@ function render(node: Node, key: number): ReactNode {
           <code>{node.text}</code>
         </pre>
       )
+    case 'tabs':
+      return <CodeTabs key={key} tabs={node.tabs} />
     case 'visual':
-      return (
-        <Visual key={key} label={node.label} />
-      )
+      return <Visual key={key} label={node.label} />
     case 'divider':
       return <hr key={key} className="md-divider" />
     case 'endpoint':
       return (
-        <p key={key} className="endpoint">
+        <p key={key} className="endpoint" id={endpointId(node.method, node.path)}>
           <span className={`endpoint-method is-${node.method.toLowerCase()}`}>{node.method}</span>
           <code className="endpoint-path">{node.path}</code>
           {node.summary && <span className="endpoint-summary">{node.summary}</span>}

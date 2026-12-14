@@ -1,52 +1,6 @@
-In the SDK, a graph's [ingestion config](#/api/ingestion-config) is written as Python classes. Subclass `BaseEntity` for an entity type and `BaseEdge` for an edge type: the class name becomes the type name, the docstring its description, and each annotated attribute a field. This is the same config as the API example, for Alice's graph:
+In the SDK, a graph's [ingestion config](#/api/ingestion-config) is written as Python classes. Subclass `BaseEntity` for an entity type and `BaseEdge` for an edge type: the class name becomes the type name, the docstring its description, and each annotated attribute a field. The Python tab of [`PATCH /v1/graphs/{graph_id}/ingestion-config`](#/api/patch-v1-graphs-graph-id-ingestion-config) builds the full config for Alice's graph and saves it with `client.graphs.set_or_update_ingestion_config(graph_id, config)`.
 
-```python
-import os
-
-from pydantic import Field
-
-from kairos_sdk import AsyncKairos, BaseEdge, BaseEntity, IngestionConfig
-
-
-class Person(BaseEntity):
-    """A human mentioned in conversation."""
-
-
-class Company(BaseEntity):
-    """A business someone works for."""
-
-
-class City(BaseEntity):
-    """A city where a person or office is."""
-    country: str | None = Field(None, description="The country the city is in")
-
-
-class WorksAt(BaseEdge):
-    """A person is employed by a company."""
-    role: str | None = Field(None, description="The job title")
-
-
-class LocatedIn(BaseEdge):
-    """An office or company is in a city."""
-
-
-config = IngestionConfig(
-    entity_types=[Person, Company, City],
-    edge_types=[WorksAt, LocatedIn],
-    edge_type_map={(Person, Company): [WorksAt], (Company, City): [LocatedIn]},
-    instructions="Track where people work, their job titles, and which city each office is in.",
-)
-
-async with AsyncKairos(api_key=os.environ["KAIROS_API_KEY"]) as client:
-    stored = await client.graphs.set_or_update_ingestion_config(graph_id, config)
-    print([t.name for t in stored.entity_types])
-```
-
-```text
-['Person', 'Company', 'City']
-```
-
-`stored` is an `IngestionConfigResponse` with the API's fields: `entity_types`, `edge_types`, `edge_type_map`, `excluded_entity_types`, and `instructions`. `get_ingestion_config(graph_id)` returns the same model, and `delete_ingestion_config(graph_id)` returns `None`.
+It returns an `IngestionConfigResponse` with the API's fields: `entity_types`, `edge_types`, `edge_type_map`, `excluded_entity_types`, and `instructions`. `get_ingestion_config(graph_id)` returns the same model, and `delete_ingestion_config(graph_id)` returns `None`.
 
 | In the class | Sent as |
 |---|---|
