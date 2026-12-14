@@ -294,10 +294,12 @@
   overflow-wrap: anywhere;
 }
 
-/* Wide screens: a third column beside the text, sticky under the top bar and scrolling on its own. */
+/* Wide screens: a third column beside the text, sticky under the top bar and scrolling on its own. Width left over
+   widens the gaps, so the rail ends at the right gutter, like the masthead's rule, instead of leaving a strip. */
 @media (min-width: 1200px) {
   .layout.has-glossary {
     grid-template-columns: 168px minmax(0, 720px) 220px;
+    justify-content: space-between;
   }
 
   .glossary-toggle,

@@ -457,10 +457,9 @@ button {
   align-items: center;
 }
 
-/* No taller than the view, and no shorter than three quarters of it. */
+/* As tall as its entries, and no taller than the view. */
 .toc {
   width: 100%;
-  min-height: min(75svh, calc(100svh - var(--bar-h) - 24px));
   max-height: calc(100svh - var(--bar-h) - 24px);
   display: flex;
   flex-direction: column;
@@ -475,7 +474,7 @@ button {
   border-bottom: 1px solid var(--hair);
 }
 
-/* Every entry fits without scrolling: rows share the height, and the text shrinks with short windows. */
+/* Every entry fits without scrolling: on short windows the rows share the height, and the text shrinks. */
 .toc ol {
   flex: 1 1 auto;
   min-height: 0;
