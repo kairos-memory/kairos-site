@@ -208,8 +208,8 @@ button {
   margin-left: calc(-1 * var(--gutter) - var(--spill));
   /* A strip of paper between the top bar and the letters, so they never touch it. */
   margin-top: 18px;
-  /* Three quarters of the screen under the top bar (less that strip and the line of text under the title). */
-  height: max(195px, calc((100svh - var(--bar-h) - 122px) * 0.75));
+  /* Three eighths of the screen under the top bar (less that strip and the line of text under the title). */
+  height: max(97.5px, calc((100svh - var(--bar-h) - 122px) * 0.375));
   overflow: visible;
 }
 
@@ -882,7 +882,7 @@ button {
   }
 
   .masthead-word {
-    height: clamp(105px, 22.5vh, 195px);
+    height: clamp(52.5px, 11.25vh, 97.5px);
   }
 
   .layout {
