@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
+import { highlight, toLines } from '../src/components/highlight'
 import { endpointId, parseMarkdown } from '../src/components/Markdown'
 import { pages as sitePages } from '../src/content/pages'
 
@@ -111,5 +112,53 @@ describe('site links', () => {
       expect(targets.has(pageId), pageId).toBe(true)
       if (target) expect(targets.get(pageId)!.has(target), `${pageId}/${target}`).toBe(true)
     }
+  })
+})
+
+describe('highlight', () => {
+  const kinds = (code: string, lang: string) =>
+    highlight(code, lang)
+      .filter((t) => t.kind !== 'plain')
+      .map((t) => [t.kind, t.text])
+
+  it('colours JSON keys apart from string values', () => {
+    expect(kinds('{"name": "Alice", "n": 1, "ok": null}', 'json')).toEqual([
+      ['key', '"name"'],
+      ['string', '"Alice"'],
+      ['key', '"n"'],
+      ['number', '1'],
+      ['key', '"ok"'],
+      ['keyword', 'null'],
+    ])
+  })
+
+  it('colours Python keywords, calls, classes and strings', () => {
+    expect(kinds('class City(BaseEntity):\n    x = await f("a")  # note', 'python')).toEqual([
+      ['keyword', 'class'],
+      ['type', 'City'],
+      ['type', 'BaseEntity'],
+      ['variable', 'x'],
+      ['control', 'await'],
+      ['function', 'f'],
+      ['string', '"a"'],
+      ['comment', '# note'],
+    ])
+  })
+
+  it('colours the bash command and variables inside double quotes, not continuation lines', () => {
+    expect(kinds('curl http://x \\\n  -H "Bearer $KEY"', 'bash')).toEqual([
+      ['function', 'curl'],
+      ['string', '"Bearer '],
+      ['variable', '$KEY'],
+      ['string', '"'],
+    ])
+  })
+
+  it('leaves other languages plain, and splits tokens into lines', () => {
+    expect(highlight('a\nb', 'text')).toEqual([{ kind: 'plain', text: 'a\nb' }])
+    expect(toLines(highlight('"""a\nb"""', 'python'))).toEqual([
+      [{ kind: 'string', text: '"""a' }],
+      [{ kind: 'string', text: 'b"""' }],
+    ])
   })
 })

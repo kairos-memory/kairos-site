@@ -131,6 +131,68 @@
   user-select: none;
 }
 
+/* Syntax colours (components/highlight.ts), from VS Code's Light+ and Dark+ themes. */
+.code-tabs {
+  --tok-comment: #008000;
+  --tok-string: #a31515;
+  --tok-number: #098658;
+  --tok-keyword: #0000ff;
+  --tok-control: #af00db;
+  --tok-function: #795e26;
+  --tok-type: #267f99;
+  --tok-variable: #001080;
+  --tok-key: #0451a5;
+}
+
+:root[data-theme='dark'] .code-tabs {
+  --tok-comment: #6a9955;
+  --tok-string: #ce9178;
+  --tok-number: #b5cea8;
+  --tok-keyword: #569cd6;
+  --tok-control: #c586c0;
+  --tok-function: #dcdcaa;
+  --tok-type: #4ec9b0;
+  --tok-variable: #9cdcfe;
+  --tok-key: #9cdcfe;
+}
+
+.tok-comment {
+  color: var(--tok-comment);
+}
+
+.tok-string {
+  color: var(--tok-string);
+}
+
+.tok-number {
+  color: var(--tok-number);
+}
+
+.tok-keyword {
+  color: var(--tok-keyword);
+}
+
+.tok-control {
+  color: var(--tok-control);
+}
+
+.tok-function {
+  color: var(--tok-function);
+}
+
+.tok-type {
+  color: var(--tok-type);
+}
+
+.tok-variable {
+  color: var(--tok-variable);
+}
+
+.tok-key {
+  color: var(--tok-key);
+}
+
+
 /* ---------- Tables ---------- */
 
 .md-table-wrap {

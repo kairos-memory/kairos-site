@@ -2,7 +2,9 @@
  * A code frame with line numbers and a copy button, holding one or more tabs (cURL, Python, ...). Choosing a tab
  * remembers its label in localStorage, so every frame on the site that has a tab of that label switches with it.
  */
-import { useEffect, useId, useState, useSyncExternalStore } from 'react'
+import { useEffect, useId, useMemo, useState, useSyncExternalStore } from 'react'
+
+import { highlight, toLines } from './highlight'
 
 export type CodeTab = { label: string; lang: string; text: string }
 
@@ -43,6 +45,7 @@ export function CodeTabs({ tabs }: { tabs: CodeTab[] }) {
   const preferredIndex = tabs.findIndex((tab) => tab.label === preferred)
   const index = preferredIndex >= 0 ? preferredIndex : Math.min(chosen, tabs.length - 1)
   const tab = tabs[index]
+  const lines = useMemo(() => toLines(highlight(tab.text, tab.lang)), [tab])
 
   useEffect(() => {
     if (!copied) return
@@ -95,9 +98,17 @@ export function CodeTabs({ tabs }: { tabs: CodeTab[] }) {
         tabIndex={0}
       >
         <code className={tab.lang ? `language-${tab.lang}` : undefined}>
-          {tab.text.split('\n').map((line, i) => (
+          {lines.map((line, i) => (
             <span key={i} className="code-line">
-              {line}
+              {line.map((token, j) =>
+                token.kind === 'plain' ? (
+                  token.text
+                ) : (
+                  <span key={j} className={`tok-${token.kind}`}>
+                    {token.text}
+                  </span>
+                ),
+              )}
               {'\n'}
             </span>
           ))}
