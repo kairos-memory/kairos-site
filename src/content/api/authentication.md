@@ -10,10 +10,16 @@ curl http://localhost:8000/v1/graphs \
   -H "Authorization: Bearer $KAIROS_API_KEY"
 ```
 
-A missing, invalid, or revoked credential returns `401` with a `WWW-Authenticate: Bearer` header:
+A missing, invalid, or revoked credential returns `401` with a `WWW-Authenticate: Bearer` header, and the message names the credential the route expected. Graph, memory, and search routes return:
 
 ```json
 {"detail": "Invalid API key"}
+```
+
+Management routes return:
+
+```json
+{"detail": "Invalid admin token"}
 ```
 
 Application keys are not accepted on management routes, and admin tokens are not accepted on graph routes. A graph that does not exist and a graph owned by another application both return `404`, so a key cannot discover other applications' graphs.
