@@ -16,9 +16,18 @@ import selfHost from './guides/self-host.md?raw'
 import apiAuth from './api/authentication.md?raw'
 import apiErrors from './api/errors.md?raw'
 import apiGraphs from './api/graphs.md?raw'
+import apiIngestionConfig from './api/ingestion-config.md?raw'
 import apiMemories from './api/memories.md?raw'
 import apiOverview from './api/overview.md?raw'
 import apiSearch from './api/search.md?raw'
+import sdkClient from './sdk/client.md?raw'
+import sdkErrors from './sdk/errors.md?raw'
+import sdkIngestionConfig from './sdk/ingestion-config.md?raw'
+import sdkSearch from './sdk/search.md?raw'
+import mcpAccess from './mcp/access.md?raw'
+import mcpConnect from './mcp/connect.md?raw'
+import mcpGraphSetup from './mcp/graph-setup.md?raw'
+import mcpTools from './mcp/tools.md?raw'
 
 /**
  * The site's pages and their sections, as data. Written sections are Markdown files in content/case-study/,
@@ -67,7 +76,7 @@ export interface Definition {
   definition: string
 }
 
-/** The terms the Quick Start and API pages use, as the Kairos code defines them. */
+/** The terms the Quick Start, API, SDK and MCP pages use, as the Kairos code defines them. */
 const DEFINITIONS: Definition[] = [
   {
     term: 'Memory',
@@ -105,6 +114,30 @@ const DEFINITIONS: Definition[] = [
     term: 'Idempotency-Key',
     definition:
       'A header you choose for a write. Sending the same key and body again within 24 hours returns the saved result instead of writing twice.',
+  },
+  {
+    term: 'Ingestion config',
+    definition:
+      'A graph’s settings for extraction: its entity and edge types, which edges may join which entities, types to skip, and `instructions`. It applies to later memories only.',
+  },
+  {
+    term: 'Entity type',
+    definition: 'A kind of entity you define for a graph, such as `Person` or `City`, with a description and optional fields.',
+  },
+  {
+    term: 'Edge type',
+    definition:
+      'A kind of fact you define for a graph, such as `WorksAt`, which `edge_type_map` allows between given entity types.',
+  },
+  {
+    term: 'Auto-config',
+    definition:
+      'A model review of a graph’s recent memories that proposes types and `instructions`, tested against the current config before it is saved.',
+  },
+  {
+    term: 'Context facts',
+    definition:
+      'Facts near each graph’s top result that `balanced` and `accurate` searches add after the ranked facts, with `context: true`.',
   },
   { term: 'Preset', definition: 'How hard search works: `fast`, `balanced` (the default), or `accurate`.' },
   { term: 'Scope', definition: 'What search returns: `facts` (the default), `entities`, and `episodes`.' },
@@ -186,9 +219,42 @@ export const api: Page = {
     { id: 'overview', title: 'Overview', blocks: md(apiOverview) },
     { id: 'authentication', title: 'Authentication', blocks: md(apiAuth) },
     { id: 'graphs', title: 'Graphs', blocks: md(apiGraphs) },
+    { id: 'ingestion-config', title: 'Ingestion Config', blocks: md(apiIngestionConfig) },
     { id: 'memories', title: 'Memories', blocks: md(apiMemories) },
     { id: 'search', title: 'Search', blocks: md(apiSearch) },
     { id: 'errors', title: 'Errors', blocks: md(apiErrors) },
+  ],
+  glossary: DEFINITIONS,
+}
+
+export const sdk: Page = {
+  id: 'sdk',
+  nav: 'SDK',
+  summary:
+    'The async Python client for the Kairos API: client options, every method, ingestion configs written as Python classes, search options, and the errors it raises.',
+  title: 'SDK',
+  tagline: 'An async Python client for the Kairos API, with ingestion configs written as Python classes.',
+  sections: [
+    { id: 'client', title: 'Client', blocks: md(sdkClient) },
+    { id: 'ingestion-config', title: 'Ingestion Config', blocks: md(sdkIngestionConfig) },
+    { id: 'search', title: 'Search', blocks: md(sdkSearch) },
+    { id: 'errors', title: 'Errors', blocks: md(sdkErrors) },
+  ],
+  glossary: DEFINITIONS,
+}
+
+export const mcp: Page = {
+  id: 'mcp',
+  nav: 'MCP',
+  summary:
+    'The MCP server that gives coding agents shared memory: connecting a client, server settings, the three tools and what they return, grants, and setting up graphs and projects.',
+  title: 'MCP',
+  tagline: 'Shared memory for AI agents: three tools over Streamable HTTP, limited by each developer’s grants.',
+  sections: [
+    { id: 'connect', title: 'Connect', blocks: md(mcpConnect) },
+    { id: 'tools', title: 'Tools', blocks: md(mcpTools) },
+    { id: 'access', title: 'Access and Grants', blocks: md(mcpAccess) },
+    { id: 'graph-setup', title: 'Graph Setup', blocks: md(mcpGraphSetup) },
   ],
   glossary: DEFINITIONS,
 }
@@ -204,7 +270,7 @@ export const team: Page = {
 }
 
 /** The pages in the top bar, in order. */
-export const pages: Page[] = [caseStudy, quickStart, api, team]
+export const pages: Page[] = [caseStudy, quickStart, api, sdk, mcp, team]
 
 /** The landing page (#/): what Kairos is, and a card for each page above. Not in the top bar; the logo links here. */
 export const home: Page = {

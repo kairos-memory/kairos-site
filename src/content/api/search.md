@@ -61,9 +61,13 @@ Superseded facts stay in results, as Alice's Vancouver job does above, so read t
 
 ### Presets
 
-- `fast`: BM25 keyword search and vector similarity, combined with reciprocal rank fusion.
-- `balanced` (the default): `fast` plus context facts, up to five facts within two hops of each graph's top fact.
-- `accurate`: adds breadth-first graph traversal and a cross-encoder that reranks facts.
+| Preset | Search | Facts reranked by | Context facts | Extra model calls |
+|---|---|---|---|---|
+| `fast` | BM25 keywords and vector similarity | reciprocal rank fusion | no | none |
+| `balanced` (default) | the same as `fast` | reciprocal rank fusion | yes | none |
+| `accurate` | adds breadth-first graph traversal | a cross-encoder (`gpt-4.1-mini`) | yes | one per candidate fact |
+
+Context facts are up to five facts within two hops of each graph's top fact, added only when `facts` is in `scopes`. Entities use reciprocal rank fusion in every preset, and memories are matched on keywords only. `limit` applies to each scope separately, so `{"limit": 10, "scopes": ["facts", "entities"]}` returns up to 10 facts and 10 entities, plus any context facts.
 
 <endpoint: POST /v1/search/context — Get a ready-to-paste context block>
 

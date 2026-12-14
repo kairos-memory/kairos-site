@@ -45,3 +45,17 @@ curl http://localhost:8000/health
 ### Serve it over HTTPS
 
 To run Kairos on a domain instead, point the hostname at the server, set `KAIROS_DOMAIN`, `KAIROS_DASHBOARD_USER`, and `KAIROS_DASHBOARD_PASSWORD_HASH` in `.env` (generate the hash with `docker run --rm -it caddy:2 caddy hash-password` and keep it in single quotes), and start with `--profile https`. Caddy gets a certificate and serves the dashboard behind a password, MCP at `/mcp`, and the data API for requests that carry an API key. The [deployment guide](https://github.com/kairos-memory/kairos#deployment) has the details.
+
+### Server settings
+
+These optional variables in `.env` change how Kairos behaves. Restart the API after changing one: `docker compose up -d api`.
+
+| Variable | Default | Effect |
+|---|---|---|
+| `KAIROS_EXTRACT_REASONING` | `low` | Reasoning effort for entity and fact extraction: `none`, `minimal`, `low`, `medium`, `high`, or `auto` for Graphiti's own setting. Any other value stops the API at startup |
+| `KAIROS_PROMPT_CACHE` | on | Lays out extraction prompts so the model provider can cache them; `0` turns it off |
+| `KAIROS_AUTO_CONFIG` | off | `1` runs [auto-config](#/api/ingestion-config) in the background after a graph's 5th and 10th succeeded memories |
+| `KAIROS_ANSWER_MODEL` | `gpt-6-luna` | The model the dashboard uses to preview answers |
+| `KAIROS_DEV` | `0` | `1` turns on the developer UI |
+
+No variable chooses the extraction model: Kairos uses Graphiti's default, `gpt-6-luna`, through your `OPENAI_API_KEY`. Embeddings always come from the local `embeddings` service with `BAAI/bge-base-en-v1.5`: Compose sets the API's `EMBEDDING_BASE_URL` itself, and the model is fixed in code.

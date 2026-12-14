@@ -58,13 +58,4 @@ Returns every graph the key's application owns, oldest first, each with the same
 
 Returns one graph's `id`, `kind`, `name`, and `created_at`, or `404` if the application does not own it.
 
-### Ingestion config
-
-Each graph can store a config that steers extraction: custom entity and edge types, which edges may join which entities, entity types to skip, and free-text `instructions`.
-
-- `GET /v1/graphs/{graph_id}/ingestion-config` returns the config, or an empty one.
-- `PATCH /v1/graphs/{graph_id}/ingestion-config` merges a partial config into the stored one.
-- `DELETE /v1/graphs/{graph_id}/ingestion-config` clears it.
-- `POST /v1/graphs/{graph_id}/ingestion-config/auto` reviews the graph's recent memories and proposes a config, tested against the current one before it is saved.
-
-Prefer types without custom fields, with clear descriptions and `instructions`: in our tests, custom fields raised input tokens per memory by about 1.6–1.8× without improving recall.
+A graph's only setting is its ingestion config, which steers what Kairos extracts from its memories: see [Ingestion config](#/api/ingestion-config).

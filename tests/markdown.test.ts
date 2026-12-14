@@ -38,13 +38,16 @@ describe('Markdown tables', () => {
   })
 })
 
-const pages = import.meta.glob<string>(['../src/content/guides/*.md', '../src/content/api/*.md'], {
-  query: '?raw',
-  import: 'default',
-  eager: true,
-})
+const pages = import.meta.glob<string>(
+  ['../src/content/guides/*.md', '../src/content/api/*.md', '../src/content/sdk/*.md', '../src/content/mcp/*.md'],
+  {
+    query: '?raw',
+    import: 'default',
+    eager: true,
+  },
+)
 
-describe('Quick Start and API pages', () => {
+describe('Quick Start, API, SDK and MCP pages', () => {
   it.each(Object.entries(pages))('%s has rectangular tables', (_, text) => {
     for (const node of parseMarkdown(text)) {
       if (node.type !== 'table') continue

@@ -31,6 +31,14 @@
   --accent: #e4572e;
 }
 
+:root[data-page='sdk'] {
+  --accent: #4ea8de;
+}
+
+:root[data-page='mcp'] {
+  --accent: #b08cf0;
+}
+
 :root[data-theme='dark'] {
   --paper: #131311;
   --ink: #ecebe6;

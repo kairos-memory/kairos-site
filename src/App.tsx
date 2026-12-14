@@ -70,7 +70,7 @@ function useActiveSection(ids: string[]): string {
 }
 
 /** The pages that open with the full-width KAIROS masthead; the others open with a plain title. */
-const MASTHEAD_PAGES = new Set([caseStudy.id, 'guides', 'api'])
+const MASTHEAD_PAGES = new Set([caseStudy.id, 'guides', 'api', 'sdk', 'mcp'])
 
 /**
  * KAIROS set across the whole width of the page and stretched tall, as on an editorial masthead. The letters are SVG
