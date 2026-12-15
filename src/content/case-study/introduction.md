@@ -1,16 +1,8 @@
-The world is constantly evolving: what was true yesterday might not be true today, and every change ripples outwards. Agents need memory that keeps up. **Kairos** is an open-source, self-hosted memory system that gives agentic applications accurate, time-aware context.
+Like human memory, AI memory must account for a world that continuously evolves. Information that was once accurate may no longer reflect the current state, yet it remains valuable for understanding the past and how facts changed over time.
 
-### Why memory matters
+This knowledge must be represented in a way that allows agents to reliably retrieve relevant information that fits the LLM’s limited context window for an accurate response to users.
 
-Large language models are stateless: each request starts from nothing, and the model remembers only what the application sends along with it. As a project grows, so does what an agent needs to know: decisions made in meetings, conventions agreed in chat, issues and code changes spread across a team. Sending all of it with every request quickly stops working. Context windows fill up, costs rise, and answers get worse.
-
-Knowledge also changes. A fact that was true last month may not be true today, and an agent that cannot tell the difference will confidently present outdated information as current.
-
-### What Kairos does
-
-Kairos turns conversations and documents into a bi-temporal knowledge graph. It extracts the entities in each piece of content and the facts that connect them, records both when each fact became true and when Kairos learned it, and marks facts invalid when newer information contradicts them. Applications and AI agents then retrieve only the relevant, dated context, through an HTTP API, a Python SDK, or an MCP server.
-
-Kairos runs in your own environment, locally or in the cloud. It builds on Graphiti, an open-source temporal knowledge graph framework, and stores its data in Neo4j and Postgres.
+**Kairos** is an open-source, self-hosted memory system that gives agentic applications accurate, time-aware context over changing, interconnected information.
 
 ### In this case study
 

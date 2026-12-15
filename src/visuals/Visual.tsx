@@ -7,7 +7,6 @@ import { useState, type ReactNode } from 'react'
 
 import {
   ArchScene,
-  AwsScene,
   BloatScene,
   ChatScene,
   cluster,
@@ -219,11 +218,6 @@ export const SCENES: SceneEntry[] = [
     match: 'Kairos architecture',
     caption: 'Kairos ingests episodes from where the team works and gives each agent the context it needs.',
     render: () => <ArchScene />,
-  },
-  {
-    match: 'AWS deployment',
-    caption: 'On AWS, one EC2 instance runs the whole Compose stack inside the customer’s own account.',
-    render: () => <AwsScene />,
   },
   {
     match: 'custom entity',

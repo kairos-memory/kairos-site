@@ -2,17 +2,17 @@ Several tools already give AI agents memory. We look at four of the most widely 
 
 <visual: comparison table of Zep, Mem0, Graphiti and Cognee>
 
-### Mem0
+### 3.1 Mem0
 
 **What:** A memory and context layer for AI apps. It remembers user preferences, facts, and past context across sessions so models don't have to replay the entire chat history. Mem0 comes as an open-source library and as a managed platform.
 
 **How:** An LLM pulls short "memories" (facts and preferences) out of conversations and stores them as embeddings in a vector database. Retrieval combines semantic similarity, keyword matching, and entity matching.
 
-**The catch:** Facts have no validity windows. Old memories are kept rather than marked as no longer true, which could confuse the LLM. Graph memory is only available on the paid platform.
+**The catch:** Facts have no validity windows. Old memories are kept rather than marked as no longer true which could confuse the LLM. Graph memory is only available on the paid platform.
 
 **Best for:** Remembering user preferences across sessions, in assistants and customer support.
 
-### Cognee
+### 3.2 Cognee
 
 **What:** An open-source memory engine that turns documents, code, and conversations into a knowledge graph plus vector embeddings. While Mem0 focuses on extracting per-user preferences and chat facts, Cognee maps complex relationships across multiple files, codebases, and agents.
 
@@ -24,7 +24,7 @@ Several tools already give AI agents memory. We look at four of the most widely 
 
 **Link back:** Cognee solves the relationship problem from section 2.4, connecting facts about the same entity (like "Ivy reports to Bob" and "Bob lives in Vancouver"). It doesn't solve the time problem from 2.3: knowing which facts are no longer true.
 
-### Graphiti
+### 3.3 Graphiti
 
 **What:** An open-source Python framework from the Zep team for building temporal knowledge graphs. It is the engine inside Zep, and Kairos builds on it.
 
@@ -34,7 +34,7 @@ Several tools already give AI agents memory. We look at four of the most widely 
 
 **Best for:** Developers building their own memory layer over data that keeps changing.
 
-### Zep
+### 3.4 Zep
 
 **What:** A commercial, managed context and memory platform built on Graphiti.
 
@@ -44,7 +44,7 @@ Several tools already give AI agents memory. We look at four of the most widely 
 
 **Best for:** Production teams that want time-aware memory without running the infrastructure themselves.
 
-### Where This Leaves Us
+### Where this leaves us
 
 Each of these tools covers part of what Mark, Ivy, and Alex need. Mem0 and Cognee don't track when facts stop being true. Graphiti does, but it's a library the team would have to turn into a secure, multi-user service themselves. Zep is that service, but only as a paid cloud product that holds their data.
 
