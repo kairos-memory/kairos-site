@@ -20,6 +20,7 @@ Kairos runs in your own environment, locally or in the cloud. It builds on Graph
 - [Introducing Kairos](#/case-study/introducing-kairos): its architecture, ingestion and retrieval.
 - [Walkthrough](#/case-study/walkthrough): from a fresh deployment to a first search and an MCP-connected agent.
 - [Benchmarking](#/case-study/benchmarking): how Kairos performs on LoCoMo and LongMemEval.
+- [Challenges, Design Decisions & Tradeoffs](#/case-study/design-decisions): the choices we made while building it, and what each one cost.
 - [Future Work](#/case-study/future-work): what comes next.
 
 If you're already familiar with memory, [skip ahead to Introducing Kairos](#/case-study/introducing-kairos).

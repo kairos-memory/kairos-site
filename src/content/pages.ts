@@ -1,5 +1,6 @@
 import background from './case-study/background.md?raw'
 import benchmarking from './case-study/benchmarking.md?raw'
+import designDecisions from './case-study/design-decisions.md?raw'
 import designingMemory from './case-study/designing-a-memory-system.md?raw'
 import existingSolutions from './case-study/existing-solutions.md?raw'
 import futureWork from './case-study/future-work.md?raw'
@@ -169,7 +170,7 @@ export const caseStudy: Page = {
   paged: true,
   tagline: 'Kairos is an open-source, self-hosted memory system built around bi-temporal knowledge graphs.',
   summary:
-    'Why AI applications forget, how memory systems try to fix it, and how we built Kairos on a bi-temporal knowledge graph: its architecture, a walkthrough, benchmarks, and what comes next.',
+    'Why AI applications forget, how memory systems try to fix it, and how we built Kairos on a bi-temporal knowledge graph: its architecture, a walkthrough, benchmarks, the decisions behind it, and what comes next.',
   /** Lowercase, like the logo's wordmark. */
   title: 'kairos',
   sections: [
@@ -180,6 +181,7 @@ export const caseStudy: Page = {
     { id: 'introducing-kairos', title: 'Introducing Kairos', blocks: md(introducingKairos) },
     { id: 'walkthrough', title: 'Walkthrough', blocks: md(walkthrough) },
     { id: 'benchmarking', title: 'Benchmarking', blocks: md(benchmarking) },
+    { id: 'design-decisions', title: 'Challenges, Design Decisions & Tradeoffs', blocks: md(designDecisions) },
     { id: 'future-work', title: 'Future Work', blocks: md(futureWork) },
     { id: 'references', title: 'References', blocks: md(references) },
     {
