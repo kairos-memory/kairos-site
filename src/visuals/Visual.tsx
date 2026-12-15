@@ -5,6 +5,8 @@
  */
 import { useState, type ReactNode } from 'react'
 
+import { BarsScene, ScatterScene } from './bench'
+
 import {
   ArchScene,
   BloatScene,
@@ -318,6 +320,70 @@ export const SCENES: SceneEntry[] = [
         hits={[6, 7, 8]}
         labelSide="left"
         answer={{ text: '✓ Alice works at Acme', tone: 'green' }}
+      />
+    ),
+  },
+  {
+    match: 'search latency',
+    caption:
+      'Search latency, p95 (lower is better). Kairos before used OpenAI embeddings; it now runs a local embedding model. Kairos measured on LoCoMo conv-26; Zep and Mem0 are their published numbers.',
+    render: () => (
+      <BarsScene
+        max={1440}
+        format={(v) => `${v.toLocaleString('en-US')} ms`}
+        rows={[
+          { label: 'Kairos', value: 92, ours: true },
+          { label: 'Zep Smart Context', value: 155 },
+          { label: 'Kairos (before)', value: 656, dim: true },
+          { label: 'Mem0 vector', value: 1440 },
+        ]}
+      />
+    ),
+  },
+  {
+    match: 'ingestion cost',
+    caption:
+      'Chat ingestion cost per 1,000 sessions (lower is better). Kairos is 51.8% cheaper than Graphiti out of the box. LoCoMo chat sessions, with cache writes billed at the real 1.25× rate. Mem0 is its published number.',
+    render: () => (
+      <BarsScene
+        max={5.5}
+        format={(v) => `$${v.toFixed(2)}`}
+        rows={[
+          { label: 'Kairos', value: 2.65, ours: true },
+          { label: 'Mem0', value: 3.55 },
+          { label: 'Graphiti out of the box (uncached)', value: 5.5 },
+        ]}
+      />
+    ),
+  },
+  {
+    match: 'LoCoMo accuracy against context',
+    caption: 'LoCoMo accuracy vs. context window size. Full context: 26,031 tokens, 72.9%.',
+    render: () => (
+      <ScatterScene
+        label="LoCoMo accuracy vs. context window size"
+        points={[
+          { label: 'Kairos', x: 2185, y: 90.8, ours: true },
+          { label: 'Zep (2026)', x: 5760, y: 94.7, side: 'left' },
+          { label: 'Zep / Graphiti facts', x: 1600, y: 75.1, tokens: '~1.6k tok' },
+          { label: 'Mem0 graph', x: 3600, y: 68.4, tokens: '~3.6k tok' },
+          { label: 'Mem0 vector', x: 1800, y: 66.9, tokens: '~1.8k tok' },
+        ]}
+      />
+    ),
+  },
+  {
+    match: 'LongMemEval-S accuracy against context',
+    caption: 'LongMemEval-S accuracy vs. context window size. Full context: ~115,000 tokens, 60.2%.',
+    render: () => (
+      <ScatterScene
+        label="LongMemEval-S accuracy vs. context window size"
+        points={[
+          { label: 'Kairos', x: 2614, y: 90.0, ours: true },
+          { label: 'Zep (2026)', x: 4408, y: 90.2 },
+          { label: 'Supermemory, Claude Sonnet 5.5', x: 5012, y: 94.0, side: 'left' },
+          { label: 'Zep (2025 paper)', x: 2000, y: 71.2, tokens: '~1.6–2.5k tok' },
+        ]}
       />
     ),
   },

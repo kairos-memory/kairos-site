@@ -456,7 +456,120 @@
 }
 
 /* Phones: tighter columns and smaller type, so five products fit the width. */
+/* ---------- Benchmark charts (visuals/bench.tsx) ---------- */
+
+.v-bars {
+  display: grid;
+  gap: 10px;
+}
+
+.v-bars-row {
+  display: grid;
+  grid-template-columns: minmax(120px, 190px) minmax(0, 1fr) 6.5em;
+  align-items: center;
+  gap: 14px;
+}
+
+.v-bars-label,
+.v-bars-value {
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--v-ink);
+}
+
+.v-bars-value {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.v-bars-row.is-ours :is(.v-bars-label, .v-bars-value) {
+  font-weight: 700;
+}
+
+.v-bars-row.is-dim :is(.v-bars-label, .v-bars-value) {
+  color: var(--muted);
+}
+
+.v-bars-track {
+  position: relative;
+  height: 14px;
+}
+
+.v-bars-bar {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  background: var(--fill);
+  border: 1.5px solid var(--stroke);
+  border-left: 0;
+  border-radius: 0 4px 4px 0;
+  transform-origin: left center;
+}
+
+.v-scatter-grid {
+  stroke: var(--hair);
+}
+
+.v-scatter-tick,
+.v-scatter-axis,
+.v-scatter-value {
+  font-family: var(--mono);
+  font-size: 11px;
+  fill: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.v-scatter-axis {
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.v-scatter-name {
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  fill: var(--v-ink);
+}
+
+.v-scatter-model {
+  text-transform: none;
+}
+
+.is-ours :is(.v-scatter-name, .v-scatter-value) {
+  font-weight: 700;
+  fill: var(--v-ink);
+}
+
+.v-scatter-dot {
+  fill: var(--fill);
+  stroke: var(--stroke);
+  stroke-width: 1.5;
+}
+
 @media (max-width: 560px) {
+  /* Bars: the label above its bar. Scatters keep their size and scroll sideways. */
+  .v-bars-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 4px 10px;
+  }
+
+  .v-bars-label {
+    grid-column: 1 / -1;
+  }
+
+  .v-scatter {
+    overflow-x: auto;
+  }
+
+  .v-scatter .v-svg {
+    min-width: 560px;
+  }
+
   .v-table {
     grid-template-columns: 1.3fr repeat(var(--cols), minmax(0, 1fr));
   }

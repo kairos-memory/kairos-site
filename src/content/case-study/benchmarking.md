@@ -9,6 +9,14 @@ Testing exposed four major shortcomings in default Graphiti:
 3. **Search was slow.** Switching to an open-source, locally hosted embedding model avoided cloud embedding round-trips and fees, dropping search latency from 656 ms p95 to ~92–127 ms.
 4. **Ingestion was expensive.** We weren’t being judicious with our LLM calls during ingestion. Combining a rolling 5-episode prompt cache, a single-call Joint Extractor with selective low-effort reasoning, and `state` versus `event` fact protection cut chat ingestion costs by 51.8% from Graphiti’s out-of-the-box baseline, and eliminated false invalidation of one-off historical events.
 
+<visual: search latency of Kairos, Zep and Mem0>
+
+<visual: chat ingestion cost of Kairos, Mem0 and Graphiti>
+
 Addressing these bottlenecks allowed Kairos to reach 90.8% accuracy on LoCoMo at ~2,185 tokens. And 90.0% (45/50, with 98.9% session recall) on LongMemEval-S using 2,614 tokens, which is 97.7% smaller than full-history prompts. The main takeaway is that reliable AI memory depends less on larger context windows or clever heuristics and more on clean extraction, strict temporal boundaries, and compact, verifiable context.
+
+<visual: LoCoMo accuracy against context size>
+
+<visual: LongMemEval-S accuracy against context size>
 
 *Though LoCoMo has fallen out of favor we still used it as one of our benchmarks. In a vacuum there are better tests, but by replicating the exact conditions (judging prompts, LLM model selection) we are able to use it to get an idea of how Kairos stacks up vs some of the leading options.
