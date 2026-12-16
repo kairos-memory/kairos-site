@@ -616,6 +616,17 @@
     grid-column: 1 / -1;
   }
 
+  /* Extraction: smaller entities, wrapping to a second row rather than running off the screen. */
+  .v-entities {
+    flex-wrap: wrap;
+    gap: 10px 14px;
+  }
+
+  .v-entity {
+    padding: 6px 12px;
+    font-size: 13px;
+  }
+
   .v-scatter {
     overflow-x: auto;
   }

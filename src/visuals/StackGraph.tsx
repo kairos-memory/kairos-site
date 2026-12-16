@@ -22,31 +22,81 @@ interface Part {
   id: string
   /** The name, one line per entry. */
   label: string[]
-  x: number
-  y: number
   r: number
   tone: Tone
 }
 
-/** Three rows of four, 150 apart: the path runs right along the middle row, up, right along the top, then back. */
-const col = (n: number) => 60 + n * 150
-const row = (n: number) => 70 + n * 150
-
-/** The focus first, then the parts in the order they appear. */
+/**
+ * The focus first, then the parts in the order they appear. Colour by role: yellow is Kairos and what it is, blue takes
+ * episodes in, green is the graph and its facts, purple finds them, pink is each way to talk to Kairos, grey is outside it.
+ */
 const PARTS: Part[] = [
-  { id: 'kairos', label: ['Kairos'], x: col(0), y: row(1), r: 40, tone: 'yellow' },
-  { id: 'open-source', label: ['Open', 'source'], x: col(0), y: row(0), r: 36, tone: 'grey' },
-  { id: 'self-hosted', label: ['Self-', 'hosted'], x: col(0), y: row(2), r: 36, tone: 'grey' },
-  { id: 'episodes', label: ['Episodes'], x: col(1), y: row(1), r: 36, tone: 'blue' },
-  { id: 'graphiti', label: ['Graphiti'], x: col(1), y: row(0), r: 36, tone: 'green' },
-  { id: 'graph', label: ['Bi-temporal', 'graph'], x: col(2), y: row(0), r: 40, tone: 'green' },
-  { id: 'facts', label: ['Facts'], x: col(3), y: row(0), r: 36, tone: 'green' },
-  { id: 'search', label: ['Search'], x: col(3), y: row(1), r: 36, tone: 'purple' },
-  { id: 'api', label: ['HTTP API'], x: col(2), y: row(1), r: 36, tone: 'yellow' },
-  { id: 'mcp', label: ['MCP', 'server'], x: col(2), y: row(2), r: 36, tone: 'pink' },
-  { id: 'sdk', label: ['Python', 'SDK'], x: col(1), y: row(2), r: 36, tone: 'pink' },
-  { id: 'agents', label: ['AI', 'agents'], x: col(3), y: row(2), r: 36, tone: 'blue' },
+  { id: 'kairos', label: ['Kairos'], r: 40, tone: 'yellow' },
+  { id: 'open-source', label: ['Open', 'source'], r: 36, tone: 'yellow' },
+  { id: 'self-hosted', label: ['Self-', 'hosted'], r: 36, tone: 'yellow' },
+  { id: 'episodes', label: ['Episodes'], r: 36, tone: 'blue' },
+  { id: 'graphiti', label: ['Graphiti'], r: 36, tone: 'blue' },
+  { id: 'graph', label: ['Bi-temporal', 'graph'], r: 40, tone: 'green' },
+  { id: 'facts', label: ['Facts'], r: 36, tone: 'green' },
+  { id: 'search', label: ['Search'], r: 36, tone: 'purple' },
+  { id: 'api', label: ['HTTP API'], r: 36, tone: 'pink' },
+  { id: 'mcp', label: ['MCP', 'server'], r: 36, tone: 'pink' },
+  { id: 'sdk', label: ['Python', 'SDK'], r: 36, tone: 'pink' },
+  { id: 'agents', label: ['AI', 'agents'], r: 36, tone: 'grey' },
 ]
+
+interface Layout {
+  width: number
+  height: number
+  /** Each part's column and row. */
+  at: Record<string, [number, number]>
+  col: (n: number) => number
+  row: (n: number) => number
+}
+
+/** Wide screens: the path runs left to right along the middle row, Kairos's traits above and below it. */
+const WIDE: Layout = {
+  width: 1350,
+  height: 370,
+  col: (n) => 55 + n * 155,
+  row: (n) => 55 + n * 130,
+  at: {
+    kairos: [0, 1],
+    'open-source': [0, 0],
+    'self-hosted': [0, 2],
+    episodes: [1, 1],
+    graphiti: [2, 1],
+    graph: [3, 1],
+    facts: [4, 1],
+    search: [5, 1],
+    api: [6, 1],
+    mcp: [7, 1],
+    sdk: [7, 2],
+    agents: [8, 1],
+  },
+}
+
+/** Narrow screens: three rows of four; the path runs right along the middle row, up, right along the top, then back. */
+const GRID: Layout = {
+  width: 570,
+  height: 440,
+  col: (n) => 60 + n * 150,
+  row: (n) => 70 + n * 150,
+  at: {
+    kairos: [0, 1],
+    'open-source': [0, 0],
+    'self-hosted': [0, 2],
+    episodes: [1, 1],
+    graphiti: [1, 0],
+    graph: [2, 0],
+    facts: [3, 0],
+    search: [3, 1],
+    api: [2, 1],
+    mcp: [2, 2],
+    sdk: [1, 2],
+    agents: [3, 2],
+  },
+}
 
 /** Each line runs from the end met first along the path. */
 const LINKS: { from: string; to: string; label: string }[] = [
@@ -63,7 +113,6 @@ const LINKS: { from: string; to: string; label: string }[] = [
   { from: 'mcp', to: 'agents', label: 'used by' },
 ]
 
-const byId = new Map(PARTS.map((p) => [p.id, p]))
 /** When each part starts fading in; the focus is shown from the start. */
 const fadeStart = new Map(PARTS.map((p, i) => [p.id, i * STEP]))
 const shownAt = (id: string) => (id === 'kairos' ? 0 : fadeStart.get(id)! + FADE)
@@ -73,11 +122,23 @@ const labelWidth = (text: string) => text.length * 6.2 + 10
 
 const ms = (n: number) => `${Math.round(n)}ms`
 
+/** The graph laid out left to right on wide screens and as a grid on narrow ones; CSS shows the one that fits. */
 export function StackGraph() {
   return (
+    <>
+      <Flow layout={WIDE} className="stack-graph is-wide" />
+      <Flow layout={GRID} className="stack-graph is-grid" />
+    </>
+  )
+}
+
+function Flow({ layout, className }: { layout: Layout; className: string }) {
+  const placed = PARTS.map((p) => ({ ...p, x: layout.col(layout.at[p.id][0]), y: layout.row(layout.at[p.id][1]) }))
+  const byId = new Map(placed.map((p) => [p.id, p]))
+  return (
     <svg
-      viewBox="0 0 570 440"
-      className="stack-graph"
+      viewBox={`0 0 ${layout.width} ${layout.height}`}
+      className={className}
       role="img"
       aria-label="Kairos is open source and self-hosted. Kairos ingests episodes; Graphiti extracts them into a bi-temporal graph that holds facts. Search finds those facts and is served by the HTTP API, which is called by the MCP server and the Python SDK; AI agents use the MCP server."
     >
@@ -131,7 +192,7 @@ export function StackGraph() {
           </g>
         )
       })}
-      {PARTS.map((part) => (
+      {placed.map((part) => (
         <g
           key={part.id}
           className={part.id === 'kairos' ? `t-${part.tone}` : `t-${part.tone} sg-fade`}
