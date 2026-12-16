@@ -6,7 +6,7 @@
  * parts fade in one after another, and each line draws from the part before once both its ends are shown, its label
  * fading in as the line reaches it. It plays once, when the page opens.
  */
-import type { CSSProperties } from 'react'
+import { useEffect, useRef, type CSSProperties } from 'react'
 
 import type { Tone } from './scenes'
 
@@ -54,23 +54,23 @@ interface Layout {
   at: Record<string, { x: number; y: number; side: 'right' | 'below' }>
 }
 
-/** Wide screens: the path runs left to right, Kairos's traits above and below it and the SDK branching off below. */
+/** Wide screens: the path runs left to right, Kairos's traits and the SDK branching off below it. */
 const ACROSS: Layout = {
   width: 1180,
-  height: 270,
+  height: 210,
   at: {
-    kairos: { x: 60, y: 130, side: 'below' },
-    'open-source': { x: 60, y: 30, side: 'right' },
-    'self-hosted': { x: 60, y: 230, side: 'right' },
-    episodes: { x: 200, y: 130, side: 'below' },
-    graphiti: { x: 330, y: 130, side: 'below' },
-    graph: { x: 460, y: 130, side: 'below' },
-    facts: { x: 590, y: 130, side: 'below' },
-    search: { x: 720, y: 130, side: 'below' },
-    api: { x: 850, y: 130, side: 'below' },
-    sdk: { x: 1040, y: 250, side: 'right' },
-    mcp: { x: 980, y: 130, side: 'below' },
-    agents: { x: 1110, y: 130, side: 'below' },
+    kairos: { x: 60, y: 50, side: 'below' },
+    'open-source': { x: 60, y: 150, side: 'right' },
+    'self-hosted': { x: 240, y: 180, side: 'right' },
+    episodes: { x: 200, y: 50, side: 'below' },
+    graphiti: { x: 330, y: 50, side: 'below' },
+    graph: { x: 460, y: 50, side: 'below' },
+    facts: { x: 590, y: 50, side: 'below' },
+    search: { x: 720, y: 50, side: 'below' },
+    api: { x: 850, y: 50, side: 'below' },
+    sdk: { x: 1040, y: 170, side: 'right' },
+    mcp: { x: 980, y: 50, side: 'below' },
+    agents: { x: 1110, y: 50, side: 'below' },
   },
 }
 
@@ -109,6 +109,17 @@ const LINKS: { from: string; to: string; label: string }[] = [
   { from: 'mcp', to: 'agents', label: 'used by' },
 ]
 
+/** The routes a glowing ball takes out of Kairos: one ball, splitting where the lines do. */
+const ROUTES = [
+  ['kairos', 'open-source'],
+  ['kairos', 'self-hosted'],
+  ['kairos', 'episodes', 'graphiti', 'graph', 'facts', 'search', 'api', 'sdk'],
+  ['kairos', 'episodes', 'graphiti', 'graph', 'facts', 'search', 'api', 'mcp', 'agents'],
+]
+/** How fast the balls travel (viewBox units a second), and how long they rest at the ends before setting off again. */
+const BALL_SPEED = 150
+const BALL_REST = 0.8
+
 const radius = (id: string) => (id === 'kairos' ? FOCUS_R : R)
 /** When each part starts fading in; the focus is shown from the start. */
 const fadeStart = new Map(PARTS.map((p, i) => [p.id, i * STEP]))
@@ -129,10 +140,27 @@ export function StackGraph() {
 function Timeline({ layout, className }: { layout: Layout; className: string }) {
   const placed = PARTS.map((p) => ({ ...p, ...layout.at[p.id] }))
   const byId = new Map(placed.map((p) => [p.id, p]))
+  // The balls move only while the pointer is over the graph (or after a tap, on touch screens) and stop where they are
+  // when it leaves, like a play/pause button.
+  const svg = useRef<SVGSVGElement>(null)
+  useEffect(() => svg.current?.pauseAnimations(), [])
+  const play = () => svg.current?.unpauseAnimations()
+  const pause = () => svg.current?.pauseAnimations()
+  // Every ball takes the same time round, so they set off together; each runs at one speed and waits at its end.
+  const routes = ROUTES.map((ids) => {
+    const points = ids.map((id) => byId.get(id)!)
+    const length = points.slice(1).reduce((sum, p, i) => sum + Math.hypot(p.x - points[i].x, p.y - points[i].y), 0)
+    return { key: ids.join('-'), path: 'M' + points.map((p) => `${p.x},${p.y}`).join(' L'), travel: length / BALL_SPEED }
+  })
+  const round = Math.max(...routes.map((r) => r.travel)) + BALL_REST
   return (
     <svg
+      ref={svg}
       viewBox={`0 0 ${layout.width} ${layout.height}`}
       className={className}
+      onPointerEnter={(e) => e.pointerType === 'mouse' && play()}
+      onPointerLeave={(e) => e.pointerType === 'mouse' && pause()}
+      onPointerUp={(e) => e.pointerType !== 'mouse' && (svg.current?.animationsPaused() ? play() : pause())}
       role="img"
       aria-label="Kairos is open source and self-hosted. Kairos ingests episodes; Graphiti extracts them into a bi-temporal graph that holds facts. Search finds those facts and is served by the HTTP API, which is called by the Python SDK and the MCP server; AI agents use the MCP server."
     >
@@ -173,6 +201,19 @@ function Timeline({ layout, className }: { layout: Layout; className: string }) 
           </g>
         )
       })}
+      {/* Under the nodes, so a ball passes behind each one and rests out of sight inside the last. */}
+      {routes.map((route) => (
+        <circle key={route.key} r={5} className="sg-ball">
+          <animateMotion
+            path={route.path}
+            dur={`${round}s`}
+            repeatCount="indefinite"
+            calcMode="linear"
+            keyPoints="0;1;1"
+            keyTimes={`0;${(route.travel / round).toFixed(4)};1`}
+          />
+        </circle>
+      ))}
       {placed.map((part) => {
         const focus = part.id === 'kairos'
         return (

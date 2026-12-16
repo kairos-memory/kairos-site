@@ -343,6 +343,12 @@ button {
   text-transform: uppercase;
 }
 
+/* The glowing ball that travels the lines while the graph is hovered. */
+.sg-ball {
+  fill: #f6bd16;
+  filter: drop-shadow(0 0 3px #f6bd16) drop-shadow(0 0 8px rgb(246 189 22 / 0.7));
+}
+
 .sg-line {
   stroke: var(--muted);
   stroke-width: 1.25;
@@ -383,6 +389,10 @@ button {
 @media (prefers-reduced-motion: reduce) {
   .stack-graph * {
     animation: none !important;
+  }
+
+  .sg-ball {
+    display: none;
   }
 }
 
