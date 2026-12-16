@@ -18,6 +18,7 @@ import {
   FailureScene,
   GraphScene,
   TableScene,
+  PipelineScene,
   PlayingContext,
   TeamScene,
   typedEnd,
@@ -75,6 +76,35 @@ export const SCENES: SceneEntry[] = [
         lines={[
           { who: 'Mark', side: 'user', text: 'What are some common payment methods for an e-commerce application?', at: 0 },
           { who: 'LLM', side: 'ai', text: 'Common options include credit cards, digital wallets and bank transfers.', at: 1.1 },
+        ]}
+      />
+    ),
+  },
+  {
+    match: 'Mark, Claude and Opus',
+    caption: 'An agentic application: the end user, the application, and the LLM it sends each request to.',
+    render: () => <PipelineScene names={['Mark', 'Claude', 'Opus 5.5']} rows={[{}]} />,
+  },
+  {
+    match: 'three requests with nothing carried',
+    caption: 'Every request reaches the LLM on its own: nothing from the last one carries over.',
+    render: () => (
+      <PipelineScene
+        names={['end user', 'chatbot app', 'LLM']}
+        rows={[{ tag: 'request 1' }, { tag: 'request 2' }, { tag: 'request 3' }]}
+      />
+    ),
+  },
+  {
+    match: 'context growing with each request',
+    caption: 'The application sends the conversation so far in the context window, so it grows with every request.',
+    render: () => (
+      <PipelineScene
+        names={['end user', 'chatbot app', 'LLM']}
+        rows={[
+          { tag: 'request 1', context: 'context = [ ]' },
+          { tag: 'request 2', context: 'context = [messages…]' },
+          { tag: 'request 3', context: 'context = [more messages…]' },
         ]}
       />
     ),

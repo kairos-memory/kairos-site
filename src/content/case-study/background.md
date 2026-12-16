@@ -8,20 +8,13 @@ In its simplest form, an agentic application such as Claude consists of three co
 
 <visual: Mark asking his agent a question like ‘What are some common payment methods for an e-commerce application?’>
 
-```
-End User     Application     LLM
-[Mark] <—> [Claude] <—> [Opus 5.5]
-```
+<visual: Mark, Claude and Opus 5.5 as end user, application and LLM>
 
 ### 1.2 LLMs are stateless
 
 **By itself, the LLM remembers nothing between requests:**
 
-```
-[end user] <—> [chatbot app] <—> [LLM]
-[end user] <—> [chatbot app] <—> [LLM]
-[end user] <—> [chatbot app] <—> [LLM]
-```
+<visual: three requests with nothing carried between them>
 
 <visual: repeated over 2–3 turns with no context or history between turns, showing that LLMs forget everything between turns>
 
@@ -35,11 +28,7 @@ So if the model itself doesn’t remember anything, how does an application like
 
 The answer lies in the LLM’s **context window**. Behind the scenes, Claude passes your conversation history to the LLM’s context window, allowing the model to see and “remember” your past messages:
 
-```
-[end user] <—> [chatbot app] <— context=[] —————————————————> [LLM]
-[end user] <—> [chatbot app] <— context=[messages...] ——————> [LLM]
-[end user] <—> [chatbot app] <— context=[more messages...] —> [LLM]
-```
+<visual: the context growing with each request>
 
 <visual: the same example with Mark over 2–3 turns, now with the history appended, and the LLM correctly responding that the application only accepts credit cards>
 

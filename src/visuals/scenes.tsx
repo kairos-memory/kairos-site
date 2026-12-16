@@ -761,3 +761,89 @@ export function TableScene({
     </div>
   )
 }
+
+/* ---------- Pipeline: end user, application and LLM, one row per request ---------- */
+
+export interface PipelineRow {
+  /** A tag before the row, such as "request 2". */
+  tag?: string
+  /** What the application sends to the LLM with the request, drawn on the line between them. */
+  context?: string
+}
+
+/**
+ * The end user, the application and the LLM, side by side and joined by lines, one row per request. On hover a
+ * request runs out to the LLM along each row (yellow) and the answer runs back (green).
+ */
+export function PipelineScene({ names, rows }: { names: [string, string, string]; rows: PipelineRow[] }) {
+  const tagW = rows.some((r) => r.tag) ? 86 : 0
+  const contextW = Math.max(0, ...rows.map((r) => (r.context ? r.context.length * 6.6 + 24 : 0)))
+  const boxW = 120
+  const userX = 20 + tagW
+  const appX = userX + boxW + 80
+  const llmX = appX + boxW + Math.max(80, contextW + 50)
+  const width = llmX + boxW + 20
+  const rowH = 64
+  const top = 40
+  const height = top + rows.length * rowH + 4
+  // Narrow rows are centred in a wider frame, so their boxes and type come out the size of the other figures'.
+  const pad = Math.max(0, (720 - width) / 2)
+  const columns = [
+    { x: userX, label: 'end user', tone: 'blue' },
+    { x: appX, label: 'application', tone: 'purple' },
+    { x: llmX, label: 'LLM', tone: 'green' },
+  ]
+  return (
+    <svg viewBox={`${-pad} 0 ${width + 2 * pad} ${height}`} className="v-svg" role="img">
+      {columns.map((c) => (
+        <text key={c.label} x={c.x + boxW / 2} y={22} textAnchor="middle" className="v-label v-stamp">
+          {c.label}
+        </text>
+      ))}
+      {rows.map((row, i) => {
+        const y = top + i * rowH + 22
+        const toApp = `M${userX + boxW} ${y} L${appX} ${y}`
+        const toLlm = `M${appX + boxW} ${y} L${llmX} ${y}`
+        const back = (d: string) => d.replace(/M(\S+) (\S+) L(\S+) (\S+)/, 'M$3 $4 L$1 $2')
+        const flows = [
+          { d: toApp, tone: 'yellow', at: i * 0.5 },
+          { d: toLlm, tone: 'yellow', at: i * 0.5 + 0.45 },
+          { d: back(toLlm), tone: 'green', at: i * 0.5 + 0.9 },
+          { d: back(toApp), tone: 'green', at: i * 0.5 + 1.35 },
+        ]
+        const chipW = row.context ? row.context.length * 6.6 + 24 : 0
+        const chipX = (appX + boxW + llmX) / 2 - chipW / 2
+        return (
+          <g key={i}>
+            {row.tag && (
+              <text x={20} y={y + 4} className="v-label v-stamp">
+                {row.tag}
+              </text>
+            )}
+            <path d={toApp} className="v-link" />
+            <path d={toLlm} className="v-link" />
+            {flows.map((f) => (
+              <circle key={f.d + f.tone} r={4} className={`v-flow t-${f.tone}`} style={{ offsetPath: `path('${f.d}')`, ...at(f.at) }} />
+            ))}
+            {names.map((name, k) => (
+              <g key={k} className={`t-${columns[k].tone}`}>
+                <rect x={columns[k].x} y={y - 18} width={boxW} height={36} rx={6} className="v-shape" />
+                <text x={columns[k].x + boxW / 2} y={y + 4} textAnchor="middle" className="v-label">
+                  {name}
+                </text>
+              </g>
+            ))}
+            {row.context && (
+              <g className="t-yellow">
+                <rect x={chipX} y={y - 12} width={chipW} height={24} rx={12} className="v-shape" />
+                <text x={chipX + chipW / 2} y={y + 4} textAnchor="middle" className="v-label">
+                  {row.context}
+                </text>
+              </g>
+            )}
+          </g>
+        )
+      })}
+    </svg>
+  )
+}
