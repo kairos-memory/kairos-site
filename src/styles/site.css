@@ -589,6 +589,34 @@ button {
   letter-spacing: -0.015em;
 }
 
+/* Chapter numbers, in gold as on the write-up site: before the chapter title and in the contents menu. */
+.section-title:has(.section-n) {
+  display: flex;
+  gap: 16px;
+  align-items: baseline;
+}
+
+.section-n,
+.toc-n {
+  color: #b58500;
+  font-variant-numeric: tabular-nums;
+}
+
+:root[data-theme='dark'] :is(.section-n, .toc-n) {
+  color: #fddc71;
+}
+
+.section-n {
+  font-family: var(--sans);
+  font-weight: 800;
+}
+
+.toc-n {
+  display: inline-block;
+  min-width: 1.2em;
+  margin-right: 6px;
+}
+
 .prose {
   margin: 0 0 18px;
 }

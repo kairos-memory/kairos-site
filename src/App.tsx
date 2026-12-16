@@ -202,6 +202,9 @@ function Breadcrumb({ page, section }: { page: Page; section: Section }) {
 }
 
 /** Links to the sections before and after this one, by name. */
+/** A section's title, after its chapter number if it has one: "2. Designing a Memory System". */
+const sectionLabel = (s: Section) => (s.n ? `${s.n}. ${s.title}` : s.title)
+
 function Pager({ page, index }: { page: Page; index: number }) {
   const previous = page.sections[index - 1]
   const next = page.sections[index + 1]
@@ -210,7 +213,7 @@ function Pager({ page, index }: { page: Page; index: number }) {
       {previous ? (
         <a className="pager-link is-previous" href={`#/${page.id}/${previous.id}`}>
           <span className="pager-label">← Previous</span>
-          <span className="pager-title">{previous.title}</span>
+          <span className="pager-title">{sectionLabel(previous)}</span>
         </a>
       ) : (
         <span />
@@ -218,7 +221,7 @@ function Pager({ page, index }: { page: Page; index: number }) {
       {next && (
         <a className="pager-link is-next" href={`#/${page.id}/${next.id}`}>
           <span className="pager-label">Next →</span>
-          <span className="pager-title">{next.title}</span>
+          <span className="pager-title">{sectionLabel(next)}</span>
         </a>
       )}
     </nav>
@@ -343,7 +346,7 @@ export function App() {
                           if (window.location.hash === e.currentTarget.hash) document.getElementById(s.id)?.scrollIntoView()
                         }}
                       >
-                        {s.title}
+                        {sectionLabel(s)}
                       </a>
                     </li>
                   ))}
@@ -388,6 +391,7 @@ export function App() {
                                 document.getElementById(s.id)?.scrollIntoView()
                             }}
                           >
+                            {s.n && <span className="toc-n">{s.n}</span>}
                             {s.title}
                           </a>
                         </li>
@@ -408,7 +412,10 @@ export function App() {
                 {page.paged && <Breadcrumb page={page} section={shown[0]} />}
                 {shown.map((s) => (
                   <section key={s.id} id={s.id} className="section">
-                    <h2 className="section-title">{s.title}</h2>
+                    <h2 className="section-title">
+                      {s.n && <span className="section-n">{s.n}</span>}
+                      {s.title}
+                    </h2>
                     {s.blocks.map((b, j) => (
                       <BlockView key={j} block={b} />
                     ))}

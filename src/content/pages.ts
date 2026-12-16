@@ -48,6 +48,8 @@ export interface TeamMember {
 
 export interface Section {
   id: string
+  /** The chapter number, for the case study's numbered chapters. */
+  n?: string
   title: string
   blocks: Block[]
 }
@@ -87,14 +89,14 @@ export const caseStudy: Page = {
   title: 'kairos',
   sections: [
     { id: 'introduction', title: 'Introduction', blocks: md(introduction) },
-    { id: 'background', title: 'Background: What is AI Memory?', blocks: md(background) },
-    { id: 'designing-a-memory-system', title: 'Designing a Memory System', blocks: md(designingMemory) },
-    { id: 'existing-solutions', title: 'Existing Solutions', blocks: md(existingSolutions) },
-    { id: 'introducing-kairos', title: 'Introducing Kairos', blocks: md(introducingKairos) },
-    { id: 'walkthrough', title: 'Walkthrough', blocks: md(walkthrough) },
-    { id: 'benchmarking', title: 'Benchmarking', blocks: md(benchmarking) },
-    { id: 'design-decisions', title: 'Challenges, Design Decisions & Tradeoffs', blocks: md(designDecisions) },
-    { id: 'future-work', title: 'Future Work', blocks: md(futureWork) },
+    { id: 'background', n: '1', title: 'Background: What is AI Memory?', blocks: md(background) },
+    { id: 'designing-a-memory-system', n: '2', title: 'Designing a Memory System', blocks: md(designingMemory) },
+    { id: 'existing-solutions', n: '3', title: 'Existing Solutions', blocks: md(existingSolutions) },
+    { id: 'introducing-kairos', n: '4', title: 'Introducing Kairos', blocks: md(introducingKairos) },
+    { id: 'walkthrough', n: '5', title: 'Walkthrough', blocks: md(walkthrough) },
+    { id: 'benchmarking', n: '6', title: 'Benchmarking', blocks: md(benchmarking) },
+    { id: 'design-decisions', n: '7', title: 'Challenges, Design Decisions & Tradeoffs', blocks: md(designDecisions) },
+    { id: 'future-work', n: '8', title: 'Future Work', blocks: md(futureWork) },
     { id: 'references', title: 'References', blocks: md(references) },
     {
       id: 'our-team',
