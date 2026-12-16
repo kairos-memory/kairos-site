@@ -1,23 +1,32 @@
 import { useEffect, useLayoutEffect, useState } from 'react'
 
-export type Theme = 'dark' | 'light'
+/** 'graph' is the dark theme with the pages' sections explored as a graph. */
+export type Theme = 'dark' | 'light' | 'graph'
 
 const STORAGE_KEY = 'kairos-site:theme'
 
+/** The mode the switch moves to next: light, then dark, then graph, then back to light. */
+export const NEXT_THEME: Record<Theme, Theme> = { light: 'dark', dark: 'graph', graph: 'light' }
+
+const stored = (): Theme => {
+  try {
+    const value = localStorage.getItem(STORAGE_KEY)
+    return value === 'dark' || value === 'graph' ? value : 'light'
+  } catch {
+    return 'light'
+  }
+}
+
 /**
- * Light or dark mode. Light by default; the reader's choice is remembered in localStorage. The theme is set on
- * <html data-theme> before paint, and site.css restyles the page from it.
+ * Light, dark or graph mode. Light by default; the reader's choice is remembered in localStorage. The colours are set
+ * on <html data-theme> (graph mode uses the dark colours) and the view on <html data-view>, before paint; site.css
+ * restyles the page from them.
  */
 export function useThemeToggle(): [Theme, () => void] {
-  const [theme, setTheme] = useState<Theme>(() => {
-    try {
-      return localStorage.getItem(STORAGE_KEY) === 'dark' ? 'dark' : 'light'
-    } catch {
-      return 'light'
-    }
-  })
+  const [theme, setTheme] = useState<Theme>(stored)
   useLayoutEffect(() => {
-    document.documentElement.dataset.theme = theme
+    document.documentElement.dataset.theme = theme === 'light' ? 'light' : 'dark'
+    document.documentElement.dataset.view = theme === 'graph' ? 'graph' : 'page'
   }, [theme])
   useEffect(() => {
     try {
@@ -26,5 +35,5 @@ export function useThemeToggle(): [Theme, () => void] {
       // Storage unavailable (private mode): the switch still works for this visit.
     }
   }, [theme])
-  return [theme, () => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))]
+  return [theme, () => setTheme((t) => NEXT_THEME[t])]
 }

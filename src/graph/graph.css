@@ -1,0 +1,370 @@
+/*
+ * The graph view (GraphView.tsx), styled after
+ * the dashboard's graph explorer (Kairos dashboard/src/styles/app.css and tokens.css).
+ */
+
+/* The dashboard's colours, for the whole page while the graph view is on. */
+:root[data-view='graph'] {
+  --paper: #02070a;
+  --ink: #f4f1ea;
+  --muted: #b9c5d7;
+  --hair: #374356;
+  --rule: #374356;
+  --graph-panel: #0c141e;
+  --graph-line: #374356;
+  --graph-cyan: #76d8ff;
+  --graph-selected: #ffcc66;
+}
+
+/* Graph view: no masthead, and the graph takes the width beside the menu. */
+.layout.is-graph {
+  grid-template-columns: 236px minmax(0, 1fr);
+  max-width: none;
+  gap: 32px;
+  padding-top: 20px;
+}
+
+/* The home page has no menu: the graph takes the full width. */
+.layout.is-graph.is-root {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.graph-explorer {
+  position: relative;
+  height: calc(100svh - var(--bar-h) - 40px);
+  min-height: 520px;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 50% 45%, rgb(118 216 255 / 5%), transparent 60%),
+    var(--paper);
+  border: 1px solid var(--graph-line);
+  border-radius: 9px;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* Everything in the graph is placed relative to this point, which glides when the inspector docks. */
+.graph-scene {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  transition: transform 400ms ease-out;
+}
+
+.graph-lines {
+  position: absolute;
+  overflow: visible;
+  width: 1px;
+  height: 1px;
+}
+
+.graph-wire {
+  stroke: #42516a;
+  stroke-width: 1.1;
+}
+
+.graph-wire.is-fact {
+  stroke-width: 1.5;
+}
+
+/* Sections: round entity nodes, as in the dashboard. */
+.graph-node {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  place-content: center;
+  gap: 2px;
+  width: 94px;
+  height: 94px;
+  padding: 8px;
+  background: #0c1720;
+  border: 1px solid #397380;
+  border-radius: 50%;
+  color: var(--ink);
+  font: 600 11px/1.2 var(--sans);
+  text-align: center;
+  cursor: pointer;
+  transition: transform 600ms cubic-bezier(0.3, 0, 0.2, 1);
+}
+
+button.graph-node:hover {
+  border-color: var(--graph-cyan);
+  box-shadow: 0 0 18px rgb(32 191 255 / 22%);
+}
+
+.graph-node.is-focus {
+  width: 116px;
+  height: 116px;
+  padding: 16px;
+  background: #0c2032;
+  border: 2px solid var(--graph-cyan);
+  box-shadow:
+    0 0 0 5px rgb(32 191 255 / 4%),
+    0 0 32px rgb(32 191 255 / 19%),
+    inset 0 0 18px rgb(32 191 255 / 4%);
+  font-size: 12.5px;
+  cursor: default;
+}
+
+/* A section's own node opens its opening text; gold while that is open, as a selected fact. */
+.graph-node.is-openable {
+  cursor: pointer;
+}
+
+.graph-node.is-focus.is-selected {
+  border-color: var(--graph-selected);
+  box-shadow:
+    0 0 0 5px rgb(255 204 102 / 5%),
+    0 0 32px rgb(255 204 102 / 20%);
+}
+
+.graph-node-n {
+  color: #fddc71;
+  font-weight: 800;
+}
+
+.graph-node-label {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  line-clamp: 4;
+}
+
+/* Parts: the end of each fact line, with the part's name beyond it in the explorer's glowing fact labels. */
+.graph-fact {
+  position: absolute;
+  top: 0;
+  left: 0;
+  /* Its own width, not the zero-wide scene's. */
+  width: max-content;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 6px;
+  background: none;
+  border: 0;
+  color: var(--graph-cyan);
+  font: 500 12px/1.35 var(--mono);
+  text-align: left;
+  text-shadow:
+    0 0 6px rgb(118 216 255 / 70%),
+    0 0 12px rgb(118 216 255 / 35%);
+  cursor: pointer;
+  transform: translate(var(--x), var(--y)) translate(-11px, -50%);
+}
+
+.graph-fact.is-left {
+  flex-direction: row-reverse;
+  text-align: right;
+  transform: translate(var(--x), var(--y)) translate(calc(-100% + 11px), -50%);
+}
+
+.graph-fact.is-above,
+.graph-fact.is-below {
+  flex-direction: column;
+  text-align: center;
+}
+
+.graph-fact.is-above {
+  flex-direction: column-reverse;
+  transform: translate(var(--x), var(--y)) translate(-50%, calc(-100% + 9px));
+}
+
+.graph-fact.is-below {
+  transform: translate(var(--x), var(--y)) translate(-50%, -9px);
+}
+
+.graph-fact-dot {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  background: #0c1720;
+  border: 1.5px solid var(--graph-cyan);
+  border-radius: 50%;
+}
+
+.graph-fact-label {
+  max-width: 230px;
+}
+
+.graph-fact:hover .graph-fact-label,
+.graph-fact:focus-visible .graph-fact-label {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* The page and focus, top left, as the explorer's identity card. */
+.graph-identity {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  z-index: 5;
+  display: grid;
+  gap: 4px;
+  width: 260px;
+  max-width: calc(100% - 32px);
+  padding: 12px 14px;
+  background: rgb(12 20 30 / 92%);
+  border: 1px solid var(--graph-line);
+  border-radius: 6px;
+  box-shadow: 0 6px 24px rgb(0 0 0 / 27%);
+}
+
+.graph-identity h2 {
+  margin: 0;
+  font: 700 17px/1.25 var(--sans);
+}
+
+.graph-kind,
+.graph-hint {
+  margin: 0;
+  color: var(--muted);
+  font: 11px var(--mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.graph-hint {
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.graph-back {
+  justify-self: start;
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--graph-cyan);
+  font: 600 13px var(--sans);
+  cursor: pointer;
+}
+
+/* The open part, docked on the right at full height, as the explorer's expanded inspector. */
+.graph-inspector {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  width: min(520px, 45%);
+  background: var(--graph-panel);
+  border-left: 1px solid #485971;
+  box-shadow: 0 12px 44px rgb(0 0 0 / 53%);
+  animation: graph-dock 200ms ease-out;
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+@keyframes graph-dock {
+  from {
+    transform: translateX(24px);
+    opacity: 0;
+  }
+}
+
+.graph-inspector-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px 10px;
+  border-bottom: 1px solid var(--graph-line);
+  color: var(--muted);
+  font: 12px var(--mono);
+}
+
+.graph-close {
+  padding: 0 4px;
+  background: none;
+  border: 0;
+  color: var(--muted);
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.graph-inspector-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 16px 18px 20px;
+  font-size: 15px;
+}
+
+.graph-inspector-title {
+  margin: 0 0 12px;
+  font: 700 19px/1.3 var(--sans);
+}
+
+/* The dashboard's opening reveal (reveal.ts): fade in after a delay; lines draw from the focus outward. */
+@keyframes graph-reveal {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes graph-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.graph-explorer .reveal {
+  animation: graph-reveal 300ms ease-out backwards;
+}
+
+.graph-explorer .reveal-draw {
+  stroke-dasharray: 1 1;
+  animation-name: graph-draw;
+  animation-timing-function: linear;
+  animation-fill-mode: backwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .graph-explorer * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* Phones: the menu is hidden, so the graph takes the full width; the inspector covers it. */
+@media (max-width: 860px) {
+  .layout.is-graph {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .graph-explorer {
+    height: calc(100svh - var(--bar-h) - 32px);
+  }
+
+  .graph-inspector {
+    width: 100%;
+    border-left: 0;
+  }
+
+  .graph-fact-label {
+    max-width: 120px;
+    font-size: 11px;
+  }
+
+  .graph-node {
+    width: 68px;
+    height: 68px;
+    padding: 4px;
+    font-size: 8.5px;
+  }
+
+  .graph-node.is-focus {
+    width: 96px;
+    height: 96px;
+    font-size: 11px;
+  }
+}

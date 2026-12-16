@@ -8,7 +8,9 @@ import { useEffect, useLayoutEffect, useMemo, useState } from 'react'
 import logo from './assets/kairos-logo.svg'
 import logoLight from './assets/kairos-logo-light.svg'
 import { BlockView } from './components/Blocks'
-import { useThemeToggle } from './components/useThemeToggle'
+import { headingId } from './components/Markdown'
+import { NEXT_THEME, useThemeToggle } from './components/useThemeToggle'
+import { GraphView } from './graph/GraphView'
 import { caseStudy, docsPages, home, navItems, pages, type NavItem, type Page, type Section } from './content/pages'
 import { StackGraph } from './visuals/StackGraph'
 
@@ -205,6 +207,12 @@ function Breadcrumb({ page, section }: { page: Page; section: Section }) {
 /** A section's title, after its chapter number if it has one: "2. Designing a Memory System". */
 const sectionLabel = (s: Section) => (s.n ? `${s.n}. ${s.title}` : s.title)
 
+/** A section's subsections: the titles of its `###` headings, in order. */
+const subsectionsOf = (s: Section) =>
+  s.blocks.flatMap((b) =>
+    b.type === 'markdown' ? b.source.split('\n').flatMap((line) => (line.startsWith('### ') ? [line.slice(4).trim()] : [])) : [],
+  )
+
 function Pager({ page, index }: { page: Page; index: number }) {
   const previous = page.sections[index - 1]
   const next = page.sections[index + 1]
@@ -235,8 +243,14 @@ export function App() {
   const shown = page.paged ? [page.sections[pageIndex]] : page.sections
   const ids = useMemo(() => (page.paged ? [] : page.sections.map((s) => s.id)), [page])
   const observed = useActiveSection(ids)
-  const active = page.paged ? page.sections[pageIndex].id : observed
+  const [theme, toggleTheme] = useThemeToggle()
+  const hasSections = page.layout !== 'team' && page.layout !== 'home'
+  // Graph view: the site explored as a graph; the menu marks the focused section.
+  const graph = theme === 'graph'
+  const active = graph ? (section ?? '') : page.paged ? page.sections[pageIndex].id : observed
   const [menuOpen, setMenuOpen] = useState(false)
+  // The section whose subsections are listed under it in the menu: clicking the current section opens or closes them.
+  const [expanded, setExpanded] = useState<string | null>(null)
   // The phone menu closes on another page, on Escape, and on a tap anywhere outside it (the top bar included).
   useEffect(() => setMenuOpen(false), [page])
   useEffect(() => {
@@ -255,8 +269,6 @@ export function App() {
   useLayoutEffect(() => {
     document.documentElement.dataset.page = page.id
   }, [page])
-  const [theme, toggleTheme] = useThemeToggle()
-  const hasSections = page.layout !== 'team' && page.layout !== 'home'
   const current = navItemOf(page)
 
   return (
@@ -283,11 +295,10 @@ export function App() {
           <button
             type="button"
             className="theme-toggle"
-            aria-pressed={theme === 'dark'}
-            title={theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode'}
+            title={`Switch to ${NEXT_THEME[theme]} view`}
             onClick={toggleTheme}
           >
-            {theme === 'light' ? 'Dark' : 'Light'}
+            {NEXT_THEME[theme]}
           </button>
           <a href={GITHUB_URL} className="topbar-link" target="_blank" rel="noreferrer">
             GitHub ↗
@@ -357,13 +368,17 @@ export function App() {
         </>
       )}
 
-      {page.layout === 'home' ? (
+      {page.layout === 'home' && graph ? (
+        <div className="layout is-graph is-root">
+          <GraphView page={page} />
+        </div>
+      ) : page.layout === 'home' ? (
         <Home />
       ) : (
         <>
-          {MASTHEAD_PAGES.has(page.id) ? <Masthead page={page} /> : <PageHead page={page} />}
+          {graph ? null : MASTHEAD_PAGES.has(page.id) ? <Masthead page={page} /> : <PageHead page={page} />}
           {current?.id === 'docs' && <DocsTabs page={page} />}
-          {page.layout === 'team' ? (
+          {page.layout === 'team' && !graph ? (
             <main className="team-page" key={page.id}>
               {page.sections
                 .flatMap((s) => s.blocks)
@@ -372,30 +387,55 @@ export function App() {
                 ))}
             </main>
           ) : (
-            <div className="layout">
+            <div className={graph ? 'layout is-graph' : 'layout'}>
               <aside className="toc-col">
                 {/* Stays near the top of the window as the text scrolls. */}
                 <div className="toc-sticky">
                   <nav className="toc" aria-label="Sections">
                     <p className="toc-head">Contents</p>
                     <ol>
-                      {page.sections.map((s) => (
-                        <li key={s.id}>
-                          <a
-                            href={`#/${page.id}/${s.id}`}
-                            className={s.id === active ? 'is-active' : undefined}
-                            aria-current={s.id === active ? 'location' : undefined}
-                            onClick={(e) => {
-                              // Same address as now: no hashchange fires, so scroll to the section here.
-                              if (window.location.hash === e.currentTarget.hash)
-                                document.getElementById(s.id)?.scrollIntoView()
-                            }}
-                          >
-                            {s.n && <span className="toc-n">{s.n}</span>}
-                            {s.title}
-                          </a>
-                        </li>
-                      ))}
+                      {page.sections.map((s) => {
+                        const subsections = graph ? [] : subsectionsOf(s)
+                        const open = s.id === active && expanded === s.id && subsections.length > 0
+                        return (
+                          <li key={s.id} className={open ? 'is-expanded' : undefined}>
+                            <a
+                              href={`#/${page.id}/${s.id}`}
+                              className={s.id === active ? 'is-active' : undefined}
+                              aria-current={s.id === active ? 'location' : undefined}
+                              aria-expanded={s.id === active && subsections.length > 0 ? open : undefined}
+                              onClick={(e) => {
+                                if (s.id === active) setExpanded(open ? null : s.id)
+                                // Same address as now: no hashchange fires, so scroll to the section here.
+                                if (window.location.hash === e.currentTarget.hash)
+                                  document.getElementById(s.id)?.scrollIntoView()
+                              }}
+                            >
+                              {s.n && <span className="toc-n">{s.n}</span>}
+                              {s.title}
+                            </a>
+                            {open && (
+                              <ol className="toc-sub">
+                                {subsections.map((title) => (
+                                  <li key={title}>
+                                    <a
+                                      href={`#/${page.id}/${s.id}`}
+                                      onClick={(e) => {
+                                        // A paged page shows one section at its own address: stay there and scroll to
+                                        // the heading.
+                                        e.preventDefault()
+                                        document.getElementById(headingId(title))?.scrollIntoView()
+                                      }}
+                                    >
+                                      {title}
+                                    </a>
+                                  </li>
+                                ))}
+                              </ol>
+                            )}
+                          </li>
+                        )
+                      })}
                     </ol>
                     <button
                       type="button"
@@ -408,6 +448,9 @@ export function App() {
                 </div>
               </aside>
 
+              {graph ? (
+                <GraphView page={page} focusId={section ?? undefined} />
+              ) : (
               <main className="content" key={page.id}>
                 {page.paged && <Breadcrumb page={page} section={shown[0]} />}
                 {shown.map((s) => (
@@ -423,6 +466,7 @@ export function App() {
                 ))}
                 {page.paged && <Pager page={page} index={pageIndex} />}
               </main>
+              )}
             </div>
           )}
 

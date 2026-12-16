@@ -563,6 +563,27 @@ button {
   color: var(--ink);
 }
 
+/* The current section, opened: its subsections listed under it, indented. */
+.toc li.is-expanded {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.toc .toc-sub {
+  flex: none;
+  padding: 0 0 4px 22px;
+}
+
+.toc .toc-sub li + li {
+  border-top: 0;
+}
+
+.toc .toc-sub a {
+  padding-top: 3px;
+  padding-bottom: 3px;
+  font-size: clamp(10.5px, 1.6vh, 13px);
+}
+
 /* ---------- Article ---------- */
 
 .content {
