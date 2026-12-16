@@ -3,6 +3,7 @@
  * themselves up step by step. Each scene is drawn complete; the first hover (or focus, or tap) on its figure plays the
  * build once (visuals.css). An element's start time is its --d, set with at().
  */
+import type React from 'react'
 import type { CSSProperties, ReactNode } from 'react'
 
 export type Tone = 'blue' | 'pink' | 'yellow' | 'green' | 'purple' | 'grey'
@@ -178,6 +179,27 @@ export function GraphScene({
   )
 }
 
+/* ---------- Typed text ---------- */
+
+/** Seconds between typed characters. */
+const TYPE_STEP = 0.045
+
+/** When text typed from `start` is fully shown. */
+export const typedEnd = (text: string, start: number) => start + text.length * TYPE_STEP
+
+/** Text that appears one character at a time from `start`, as if typed. */
+function Typed({ text, start, ...props }: { text: string; start: number } & React.SVGProps<SVGTextElement>) {
+  return (
+    <text {...props}>
+      {[...text].map((ch, i) => (
+        <tspan key={i} className="v-type" style={at(start + i * TYPE_STEP)}>
+          {ch}
+        </tspan>
+      ))}
+    </text>
+  )
+}
+
 /* ---------- Vector space ---------- */
 
 export interface VPoint {
@@ -211,8 +233,9 @@ function Axes() {
 }
 
 /**
- * Stored vectors as dots; the query is embedded among them and the nearest are pulled out in rank order.
- * The answer, if any, closes the scene at the top right.
+ * Stored vectors as dots, always drawn. The query is typed in, then lines draw from it to the nearest dots in rank
+ * order, above the dots; a labelled dot's label shows once its line reaches it. The answer, if any, closes the scene
+ * at the top right.
  */
 export function VectorScene({
   points,
@@ -230,57 +253,67 @@ export function VectorScene({
 }) {
   const lx = (x: number) => (labelSide === 'right' ? x + 14 : x - 14)
   const anchor = labelSide === 'right' ? 'start' : 'end'
-  const queryAt = 0.4 + points.length * 0.06 + 0.3
-  const hitAt = (rank: number) => queryAt + 0.7 + rank * 0.45
+  const queryAt = 0.2
+  const hitAt = (rank: number) => typedEnd(query.label, queryAt + 0.1) + 0.3 + rank * 0.5
+  /** A hit's label shows as its line (0.6s) reaches the dot. */
+  const reached = (i: number) => (hits.includes(i) ? hitAt(hits.indexOf(i)) + 0.6 : undefined)
   return (
     <svg viewBox="0 0 640 280" className="v-svg" role="img">
       <Axes />
-      {hits.map((p, rank) => (
-        <g key={p}>
-          <line
-            x1={query.x}
-            y1={query.y}
-            x2={points[p].x}
-            y2={points[p].y}
-            pathLength={1}
-            className="v-link v-draw"
-            style={at(hitAt(rank))}
-          />
-          <g className="v-pop" style={at(hitAt(rank) + 0.25)}>
-            <circle cx={query.x + (points[p].x - query.x) * 0.62} cy={query.y + (points[p].y - query.y) * 0.62} r={9} className="v-rank" />
-            <text
-              x={query.x + (points[p].x - query.x) * 0.62}
-              y={query.y + (points[p].y - query.y) * 0.62 + 4}
-              textAnchor="middle"
-              className="v-label v-rank-text"
-            >
-              {rank + 1}
-            </text>
+      {points.map((p, i) => {
+        const shownAt = reached(i)
+        const fade = shownAt === undefined ? '' : ' v-fade'
+        return (
+          <g key={i}>
+            <circle cx={p.x} cy={p.y} r={p.label ? 8 : 6} className={`v-dot t-${p.tone}`} />
+            {p.label && (
+              <text x={lx(p.x)} y={p.y + 4} textAnchor={anchor} className={`v-text v-small${fade}`} style={at(shownAt ?? 0)}>
+                {p.label}
+              </text>
+            )}
+            {p.sub && (
+              <text
+                x={lx(p.x)}
+                y={p.y + 19}
+                textAnchor={anchor}
+                className={`v-label t-${p.subTone ?? 'grey'} v-stamp${fade}`}
+                style={at(shownAt ?? 0)}
+              >
+                {p.sub}
+              </text>
+            )}
           </g>
-        </g>
-      ))}
-      {points.map((p, i) => (
-        <g key={i}>
-          <circle cx={p.x} cy={p.y} r={p.label ? 8 : 6} className={`v-dot t-${p.tone} v-pop`} style={at(0.2 + i * 0.06)} />
-          {p.label && (
-            <text x={lx(p.x)} y={p.y + 4} textAnchor={anchor} className="v-text v-small v-fade" style={at(0.3 + i * 0.06)}>
-              {p.label}
-            </text>
-          )}
-          {p.sub && (
-            <text x={lx(p.x)} y={p.y + 19} textAnchor={anchor} className={`v-label t-${p.subTone ?? 'grey'} v-stamp v-fade`} style={at(hitAt(hits.length))}>
-              {p.sub}
-            </text>
-          )}
-        </g>
-      ))}
+        )
+      })}
+      {hits.map((p, rank) => {
+        // Each rank sits further along its line than the one before, so neighbouring hits' numbers stay apart.
+        const f = 0.45 + rank * 0.15
+        const rx = query.x + (points[p].x - query.x) * f
+        const ry = query.y + (points[p].y - query.y) * f
+        return (
+          <g key={p}>
+            <line x1={query.x} y1={query.y} x2={points[p].x} y2={points[p].y} pathLength={1} className="v-link v-draw" style={at(hitAt(rank))} />
+            <g className="v-pop" style={at(hitAt(rank) + 0.25)}>
+              <circle cx={rx} cy={ry} r={9} className="v-rank" />
+              <text x={rx} y={ry + 4} textAnchor="middle" className="v-label v-rank-text">
+                {rank + 1}
+              </text>
+            </g>
+          </g>
+        )
+      })}
       <circle cx={query.x} cy={query.y} r={10} className="v-pulse" style={at(queryAt)} />
       <g className="v-pop" style={at(queryAt)}>
         <rect x={query.x - 7} y={query.y - 7} width={14} height={14} rx={3} className="v-query" />
       </g>
-      <text x={query.x} y={query.y + 30} textAnchor="middle" className="v-text v-small v-query-text v-fade" style={at(queryAt)}>
-        {query.label}
-      </text>
+      <Typed
+        text={query.label}
+        start={queryAt + 0.1}
+        x={query.x}
+        y={query.y + 30}
+        textAnchor="middle"
+        className="v-text v-small v-query-text"
+      />
       {answer && (
         <g className={`v-rise t-${answer.tone}`} style={at(hitAt(hits.length) + 0.4)}>
           <rect x={430} y={14} width={196} height={36} rx={8} className="v-shape" />
@@ -293,8 +326,18 @@ export function VectorScene({
   )
 }
 
-/** The two ways vector search alone goes wrong, side by side. */
+/**
+ * The two ways vector search alone goes wrong, side by side. The facts are always drawn. Left first: the question is
+ * typed and lines reach two equally similar facts. Two seconds in, the right side: the question is typed, the
+ * similar fact is found, and the line to the linked fact flashes up and goes as "never retrieved" blinks.
+ */
 export function FailureScene() {
+  const leftQ = '“Where does Ivy work?”'
+  const rightQ = '“Where does Ivy’s manager live?”'
+  const leftLines = typedEnd(leftQ, 0.15) + 0.1
+  const right = 2
+  const rightLines = typedEnd(rightQ, right + 0.15) + 0.1
+  const missedAt = rightLines + 0.5
   return (
     <svg viewBox="0 0 640 280" className="v-svg" role="img">
       <line x1={320} y1={20} x2={320} y2={260} className="v-rule" />
@@ -306,46 +349,42 @@ export function FailureScene() {
       </text>
 
       {/* Left: two equally similar facts; nothing says which is current. */}
-      <g className="v-pop" style={at(0.2)}>
-        <rect x={153} y={183} width={14} height={14} rx={3} className="v-query" />
-      </g>
-      <text x={160} y={222} textAnchor="middle" className="v-text v-small v-query-text v-fade" style={at(0.2)}>
-        “Where does Ivy work?”
-      </text>
       {[
         { x: 85, y: 85, text: 'Ivy works at Google' },
         { x: 235, y: 85, text: 'Ivy works at Shopify' },
       ].map((p, i) => (
         <g key={p.text}>
-          <line x1={160} y1={190} x2={p.x} y2={p.y} pathLength={1} className="v-link v-draw" style={at(0.7 + i * 0.3)} />
-          <circle cx={p.x} cy={p.y} r={8} className="v-dot t-blue v-pop" style={at(0.5 + i * 0.3)} />
-          <text x={p.x} y={p.y - 16} textAnchor="middle" className="v-text v-small v-fade" style={at(0.5 + i * 0.3)}>
+          <line x1={160} y1={190} x2={p.x} y2={p.y} pathLength={1} className="v-link v-draw" style={at(leftLines + i * 0.2)} />
+          <circle cx={p.x} cy={p.y} r={8} className="v-dot t-blue" />
+          <text x={p.x} y={p.y - 16} textAnchor="middle" className="v-text v-small">
             {p.text}
           </text>
         </g>
       ))}
-      <text x={160} y={252} textAnchor="middle" className="v-label t-pink v-stamp v-fade" style={at(1.6)}>
+      <g className="v-pop" style={at(0)}>
+        <rect x={153} y={183} width={14} height={14} rx={3} className="v-query" />
+      </g>
+      <Typed text={leftQ} start={0.15} x={160} y={222} textAnchor="middle" className="v-text v-small v-query-text" />
+      <text x={160} y={252} textAnchor="middle" className="v-label t-pink v-stamp v-fade" style={at(leftLines + 0.7)}>
         equally similar · which is current?
       </text>
 
       {/* Right: the linked fact is not similar to the query, so it is never found. */}
-      <g className="v-pop" style={at(1.9)}>
-        <rect x={413} y={183} width={14} height={14} rx={3} className="v-query" />
-      </g>
-      <text x={420} y={222} textAnchor="middle" className="v-text v-small v-query-text v-fade" style={at(1.9)}>
-        “Where does Ivy’s manager live?”
-      </text>
-      <line x1={420} y1={190} x2={395} y2={85} pathLength={1} className="v-link v-draw" style={at(2.4)} />
-      <circle cx={395} cy={85} r={8} className="v-dot t-blue v-pop" style={at(2.2)} />
-      <text x={395} y={69} textAnchor="middle" className="v-text v-small v-fade" style={at(2.2)}>
+      <line x1={420} y1={190} x2={395} y2={85} pathLength={1} className="v-link v-draw" style={at(rightLines)} />
+      <circle cx={395} cy={85} r={8} className="v-dot t-blue" />
+      <text x={395} y={69} textAnchor="middle" className="v-text v-small">
         Ivy reports to Bob
       </text>
-      <line x1={420} y1={190} x2={575} y2={110} pathLength={1} className="v-link is-missed v-draw" style={at(2.8)} />
-      <circle cx={575} cy={110} r={8} className="v-dot t-purple v-pop" style={at(2.5)} />
-      <text x={630} y={94} textAnchor="end" className="v-text v-small v-fade" style={at(2.5)}>
+      <line x1={420} y1={190} x2={575} y2={110} className="v-link is-missed v-flash" style={at(missedAt)} />
+      <circle cx={575} cy={110} r={8} className="v-dot t-purple" />
+      <text x={630} y={94} textAnchor="end" className="v-text v-small">
         Bob lives in Vancouver
       </text>
-      <text x={555} y={172} textAnchor="middle" className="v-label t-pink v-stamp v-fade" style={at(3.2)}>
+      <g className="v-pop" style={at(right)}>
+        <rect x={413} y={183} width={14} height={14} rx={3} className="v-query" />
+      </g>
+      <Typed text={rightQ} start={right + 0.15} x={420} y={222} textAnchor="middle" className="v-text v-small v-query-text" />
+      <text x={555} y={172} textAnchor="middle" className="v-label t-pink v-stamp v-blink" style={at(missedAt + 0.4)}>
         ✕ never retrieved
       </text>
     </svg>
@@ -452,24 +491,23 @@ export function BloatScene() {
           />
         )
       })}
-      <path
-        d="M30 165 h-8 v-75 h8"
-        pathLength={1}
-        className="v-link v-draw"
-        style={at(2.3)}
-      />
-      <text x={18} y={130} textAnchor="end" className="v-label t-pink v-stamp v-fade" style={at(2.5)}>
+      <path d="M30 165 h-8 v-75 h8" pathLength={1} className="v-link v-draw" style={at(1.1)} />
+      <text x={18} y={130} textAnchor="end" className="v-label t-pink v-stamp v-fade" style={at(1.3)}>
         lost
       </text>
       <text x={380} y={84} className="v-label v-heading v-fade" style={at(0.2)}>
         TOKENS PER REQUEST
       </text>
       <rect x={380} y={94} width={220} height={14} rx={7} className="v-track" />
-      {/* The meter fills from the left as the messages arrive; token cost is up from the start. Once "lost" shows,
-          response quality and then lost in the middle pop up. */}
+      {/* The meter fills from the left over 2.4s as the messages arrive; token cost is up from the start, lost in
+          the middle pops up when the meter is half full, and response quality when it is full. */}
       <rect x={380} y={94} width={220} height={14} rx={7} className="v-meter v-grow is-from-left" style={at(0.2)} />
-      {['token cost ↑', 'response quality ↓', 'lost in the middle'].map((t, i) => (
-        <g key={t} className="v-pop t-pink" style={at(i === 0 ? 0.2 : 2.7 + (i - 1) * 0.4)}>
+      {[
+        { t: 'token cost ↑', at: 0.2 },
+        { t: 'lost in the middle', at: 1.4 },
+        { t: 'response quality ↓', at: 2.6 },
+      ].map(({ t, at: when }, i) => (
+        <g key={t} className="v-pop t-pink" style={at(when)}>
           <rect x={380} y={136 + i * 40} width={t.length * 8 + 26} height={28} rx={14} className="v-shape" />
           <text x={393} y={154 + i * 40} className="v-text v-small">
             {t}

@@ -31,13 +31,21 @@ interface SceneEntry {
   render: () => ReactNode
 }
 
+/** Other memories spread among Alice's three, clear of their labels and of the query's lines. */
 const ALICE_FACTS: VPoint[] = [
-  ...cluster(200, 238, 6, 'grey', 30),
+  ...[
+    { x: 250, y: 102 },
+    { x: 140, y: 104 },
+    { x: 455, y: 140 },
+    { x: 215, y: 168 },
+    { x: 430, y: 85 },
+    { x: 290, y: 238 },
+  ].map((p): VPoint => ({ ...p, tone: 'grey' })),
   { x: 330, y: 55, tone: 'blue', label: '“I work at Shopify”' },
   { x: 345, y: 185, tone: 'blue', label: '“I just got a new job at Acme”' },
   { x: 315, y: 120, tone: 'blue', label: '“I just got fired from Shopify”' },
 ]
-const ALICE_QUERY = { x: 500, y: 150, label: '“Where does Alice work?”' }
+const ALICE_QUERY = { x: 520, y: 228, label: '“Where does Alice work?”' }
 
 const aliceShopify = (stamps: GEdge['stamps'] = []): { nodes: GNode[]; edges: GEdge[] } => ({
   nodes: [
@@ -299,8 +307,8 @@ export const SCENES: SceneEntry[] = [
     render: () => (
       <VectorScene
         points={[...cluster(140, 110, 9, 'blue'), ...cluster(300, 190, 9, 'pink'), ...cluster(320, 80, 9, 'green')]}
-        query={{ x: 200, y: 140, label: '“payment methods?”' }}
-        hits={[0, 3, 5]}
+        query={{ x: 150, y: 205, label: '“payment methods?”' }}
+        hits={[6, 3, 8]}
         answer={{ text: 'top 3 similar chunks', tone: 'blue' }}
       />
     ),
