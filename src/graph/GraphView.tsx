@@ -95,7 +95,10 @@ function useSize() {
   useLayoutEffect(() => {
     const el = ref.current
     if (!el) return
-    const observer = new ResizeObserver(() => setSize({ width: el.clientWidth, height: el.clientHeight }))
+    const measure = () => setSize({ width: el.clientWidth, height: el.clientHeight })
+    // Measured now as well, since a page in a background tab may not report a resize until it is shown.
+    measure()
+    const observer = new ResizeObserver(measure)
     observer.observe(el)
     return () => observer.disconnect()
   }, [])
@@ -125,9 +128,13 @@ export function GraphView({ page, focusId }: { page: Page; /** The section at th
   const leadIndex = parts.findIndex((p) => p.lead)
   // The open part, and the section it belongs to, so it stays shut when another section is focused.
   const [open, setOpen] = useState<{ section: string; index: number } | null>(null)
-  // A section without subsections has only its text, so it opens at once.
+  // A section with text of its own opens it at once, so the reader need not guess which nodes hold text.
   const openIndex =
-    open && open.section === focusId ? open.index : focus && facts.length === 0 && open?.section !== `shut:${focusId}` ? 0 : -1
+    open && open.section === focusId
+      ? open.index
+      : focus && leadIndex >= 0 && open?.section !== `shut:${focusId}`
+        ? leadIndex
+        : -1
   const docked = openIndex >= 0
   const panel = Math.min(INSPECTOR_WIDTH, width * INSPECTOR_SHARE)
   // On narrow screens the inspector covers the graph instead of sharing the width.
