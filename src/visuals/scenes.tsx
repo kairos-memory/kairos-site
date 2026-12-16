@@ -1,7 +1,7 @@
 /**
  * The case study's diagrams, after the explainers on samwho.dev: soft shapes in a few pastel tones that build
- * themselves up step by step. Each scene is drawn complete; hovering (or focusing, or tapping) its figure replays the
- * build (visuals.css). An element's start time is its --d, set with at().
+ * themselves up step by step. Each scene is drawn complete; the first hover (or focus, or tap) on its figure plays the
+ * build once (visuals.css). An element's start time is its --d, set with at().
  */
 import type { CSSProperties, ReactNode } from 'react'
 
@@ -16,19 +16,30 @@ export type ChatLine =
   | { who: string; side: 'user' | 'ai'; text: string; at: number; ghost?: boolean }
   | { divider: string; at: number }
 
-/** A conversation, one bubble at a time. Ghost bubbles are history sent along with the request. */
-export function ChatScene({ lines, chip }: { lines: ChatLine[]; chip?: { text: string; at: number } }) {
+/**
+ * A conversation, one bubble at a time, or all at once when `still`. Ghost bubbles are history sent along with the
+ * request.
+ */
+export function ChatScene({
+  lines,
+  chip,
+  still = false,
+}: {
+  lines: ChatLine[]
+  chip?: { text: string; at: number }
+  still?: boolean
+}) {
   return (
     <div className="v-chat">
       {lines.map((line, i) =>
         'divider' in line ? (
-          <p key={i} className="v-chat-divider v-fade" style={at(line.at)}>
+          <p key={i} className={still ? 'v-chat-divider' : 'v-chat-divider v-fade'} style={at(line.at)}>
             {line.divider}
           </p>
         ) : (
           <div
             key={i}
-            className={`v-bubble is-${line.side}${line.ghost ? ' is-ghost' : ''} v-rise`}
+            className={`v-bubble is-${line.side}${line.ghost ? ' is-ghost' : ''}${still ? '' : ' v-rise'}`}
             style={at(line.at)}
           >
             <span className="v-bubble-who">{line.who}</span>
@@ -343,35 +354,48 @@ export function FailureScene() {
 
 /* ---------- Scenes drawn once ---------- */
 
-/** Three engineers, each with an agent, and project knowledge scattered among them. */
+/** Dashes from (x1, y) to (x2, y), 4 long with gaps of 4, in drawing order: from x1 towards x2. */
+function dashes(x1: number, x2: number) {
+  const dir = Math.sign(x2 - x1)
+  const out: [number, number][] = []
+  for (let a = x1; dir * (x2 - a) > 0; a += dir * 8) out.push([a, dir * (x2 - a) > 4 ? a + dir * 4 : x2])
+  return out
+}
+
+/**
+ * Three engineers, each with an agent, and project knowledge scattered among them. The people, agents and notes are
+ * always drawn; the broken link between each pair of agents builds: its dashes run in from both ends, then the circle
+ * closes around the gap and the cross appears in it.
+ */
 export function TeamScene() {
   const people = [
     { name: 'Mark', x: 110, tone: 'blue' as Tone, scraps: ['chat history', 'meeting notes'] },
     { name: 'Ivy', x: 320, tone: 'pink' as Tone, scraps: ['chat history', 'Linear issue'] },
     { name: 'Alex', x: 530, tone: 'green' as Tone, scraps: ['chat history', 'GitHub PR'] },
   ]
+  const r = 11
   return (
     <svg viewBox="0 0 640 280" className="v-svg" role="img">
-      {people.map((p, i) => (
+      {people.map((p) => (
         <g key={p.name}>
-          <line x1={p.x} y1={72} x2={p.x} y2={132} pathLength={1} className="v-link v-draw" style={at(0.5 + i * 0.2)} />
-          <g className={`v-pop t-${p.tone}`} style={at(i * 0.2)}>
+          <line x1={p.x} y1={72} x2={p.x} y2={132} className="v-link" />
+          <g className={`t-${p.tone}`}>
             <circle cx={p.x} cy={50} r={22} className="v-shape" />
             <text x={p.x} y={56} textAnchor="middle" className="v-text">
               {p.name[0]}
             </text>
           </g>
-          <text x={p.x + 30} y={44} className="v-text v-small v-fade" style={at(i * 0.2)}>
+          <text x={p.x + 30} y={44} className="v-text v-small">
             {p.name}
           </text>
-          <g className={`v-pop t-${p.tone}`} style={at(0.8 + i * 0.2)}>
+          <g className={`t-${p.tone}`}>
             <rect x={p.x - 38} y={132} width={76} height={34} rx={6} className="v-shape" />
             <text x={p.x} y={154} textAnchor="middle" className="v-label">
               agent
             </text>
           </g>
           {p.scraps.map((s, k) => (
-            <g key={s} className="v-pop t-grey" style={at(1.4 + i * 0.2 + k * 0.15)}>
+            <g key={s} className="t-grey">
               <rect x={p.x - 62 + k * 18} y={196 + k * 34} width={s.length * 7 + 18} height={24} rx={4} className="v-shape" />
               <text x={p.x - 53 + k * 18} y={212 + k * 34} className="v-label">
                 {s}
@@ -380,15 +404,25 @@ export function TeamScene() {
           ))}
         </g>
       ))}
-      {[215, 425].map((x, i) => (
-        <g key={x} className="v-fade" style={at(2.4 + i * 0.3)}>
-          <line x1={x - 60} y1={149} x2={x + 60} y2={149} className="v-link is-missed" />
-          <circle cx={x} cy={149} r={11} className="v-cross" />
-          <text x={x} y={153} textAnchor="middle" className="v-label t-pink v-stamp">
-            ✕
-          </text>
-        </g>
-      ))}
+      {[215, 425].map((x, i) => {
+        const start = i * 0.5
+        const left = dashes(x - 60, x - r)
+        const right = dashes(x + 60, x + r)
+        const step = 0.4 / left.length
+        return (
+          <g key={x}>
+            {[left, right].map((side, s) =>
+              side.map(([a, b], k) => (
+                <line key={`${s}-${k}`} x1={a} y1={149} x2={b} y2={149} className="v-dash v-fade" style={at(start + k * step)} />
+              )),
+            )}
+            <circle cx={x} cy={149} r={r} pathLength={1} className="v-cross v-draw" style={at(start + 0.45)} />
+            <text x={x} y={153} textAnchor="middle" className="v-label t-pink v-stamp v-pop" style={at(start + 1)}>
+              ✕
+            </text>
+          </g>
+        )
+      })}
     </svg>
   )
 }
@@ -413,7 +447,7 @@ export function BloatScene() {
             width={180 + ((i * 53) % 80)}
             height={11}
             rx={3}
-            className={`v-bar t-${i >= 13 ? 'pink' : middle ? 'grey' : 'blue'} v-rise`}
+            className={`v-bar t-${i >= 13 ? 'pink' : middle ? 'grey' : 'blue'} v-pop`}
             style={at(0.1 + i * 0.12)}
           />
         )
@@ -431,9 +465,11 @@ export function BloatScene() {
         TOKENS PER REQUEST
       </text>
       <rect x={380} y={94} width={220} height={14} rx={7} className="v-track" />
-      <rect x={380} y={94} width={220} height={14} rx={7} className="v-meter v-grow" style={at(0.2)} />
+      {/* The meter fills from the left as the messages arrive; token cost is up from the start. Once "lost" shows,
+          response quality and then lost in the middle pop up. */}
+      <rect x={380} y={94} width={220} height={14} rx={7} className="v-meter v-grow is-from-left" style={at(0.2)} />
       {['token cost ↑', 'response quality ↓', 'lost in the middle'].map((t, i) => (
-        <g key={t} className="v-pop t-pink" style={at(2.4 + i * 0.35)}>
+        <g key={t} className="v-pop t-pink" style={at(i === 0 ? 0.2 : 2.7 + (i - 1) * 0.4)}>
           <rect x={380} y={136 + i * 40} width={t.length * 8 + 26} height={28} rx={14} className="v-shape" />
           <text x={393} y={154 + i * 40} className="v-text v-small">
             {t}

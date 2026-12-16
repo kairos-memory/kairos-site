@@ -58,6 +58,7 @@ export const SCENES: SceneEntry[] = [
     caption: 'The application passes Mark’s question to the LLM and returns its answer.',
     render: () => (
       <ChatScene
+        still
         lines={[
           { who: 'Mark', side: 'user', text: 'What are some common payment methods for an e-commerce application?', at: 0 },
           { who: 'LLM', side: 'ai', text: 'Common options include credit cards, digital wallets and bank transfers.', at: 1.1 },
@@ -70,6 +71,7 @@ export const SCENES: SceneEntry[] = [
     caption: 'Each request starts from nothing: the LLM keeps no memory between turns.',
     render: () => (
       <ChatScene
+        still
         lines={[
           { who: 'Mark', side: 'user', text: 'Our application only accepts credit cards.', at: 0 },
           { who: 'LLM', side: 'ai', text: 'OK.', at: 0.8 },
@@ -85,6 +87,7 @@ export const SCENES: SceneEntry[] = [
     caption: 'Mark tells the LLM a fact about the project.',
     render: () => (
       <ChatScene
+        still
         lines={[
           { who: 'Mark', side: 'user', text: 'Our application only accepts credit cards.', at: 0 },
           { who: 'LLM', side: 'ai', text: 'OK.', at: 0.9 },
@@ -97,6 +100,7 @@ export const SCENES: SceneEntry[] = [
     caption: 'In the next request, the fact is gone.',
     render: () => (
       <ChatScene
+        still
         lines={[
           { who: 'Mark', side: 'user', text: 'What payment methods do we support?', at: 0 },
           { who: 'LLM', side: 'ai', text: 'I don’t know.', at: 0.9 },
@@ -109,6 +113,7 @@ export const SCENES: SceneEntry[] = [
     caption: 'With the history sent along with each request, the LLM can answer.',
     render: () => (
       <ChatScene
+        still
         lines={[
           { who: 'Mark · history', side: 'user', text: 'Our application only accepts credit cards.', at: 0, ghost: true },
           { who: 'LLM · history', side: 'ai', text: 'OK.', at: 0.4, ghost: true },
@@ -389,21 +394,16 @@ export const SCENES: SceneEntry[] = [
   },
 ]
 
-/** A figure whose scene replays on hover, focus or tap. Without a caption it is just the scene. */
+/**
+ * A figure whose scene builds itself once: the first hover, focus or tap plays it, and later ones do nothing. Until
+ * then the scene is drawn complete. Without a caption it is just the scene.
+ */
 export function VisualFigure({ caption, children }: { caption?: string; children: ReactNode }) {
-  // A tap (touch or pen) replays the build by mounting the scene afresh; a mouse uses hover instead.
-  const [run, setRun] = useState(0)
+  const [played, setPlayed] = useState(false)
+  const play = () => setPlayed(true)
   return (
-    <figure
-      className={run ? 'figure viz is-playing' : 'figure viz'}
-      tabIndex={0}
-      onPointerUp={(e) => {
-        if (e.pointerType !== 'mouse') setRun((r) => r + 1)
-      }}
-    >
-      <div className="viz-stage" key={run}>
-        {children}
-      </div>
+    <figure className={played ? 'figure viz is-playing' : 'figure viz'} tabIndex={0} onPointerEnter={play} onFocus={play}>
+      <div className="viz-stage">{children}</div>
       {caption && <figcaption>{caption}</figcaption>}
     </figure>
   )

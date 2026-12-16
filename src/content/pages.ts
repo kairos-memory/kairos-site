@@ -67,92 +67,7 @@ export interface Page {
   /** 'team': a short intro and member cards, without the sections menu. 'home': the landing page's overview. */
   layout?: 'sections' | 'team' | 'home'
   sections: Section[]
-  /** Terms shown beside the text (components/Glossary.tsx). */
-  glossary?: Definition[]
 }
-
-/** One term in a page's Definitions; `definition` uses the Markdown inline subset. */
-export interface Definition {
-  term: string
-  definition: string
-}
-
-/** The terms the Quick Start, API, SDK and MCP pages use, as the Kairos code defines them. */
-const DEFINITIONS: Definition[] = [
-  {
-    term: 'Memory',
-    definition:
-      'One piece of source content saved to a graph: text, JSON, or a conversation message. The API calls it an *episode*, so its routes end in `/episodes`.',
-  },
-  {
-    term: 'Graph',
-    definition:
-      'A temporal knowledge graph that holds memories and the entities and facts extracted from them. Every memory and search names its graphs by ID.',
-  },
-  { term: 'User graph', definition: 'The graph for one end user of your application, keyed by your own `user_id`.' },
-  { term: 'Shared graph', definition: 'A graph of knowledge many users read, such as a team’s decisions or a handbook.' },
-  {
-    term: 'Application',
-    definition: 'What owns graphs and API keys. Operators create applications in the dashboard.',
-  },
-  {
-    term: 'API key',
-    definition:
-      'A secret starting `kairos_`, sent as `Authorization: Bearer`. It reaches every graph its application owns over the API and SDK.',
-  },
-  {
-    term: 'Admin token',
-    definition:
-      'An operator secret starting `kairos_admin_`, for the dashboard and the management routes. Not accepted on graph routes.',
-  },
-  {
-    term: 'Fact',
-    definition:
-      'A relationship Kairos extracts, as a sentence. `valid_at` and `invalid_at` say when it was true in the world; `created_at` and `expired_at` say when Kairos recorded and retired it.',
-  },
-  { term: 'Entity', definition: 'A person, place, thing, or idea a fact connects, with a summary.' },
-  {
-    term: 'Idempotency-Key',
-    definition:
-      'A header you choose for a write. Sending the same key and body again within 24 hours returns the saved result instead of writing twice.',
-  },
-  {
-    term: 'Ingestion config',
-    definition:
-      'A graph’s settings for extraction: its entity and edge types, which edges may join which entities, types to skip, and `instructions`. It applies to later memories only.',
-  },
-  {
-    term: 'Entity type',
-    definition: 'A kind of entity you define for a graph, such as `Person` or `City`, with a description and optional fields.',
-  },
-  {
-    term: 'Edge type',
-    definition:
-      'A kind of fact you define for a graph, such as `WorksAt`, which `edge_type_map` allows between given entity types.',
-  },
-  {
-    term: 'Auto-config',
-    definition:
-      'A model review of a graph’s recent memories that proposes types and `instructions`, tested against the current config before it is saved.',
-  },
-  {
-    term: 'Context facts',
-    definition:
-      'Facts near each graph’s top result that `balanced` and `accurate` searches add after the ranked facts, with `context: true`.',
-  },
-  { term: 'Preset', definition: 'How hard search works: `fast`, `balanced` (the default), or `accurate`.' },
-  { term: 'Scope', definition: 'What search returns: `facts` (the default), `entities`, and `episodes`.' },
-  {
-    term: 'Developer invite',
-    definition:
-      'A single-use link an operator sends from the dashboard. Claiming it creates the developer’s work graph and an API key for MCP.',
-  },
-  {
-    term: 'Grant',
-    definition:
-      'A developer’s read or write access to a graph. Grants limit MCP only: over the API, a key reaches every graph its application owns.',
-  },
-]
 
 /** The team (the Team page and the case study's closing section). */
 export const TEAM: TeamMember[] = [
@@ -206,7 +121,6 @@ export const quickStart: Page = {
     { id: 'mcp-setup', title: 'MCP Setup', blocks: md(mcpSetup) },
     { id: 'first-memory', title: 'Your First Memory', blocks: md(firstMemory) },
   ],
-  glossary: DEFINITIONS,
 }
 
 export const api: Page = {
@@ -227,7 +141,6 @@ export const api: Page = {
     { id: 'management', title: 'Management', blocks: md(apiManagement) },
     { id: 'errors', title: 'Errors', blocks: md(apiErrors) },
   ],
-  glossary: DEFINITIONS,
 }
 
 export const sdk: Page = {
@@ -242,7 +155,6 @@ export const sdk: Page = {
     { id: 'ingestion-config', title: 'Ingestion Config', blocks: md(sdkIngestionConfig) },
     { id: 'errors', title: 'Errors', blocks: md(sdkErrors) },
   ],
-  glossary: DEFINITIONS,
 }
 
 export const mcp: Page = {
@@ -258,7 +170,6 @@ export const mcp: Page = {
     { id: 'access', title: 'Access and Grants', blocks: md(mcpAccess) },
     { id: 'graph-setup', title: 'Graph Setup', blocks: md(mcpGraphSetup) },
   ],
-  glossary: DEFINITIONS,
 }
 
 export const team: Page = {
@@ -271,8 +182,34 @@ export const team: Page = {
   sections: [{ id: 'members', title: 'Members', blocks: [{ type: 'team', members: TEAM }] }],
 }
 
-/** The pages in the top bar, in order. */
+/** Every page with its own address. */
 export const pages: Page[] = [caseStudy, quickStart, api, sdk, mcp, team]
+
+/** The API, SDK and MCP pages, grouped under Docs in the top bar. */
+export const docsPages: Page[] = [api, sdk, mcp]
+
+/** One entry in the top bar: a page, or a group of pages that opens on its first. */
+export interface NavItem {
+  id: string
+  label: string
+  /** A short summary for this entry's card on the home page. */
+  summary: string
+  pages: Page[]
+}
+
+/** The top bar, in order. */
+export const navItems: NavItem[] = [
+  { id: caseStudy.id, label: caseStudy.nav, summary: caseStudy.summary!, pages: [caseStudy] },
+  { id: quickStart.id, label: quickStart.nav, summary: quickStart.summary!, pages: [quickStart] },
+  {
+    id: 'docs',
+    label: 'Docs',
+    summary:
+      'The reference for building on Kairos: the HTTP API route by route, the async Python SDK, and the MCP server that gives coding agents shared memory.',
+    pages: docsPages,
+  },
+  { id: team.id, label: team.nav, summary: team.summary!, pages: [team] },
+]
 
 /** The landing page (#/): what Kairos is, and a card for each page above. Not in the top bar; the logo links here. */
 export const home: Page = {

@@ -8,9 +8,8 @@ import { useEffect, useLayoutEffect, useMemo, useState } from 'react'
 import logo from './assets/kairos-logo.svg'
 import logoLight from './assets/kairos-logo-light.svg'
 import { BlockView } from './components/Blocks'
-import { Glossary } from './components/Glossary'
 import { useThemeToggle } from './components/useThemeToggle'
-import { caseStudy, home, pages, TAGLINE, type Page, type Section } from './content/pages'
+import { caseStudy, docsPages, home, navItems, pages, TAGLINE, type Page, type Section } from './content/pages'
 import { GraphScene } from './visuals/scenes'
 import { VisualFigure } from './visuals/Visual'
 
@@ -93,6 +92,27 @@ function Masthead({ page }: { page: Page }) {
   )
 }
 
+/** The entry of the top bar that holds this page: Docs for the API, SDK and MCP pages. */
+const navItemOf = (page: Page) => navItems.find((item) => item.pages.includes(page))
+
+/** On a Docs page: the API, SDK and MCP pages as tabs, the open one marked. */
+function DocsTabs({ page }: { page: Page }) {
+  return (
+    <nav className="docs-tabs" aria-label="Docs">
+      {docsPages.map((p) => (
+        <a
+          key={p.id}
+          href={`#/${p.id}`}
+          className={p.id === page.id ? 'docs-tab is-current' : 'docs-tab'}
+          aria-current={p.id === page.id ? 'page' : undefined}
+        >
+          {p.nav}
+        </a>
+      ))}
+    </nav>
+  )
+}
+
 function PageHead({ page }: { page: Page }) {
   return (
     <header className="page-head" id="top">
@@ -109,19 +129,9 @@ function Home() {
   const [lit, setLit] = useState<string | null>(null)
   return (
     <main className="home">
-      <ul className="home-strip">
-        <li>Open source · Apache 2.0</li>
-        <li>Self-hosted</li>
-        <li>Bi-temporal knowledge graphs</li>
-        <li>HTTP API · Python SDK · MCP</li>
-      </ul>
       <div className="home-main">
         <h1 className="home-head">
-          Memory that
-          <br />
-          knows <em>when</em>
-          <br />
-          things were true.
+          Kairos is an open-source, self-hosted memory system built around bi-temporal knowledge graphs.
         </h1>
         <div className="home-side">
           <p className="home-summary">
@@ -158,15 +168,15 @@ function Home() {
         </div>
       </div>
       <nav className="home-index" aria-label="Pages">
-        {pages.map((p) => (
+        {navItems.map((item) => (
           <a
-            key={p.id}
-            href={`#/${p.id}`}
-            className={p.id === lit ? 'home-index-item is-lit' : 'home-index-item'}
-            onMouseEnter={() => setLit(p.id)}
+            key={item.id}
+            href={`#/${item.pages[0].id}`}
+            className={item.id === lit ? 'home-index-item is-lit' : 'home-index-item'}
+            onMouseEnter={() => setLit(item.id)}
           >
-            <span className="home-index-name">{p.nav}</span>
-            <span className="home-index-summary">{p.summary}</span>
+            <span className="home-index-name">{item.label}</span>
+            <span className="home-index-summary">{item.summary}</span>
             <span className="home-index-arrow" aria-hidden>
               →
             </span>
@@ -243,6 +253,7 @@ export function App() {
   }, [page])
   const [theme, toggleTheme] = useThemeToggle()
   const hasSections = page.layout !== 'team' && page.layout !== 'home'
+  const current = navItemOf(page)
 
   return (
     <>
@@ -253,14 +264,14 @@ export function App() {
         </a>
         {/* Wide screens only; phones reach the pages from the menu. */}
         <div className="topbar-pages">
-          {pages.map((p) => (
+          {navItems.map((item) => (
             <a
-              key={p.id}
-              href={`#/${p.id}`}
-              className={p.id === page.id ? 'topbar-page is-current' : 'topbar-page'}
-              aria-current={p.id === page.id ? 'page' : undefined}
+              key={item.id}
+              href={`#/${item.pages[0].id}`}
+              className={item === current ? 'topbar-page is-current' : 'topbar-page'}
+              aria-current={item === current ? 'page' : undefined}
             >
-              {p.nav}
+              {item.label}
             </a>
           ))}
         </div>
@@ -298,18 +309,38 @@ export function App() {
           <nav id="phone-menu" className="phone-menu" aria-label="Menu">
             <p className="phone-menu-head">Pages</p>
             <ol>
-              {pages.map((p) => (
-                <li key={p.id}>
-                  <a
-                    href={`#/${p.id}`}
-                    className={p.id === page.id ? 'is-active' : undefined}
-                    aria-current={p.id === page.id ? 'page' : undefined}
-                    onClick={() => setMenuOpen(false)}
-                  >
-                    {p.nav}
-                  </a>
-                </li>
-              ))}
+              {navItems.map((item) =>
+                item.pages.length === 1 ? (
+                  <li key={item.id}>
+                    <a
+                      href={`#/${item.pages[0].id}`}
+                      className={item === current ? 'is-active' : undefined}
+                      aria-current={item === current ? 'page' : undefined}
+                      onClick={() => setMenuOpen(false)}
+                    >
+                      {item.label}
+                    </a>
+                  </li>
+                ) : (
+                  <li key={item.id}>
+                    <span className="phone-menu-group">{item.label}</span>
+                    <ol>
+                      {item.pages.map((p) => (
+                        <li key={p.id}>
+                          <a
+                            href={`#/${p.id}`}
+                            className={p.id === page.id ? 'is-active' : undefined}
+                            aria-current={p.id === page.id ? 'page' : undefined}
+                            onClick={() => setMenuOpen(false)}
+                          >
+                            {p.nav}
+                          </a>
+                        </li>
+                      ))}
+                    </ol>
+                  </li>
+                ),
+              )}
             </ol>
             {hasSections && (
               <>
@@ -343,6 +374,7 @@ export function App() {
       ) : (
         <>
           {MASTHEAD_PAGES.has(page.id) ? <Masthead page={page} /> : <PageHead page={page} />}
+          {current?.id === 'docs' && <DocsTabs page={page} />}
           {page.layout === 'team' ? (
             <main className="team-page" key={page.id}>
               {page.sections
@@ -352,9 +384,9 @@ export function App() {
                 ))}
             </main>
           ) : (
-            <div className={page.glossary ? 'layout has-glossary' : 'layout'}>
+            <div className="layout">
               <aside className="toc-col">
-                {/* Fills the height under the top bar and centres the menu in it, so the space above and below is even. */}
+                {/* Stays near the top of the window as the text scrolls. */}
                 <div className="toc-sticky">
                   <nav className="toc" aria-label="Sections">
                     <p className="toc-head">Contents</p>
@@ -399,7 +431,6 @@ export function App() {
                 ))}
                 {page.paged && <Pager page={page} index={pageIndex} />}
               </main>
-              {page.glossary && <Glossary entries={page.glossary} />}
             </div>
           )}
 

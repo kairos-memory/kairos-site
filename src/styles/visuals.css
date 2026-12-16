@@ -1,7 +1,7 @@
 /*
  * The case study's diagrams (visuals/scenes.tsx), after samwho.dev: pastel fills with darker outlines. At rest each
- * scene is drawn complete; hovering, focusing or tapping its figure replays the build. Every animated element starts
- * at its own --d.
+ * scene is drawn complete; the first hover, focus or tap on its figure plays the build once (.is-playing, set by
+ * VisualFigure). Every animated element starts at its own --d.
  */
 .viz {
   --v-ink: var(--ink);
@@ -216,6 +216,17 @@
 .v-cross {
   fill: var(--paper);
   stroke: #c63f73;
+}
+
+/* One dash of a broken link (TeamScene). */
+.v-dash {
+  stroke: #c63f73;
+  stroke-width: 1.5;
+}
+
+/* A meter that fills from its left end instead of its middle. */
+.v-svg rect.is-from-left {
+  transform-origin: left center;
 }
 
 .v-window {
@@ -683,44 +694,44 @@
   }
 }
 
-.viz:is(:hover, :focus-visible, .is-playing) .v-pop {
+.viz.is-playing .v-pop {
   animation: v-pop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) var(--d, 0s) both;
 }
 
-.viz:is(:hover, :focus-visible, .is-playing) .v-fade {
+.viz.is-playing .v-fade {
   animation: v-fade 0.5s ease var(--d, 0s) both;
 }
 
-.viz:is(:hover, :focus-visible, .is-playing) .v-rise {
+.viz.is-playing .v-rise {
   animation: v-rise 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) var(--d, 0s) both;
 }
 
-.viz:is(:hover, :focus-visible, .is-playing) .v-draw {
+.viz.is-playing .v-draw {
   stroke-dasharray: 1;
   animation: v-draw 0.6s ease-in-out var(--d, 0s) both;
 }
 
 /* A dashed edge keeps its dashes: it fades in instead of drawing. */
-.viz:is(:hover, :focus-visible, .is-playing) .v-draw.is-invalid,
-.viz:is(:hover, :focus-visible, .is-playing) .v-draw.is-missed,
-.viz:is(:hover, :focus-visible, .is-playing) .v-draw.is-dashed {
+.viz.is-playing .v-draw.is-invalid,
+.viz.is-playing .v-draw.is-missed,
+.viz.is-playing .v-draw.is-dashed {
   stroke-dasharray: 5 4;
   animation-name: v-fade;
 }
 
-.viz:is(:hover, :focus-visible, .is-playing) .v-grow {
+.viz.is-playing .v-grow {
   animation: v-grow 2.4s cubic-bezier(0.5, 0, 0.6, 1) var(--d, 0s) both;
 }
 
-.viz:is(:hover, :focus-visible, .is-playing) .v-mark {
+.viz.is-playing .v-mark {
   animation: v-mark 0.5s ease var(--d, 0s) both;
 }
 
-.viz:is(:hover, :focus-visible, .is-playing) .v-pulse {
+.viz.is-playing .v-pulse {
   animation: v-pulse 1.4s ease-out var(--d, 0s) 3;
 }
 
-.viz:is(:hover, :focus-visible, .is-playing) .v-flow {
+.viz.is-playing .v-flow {
   animation: v-flow 1.8s linear var(--d, 0s) infinite;
 }
 
