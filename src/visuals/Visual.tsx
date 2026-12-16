@@ -18,6 +18,7 @@ import {
   FailureScene,
   GraphScene,
   TableScene,
+  PlayingContext,
   TeamScene,
   typedEnd,
   VectorScene,
@@ -426,7 +427,9 @@ export function VisualFigure({ caption, still, children }: { caption?: string; s
   const play = () => setPlayed(!still)
   return (
     <figure className={played ? 'figure viz is-playing' : 'figure viz'} tabIndex={0} onPointerEnter={play} onFocus={play}>
-      <div className="viz-stage">{children}</div>
+      <div className="viz-stage">
+        <PlayingContext.Provider value={played}>{children}</PlayingContext.Provider>
+      </div>
       {caption && <figcaption>{caption}</figcaption>}
     </figure>
   )

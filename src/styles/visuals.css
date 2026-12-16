@@ -122,7 +122,8 @@
 }
 
 .v-step {
-  fill: var(--muted);
+  fill: var(--ink);
+  font-size: 11.5px;
 }
 
 .v-edge {
@@ -177,6 +178,12 @@
 /* A line that flashes up while it plays and is gone once it has (FailureScene's missed link). */
 .v-flash {
   opacity: 0;
+}
+
+/* The part of typed text (Typed in scenes.tsx) not typed yet: holds its place, unseen. */
+.v-type-rest {
+  fill: transparent;
+  stroke: none;
 }
 
 .v-rule {
@@ -701,15 +708,6 @@
   }
 }
 
-@keyframes v-type {
-  from {
-    fill-opacity: 0;
-  }
-  to {
-    fill-opacity: 1;
-  }
-}
-
 @keyframes v-blink {
   0%,
   100% {
@@ -784,11 +782,6 @@
 .viz.is-playing .v-draw.is-dashed {
   stroke-dasharray: 5 4;
   animation-name: v-fade;
-}
-
-/* Typed text: each character shows at its time. fill-opacity, since browsers ignore opacity on a tspan. */
-.viz.is-playing .v-type {
-  animation: v-type 0.01s steps(1) var(--d, 0s) both;
 }
 
 /* Fades in, then blinks three times. */

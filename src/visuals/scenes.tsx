@@ -4,7 +4,7 @@
  * build once (visuals.css). An element's start time is its --d, set with at().
  */
 import type React from 'react'
-import { useLayoutEffect, useRef, type CSSProperties, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 
 export type Tone = 'blue' | 'pink' | 'yellow' | 'green' | 'purple' | 'grey'
 
@@ -190,15 +190,39 @@ const TYPE_STEP = 0.045
 /** When text typed from `start` is fully shown. */
 export const typedEnd = (text: string, start: number) => start + text.length * TYPE_STEP
 
-/** Text that appears one character at a time from `start`, as if typed. */
+/** True once the figure has started playing (VisualFigure provides it). */
+export const PlayingContext = createContext(false)
+
+/**
+ * Text that appears one character at a time from `start`, as if typed. The text is drawn whole until the figure plays;
+ * while it types, the untyped rest stays in place but invisible, so centred text does not shift.
+ */
 function Typed({ text, start, ...props }: { text: string; start: number } & React.SVGProps<SVGTextElement>) {
+  const playing = useContext(PlayingContext)
+  const [shown, setShown] = useState(text.length)
+  useEffect(() => {
+    if (!playing || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    let typed = 0
+    let ticker: ReturnType<typeof setInterval> | undefined
+    setShown(0)
+    const begin = setTimeout(() => {
+      const type = () => {
+        typed += 1
+        setShown(typed)
+        if (typed >= text.length) clearInterval(ticker)
+      }
+      type()
+      ticker = setInterval(type, TYPE_STEP * 1000)
+    }, start * 1000)
+    return () => {
+      clearTimeout(begin)
+      clearInterval(ticker)
+    }
+  }, [playing, text, start])
   return (
     <text {...props}>
-      {[...text].map((ch, i) => (
-        <tspan key={i} className="v-type" style={at(start + i * TYPE_STEP)}>
-          {ch}
-        </tspan>
-      ))}
+      {text.slice(0, shown)}
+      <tspan className="v-type-rest">{text.slice(shown)}</tspan>
     </text>
   )
 }
@@ -528,12 +552,12 @@ export function BloatScene() {
       </text>
       <rect x={380} y={94} width={220} height={14} rx={7} className="v-track" />
       {/* The meter fills from the left over 2.4s as the messages arrive; token cost is up from the start, lost in
-          the middle pops up when the meter is half full, and response quality when it is full. */}
+          the middle pops up when the meter is half full, and response quality when it is 98% full. */}
       <rect x={380} y={94} width={220} height={14} rx={7} className="v-meter v-grow is-from-left" style={at(0.2)} />
       {[
         { t: 'token cost ↑', at: 0.2 },
         { t: 'lost in the middle', at: 1.4 },
-        { t: 'response quality ↓', at: 2.6 },
+        { t: 'response quality ↓', at: 2.38 },
       ].map(({ t, at: when }, i) => (
         <g key={t} className="v-pop t-pink" style={at(when)}>
           <rect x={380} y={136 + i * 40} width={t.length * 8 + 26} height={28} rx={14} className="v-shape" />
