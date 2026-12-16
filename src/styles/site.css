@@ -583,18 +583,8 @@ button {
   grid-template-columns: 236px minmax(0, 1fr);
   justify-content: start;
   gap: 64px;
-  max-width: 1232px;
-  margin: 0 auto;
-  padding: 0 clamp(var(--gutter), 5vw, 72px);
-}
-
-/* On wide screens the menu sits 5% in from the left edge, the text beside it. */
-@media (min-width: 1280px) {
-  .layout {
-    max-width: none;
-    margin: 0;
-    padding: 0 var(--gutter) 0 5vw;
-  }
+  /* The menu's left edge lines up with the duck in the logo above it (the top bar's gutter). */
+  padding: 0 clamp(var(--gutter), 5vw, 72px) 0 var(--gutter);
 }
 
 /* The menu starts level with the text and stays near the top of the window as the text scrolls. */
@@ -1099,6 +1089,7 @@ button {
 
   .layout {
     grid-template-columns: minmax(0, 1fr);
+    padding: 0 var(--gutter);
   }
 
   /* The sections menu lives in the phone menu. */
