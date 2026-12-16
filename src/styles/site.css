@@ -218,7 +218,7 @@ button {
   margin-left: calc(-1 * var(--gutter) - var(--spill));
   /* A strip of paper between the top bar and the letters, so they never touch it. */
   margin-top: 18px;
-  /* Three eighths of the screen under the top bar (less that strip and the line of text under the title). */
+  /* Three eighths of the screen under the top bar (less that strip). */
   height: max(97.5px, calc((100svh - var(--bar-h) - 122px) * 0.375));
   overflow: visible;
 }
@@ -231,20 +231,6 @@ button {
      baseline at y=137, they fill the 140-unit viewBox. */
   font-size: 178px;
   fill: var(--ink);
-}
-
-.masthead-meta {
-  margin-top: 12px;
-  padding: 14px 0;
-  text-align: center;
-  border-bottom: 1px solid var(--rule);
-}
-
-.masthead-tagline {
-  margin: 0;
-  font-size: 21px;
-  line-height: 1.35;
-  font-style: italic;
 }
 
 .page-head {
@@ -923,12 +909,27 @@ button {
     border-top: 1px solid var(--hair);
   }
 
-  /* Docs: a label, with its three pages indented under it. */
+  /* Docs: a button that opens its three pages, indented under it. */
   .phone-menu-group {
-    display: block;
-    padding: 9px 0 4px 13px;
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+    padding: 9px 0 9px 13px;
     font-size: 15px;
+    text-align: left;
+    background: none;
+    border: 0;
+    cursor: pointer;
     color: color-mix(in srgb, var(--muted) 75%, var(--paper));
+  }
+
+  .phone-menu-group::after {
+    content: '+';
+    font-family: var(--mono);
+  }
+
+  .phone-menu-group.is-open::after {
+    content: '−';
   }
 
   .phone-menu ol ol a {
@@ -946,10 +947,6 @@ button {
     color: color-mix(in srgb, var(--muted) 75%, var(--paper));
     text-decoration: none;
     border-left: 3px solid transparent;
-  }
-
-  .masthead-meta {
-    text-align: left;
   }
 
   .masthead-word {
@@ -1030,8 +1027,7 @@ button {
 .section-title,
 .md-h3,
 .home-index-name,
-.team-name-text,
-.masthead-tagline {
+.team-name-text {
   font-family: var(--serif);
 }
 

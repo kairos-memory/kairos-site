@@ -60,8 +60,6 @@ export interface Page {
   title: string
   /** One section at a time, each at its own address, with a breadcrumb and links to the previous and next. */
   paged?: boolean
-  /** A line under the page's name in the header. */
-  tagline?: string
   /** A short summary for this page's card on the home page. */
   summary?: string
   /** 'team': a short intro and member cards, without the sections menu. 'home': the landing page's overview. */
@@ -83,7 +81,6 @@ export const caseStudy: Page = {
   id: 'case-study',
   nav: 'Case Study',
   paged: true,
-  tagline: 'Kairos is an open-source, self-hosted memory system built around bi-temporal knowledge graphs.',
   summary:
     'Why AI applications forget, how memory systems try to fix it, and how we built Kairos on a bi-temporal knowledge graph: its architecture, a walkthrough, benchmarks, the decisions behind it, and what comes next.',
   /** Lowercase, like the logo's wordmark. */
@@ -113,7 +110,6 @@ export const quickStart: Page = {
   summary:
     'Run Kairos on your own host with Docker Compose, sign in to the dashboard and invite developers, then connect an application through the Python SDK or an agent through the MCP server, and save your first memory.',
   title: 'Quick Start Guide',
-  tagline: 'Install Kairos on your own host, connect an application or an agent, and save a first memory.',
   sections: [
     { id: 'self-host', title: 'Self-host', blocks: md(selfHost) },
     { id: 'api-key', title: 'Get an API Key', blocks: md(apiKey) },
@@ -129,7 +125,6 @@ export const api: Page = {
   summary:
     'The HTTP API behind the SDK and the MCP server, route by route with cURL and Python examples: users, graphs, ingestion configs, episodes, search, management, and error codes.',
   title: 'API',
-  tagline: 'An HTTP API for graphs, memories and search. The Python SDK and the MCP server are built on it.',
   sections: [
     { id: 'overview', title: 'Overview', blocks: md(apiOverview) },
     { id: 'authentication', title: 'Authentication', blocks: md(apiAuth) },
@@ -149,7 +144,6 @@ export const sdk: Page = {
   summary:
     'The async Python client for the Kairos API: client options, every method, ingestion configs written as Python classes, and the errors it raises.',
   title: 'SDK',
-  tagline: 'An async Python client for the Kairos API, with ingestion configs written as Python classes.',
   sections: [
     { id: 'client', title: 'Client', blocks: md(sdkClient) },
     { id: 'ingestion-config', title: 'Ingestion Config', blocks: md(sdkIngestionConfig) },
@@ -163,7 +157,6 @@ export const mcp: Page = {
   summary:
     'The MCP server that gives coding agents shared memory: connecting a client, server settings, the three tools and what they return, grants, and setting up graphs and projects.',
   title: 'MCP',
-  tagline: 'Shared memory for AI agents: three tools over Streamable HTTP, limited by each developer’s grants.',
   sections: [
     { id: 'connect', title: 'Connect', blocks: md(mcpConnect) },
     { id: 'tools', title: 'Tools', blocks: md(mcpTools) },
@@ -178,7 +171,6 @@ export const team: Page = {
   title: 'Our Team',
   summary: 'The team of four who designed and built Kairos, and how to reach each of us.',
   layout: 'team',
-  tagline: 'We are the team of four who designed and built Kairos.',
   sections: [{ id: 'members', title: 'Members', blocks: [{ type: 'team', members: TEAM }] }],
 }
 

@@ -9,7 +9,7 @@ import logo from './assets/kairos-logo.svg'
 import logoLight from './assets/kairos-logo-light.svg'
 import { BlockView } from './components/Blocks'
 import { useThemeToggle } from './components/useThemeToggle'
-import { caseStudy, docsPages, home, navItems, pages, type Page, type Section } from './content/pages'
+import { caseStudy, docsPages, home, navItems, pages, type NavItem, type Page, type Section } from './content/pages'
 import { StackGraph } from './visuals/StackGraph'
 
 /** The Kairos repository. */
@@ -84,10 +84,42 @@ function Masthead({ page }: { page: Page }) {
           </text>
         </svg>
       </h1>
-      <div className="masthead-meta">
-        <p className="masthead-tagline">{page.tagline}</p>
-      </div>
     </header>
+  )
+}
+
+/** A phone menu entry with pages under it (Docs): collapsed to its name until tapped, then its pages show below. */
+function PhoneMenuGroup({ item, page, onPick }: { item: NavItem; page: Page; onPick: () => void }) {
+  const [open, setOpen] = useState(false)
+  const listId = `phone-menu-${item.id}`
+  return (
+    <li>
+      <button
+        type="button"
+        className={open ? 'phone-menu-group is-open' : 'phone-menu-group'}
+        aria-expanded={open}
+        aria-controls={listId}
+        onClick={() => setOpen((o) => !o)}
+      >
+        {item.label}
+      </button>
+      {open && (
+        <ol id={listId}>
+          {item.pages.map((p) => (
+            <li key={p.id}>
+              <a
+                href={`#/${p.id}`}
+                className={p.id === page.id ? 'is-active' : undefined}
+                aria-current={p.id === page.id ? 'page' : undefined}
+                onClick={onPick}
+              >
+                {p.nav}
+              </a>
+            </li>
+          ))}
+        </ol>
+      )}
+    </li>
   )
 }
 
@@ -117,7 +149,6 @@ function PageHead({ page }: { page: Page }) {
     <header className="page-head" id="top">
       <p className="meta-label">Kairos</p>
       <h1 className="page-title">{page.title}</h1>
-      {page.tagline && <p className="masthead-tagline">{page.tagline}</p>}
     </header>
   )
 }
@@ -292,23 +323,7 @@ export function App() {
                     </a>
                   </li>
                 ) : (
-                  <li key={item.id}>
-                    <span className="phone-menu-group">{item.label}</span>
-                    <ol>
-                      {item.pages.map((p) => (
-                        <li key={p.id}>
-                          <a
-                            href={`#/${p.id}`}
-                            className={p.id === page.id ? 'is-active' : undefined}
-                            aria-current={p.id === page.id ? 'page' : undefined}
-                            onClick={() => setMenuOpen(false)}
-                          >
-                            {p.nav}
-                          </a>
-                        </li>
-                      ))}
-                    </ol>
-                  </li>
+                  <PhoneMenuGroup key={item.id} item={item} page={page} onPick={() => setMenuOpen(false)} />
                 ),
               )}
             </ol>
