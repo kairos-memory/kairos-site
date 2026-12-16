@@ -1,6 +1,7 @@
 /**
- * The landing page's map of Kairos: the Kairos API in the middle, the parts it runs with around it, and Neo4j behind
- * Graphiti. It opens with the dashboard graph explorer's reveal (dashboard/src/features/graphs/reveal.ts): the focus
+ * The landing page's map of how Kairos works, as on the team's write-up site: what Kairos is, then the path a memory
+ * takes, from the episodes it ingests, through Graphiti and the bi-temporal graph's facts, to search, the HTTP API, and
+ * the MCP server and Python SDK that AI agents use. It opens with the dashboard graph explorer's reveal (dashboard/src/features/graphs/reveal.ts): the focus
  * shows at once, the other parts fade in one after another, and each line draws outward from the focus once both its
  * ends are shown, its label fading in as the line reaches it. It plays once, when the page opens.
  */
@@ -19,37 +20,47 @@ const LINE_DRAW = 500
 
 interface Part {
   id: string
-  label: string
+  /** The name, one line per entry. */
+  label: string[]
   x: number
   y: number
   r: number
   tone: Tone
 }
 
-const CX = 200
-const CY = 200
-const RING = 165
-const ring = (deg: number) => ({ x: CX + RING * Math.cos((deg * Math.PI) / 180), y: CY + RING * Math.sin((deg * Math.PI) / 180) })
+/** Three rows of four, 150 apart: the path runs right along the middle row, up, right along the top, then back. */
+const col = (n: number) => 60 + n * 150
+const row = (n: number) => 70 + n * 150
 
 /** The focus first, then the parts in the order they appear. */
 const PARTS: Part[] = [
-  { id: 'kairos', label: 'Kairos API', x: CX, y: CY, r: 44, tone: 'yellow' },
-  { id: 'graphiti', label: 'Graphiti', ...ring(0), r: 36, tone: 'green' },
-  { id: 'postgres', label: 'Postgres', ...ring(-72), r: 36, tone: 'blue' },
-  { id: 'mcp', label: 'MCP', ...ring(-144), r: 36, tone: 'purple' },
-  { id: 'dashboard', label: 'Dashboard', ...ring(144), r: 36, tone: 'pink' },
-  { id: 'docker', label: 'Docker', ...ring(72), r: 36, tone: 'grey' },
-  { id: 'neo4j', label: 'Neo4j', x: CX + RING * 2 + 5, y: CY, r: 36, tone: 'green' },
+  { id: 'kairos', label: ['Kairos'], x: col(0), y: row(1), r: 40, tone: 'yellow' },
+  { id: 'open-source', label: ['Open', 'source'], x: col(0), y: row(0), r: 36, tone: 'grey' },
+  { id: 'self-hosted', label: ['Self-', 'hosted'], x: col(0), y: row(2), r: 36, tone: 'grey' },
+  { id: 'episodes', label: ['Episodes'], x: col(1), y: row(1), r: 36, tone: 'blue' },
+  { id: 'graphiti', label: ['Graphiti'], x: col(1), y: row(0), r: 36, tone: 'green' },
+  { id: 'graph', label: ['Bi-temporal', 'graph'], x: col(2), y: row(0), r: 40, tone: 'green' },
+  { id: 'facts', label: ['Facts'], x: col(3), y: row(0), r: 36, tone: 'green' },
+  { id: 'search', label: ['Search'], x: col(3), y: row(1), r: 36, tone: 'purple' },
+  { id: 'api', label: ['HTTP API'], x: col(2), y: row(1), r: 36, tone: 'yellow' },
+  { id: 'mcp', label: ['MCP', 'server'], x: col(2), y: row(2), r: 36, tone: 'pink' },
+  { id: 'sdk', label: ['Python', 'SDK'], x: col(1), y: row(2), r: 36, tone: 'pink' },
+  { id: 'agents', label: ['AI', 'agents'], x: col(3), y: row(2), r: 36, tone: 'blue' },
 ]
 
-/** Each line runs from the end nearer the focus. */
+/** Each line runs from the end met first along the path. */
 const LINKS: { from: string; to: string; label: string }[] = [
-  { from: 'kairos', to: 'graphiti', label: 'builds on' },
-  { from: 'kairos', to: 'postgres', label: 'records in' },
-  { from: 'kairos', to: 'mcp', label: 'serves' },
-  { from: 'kairos', to: 'dashboard', label: 'serves' },
-  { from: 'kairos', to: 'docker', label: 'runs in' },
-  { from: 'graphiti', to: 'neo4j', label: 'graph in' },
+  { from: 'kairos', to: 'open-source', label: 'is' },
+  { from: 'kairos', to: 'self-hosted', label: 'is' },
+  { from: 'kairos', to: 'episodes', label: 'ingests' },
+  { from: 'episodes', to: 'graphiti', label: 'extracted by' },
+  { from: 'graphiti', to: 'graph', label: 'builds' },
+  { from: 'graph', to: 'facts', label: 'holds' },
+  { from: 'facts', to: 'search', label: 'found by' },
+  { from: 'search', to: 'api', label: 'served by' },
+  { from: 'api', to: 'mcp', label: 'called by' },
+  { from: 'api', to: 'sdk', label: 'called by' },
+  { from: 'mcp', to: 'agents', label: 'used by' },
 ]
 
 const byId = new Map(PARTS.map((p) => [p.id, p]))
@@ -64,14 +75,20 @@ const ms = (n: number) => `${Math.round(n)}ms`
 
 export function StackGraph() {
   return (
-    <svg viewBox="0 0 585 400" className="stack-graph" role="img" aria-label="Kairos and the parts it runs with">
+    <svg
+      viewBox="0 0 570 440"
+      className="stack-graph"
+      role="img"
+      aria-label="Kairos is open source and self-hosted. Kairos ingests episodes; Graphiti extracts them into a bi-temporal graph that holds facts. Search finds those facts and is served by the HTTP API, which is called by the MCP server and the Python SDK; AI agents use the MCP server."
+    >
       {LINKS.map((link) => {
         const a = byId.get(link.from)!
         const b = byId.get(link.to)!
         const len = Math.hypot(b.x - a.x, b.y - a.y)
         const ux = (b.x - a.x) / len
         const uy = (b.y - a.y) / len
-        const w = labelWidth(link.label)
+        // The gap the label needs along the line: its width on a level line, its height on an upright one.
+        const w = Math.abs(ux) * labelWidth(link.label) + Math.abs(uy) * 16
         // The line from edge to edge, broken around its label in the middle.
         const total = len - a.r - b.r
         const inner = (total - w) / 2
@@ -121,8 +138,17 @@ export function StackGraph() {
           style={{ animationDelay: ms(fadeStart.get(part.id)!) }}
         >
           <circle cx={part.x} cy={part.y} r={part.r} className="sg-node" />
-          <text x={part.x} y={part.y + 4} textAnchor="middle" className={part.id === 'kairos' ? 'sg-name is-focus' : 'sg-name'}>
-            {part.label}
+          <text
+            x={part.x}
+            y={part.y + 4 - (part.label.length - 1) * 6.5}
+            textAnchor="middle"
+            className={part.id === 'kairos' ? 'sg-name is-focus' : 'sg-name'}
+          >
+            {part.label.map((line, i) => (
+              <tspan key={line} x={part.x} dy={i === 0 ? 0 : 13}>
+                {line}
+              </tspan>
+            ))}
           </text>
         </g>
       ))}

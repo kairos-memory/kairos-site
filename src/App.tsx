@@ -11,7 +11,17 @@ import { BlockView } from './components/Blocks'
 import { headingId } from './components/Markdown'
 import { NEXT_THEME, useThemeToggle } from './components/useThemeToggle'
 import { GraphView } from './graph/GraphView'
-import { caseStudy, docsPages, home, navItems, pages, type NavItem, type Page, type Section } from './content/pages'
+import {
+  caseStudy,
+  docsPages,
+  home,
+  navItems,
+  pages,
+  quickStart,
+  type NavItem,
+  type Page,
+  type Section,
+} from './content/pages'
 import { StackGraph } from './visuals/StackGraph'
 
 /** The Kairos repository. */
@@ -129,9 +139,10 @@ function PhoneMenuGroup({ item, page, onPick }: { item: NavItem; page: Page; onP
 const navItemOf = (page: Page) => navItems.find((item) => item.pages.includes(page))
 
 /** On a Docs page: the API, SDK and MCP pages as tabs, the open one marked. */
-function DocsTabs({ page }: { page: Page }) {
+/** The API, SDK and MCP pages as tabs: where the breadcrumb sits on other pages, or above the graph in graph view. */
+function DocsTabs({ page, inline }: { page: Page; inline?: boolean }) {
   return (
-    <nav className="docs-tabs" aria-label="Docs">
+    <nav className={inline ? 'docs-tabs is-inline' : 'docs-tabs'} aria-label="Docs">
       {docsPages.map((p) => (
         <a
           key={p.id}
@@ -162,9 +173,11 @@ function Home() {
   return (
     <main className="home">
       <div className="home-main">
-        <h1 className="home-head">
-          Kairos is an open-source, self-hosted memory system built around bi-temporal knowledge graphs.
-        </h1>
+        <div className="home-lead">
+          <h1 className="home-head">
+            Kairos is an open-source, self-hosted memory system built around bi-temporal knowledge graphs.
+          </h1>
+        </div>
         <div className="home-side">
           {/* Kairos and the parts it runs with, revealed like the dashboard's graph explorer. */}
           <StackGraph />
@@ -190,7 +203,7 @@ function Home() {
   )
 }
 
-/** Where the reader is in a paged page: the trail above the section. */
+/** Where the reader is: the trail above the section. */
 function Breadcrumb({ page, section }: { page: Page; section: Section }) {
   return (
     <nav className="breadcrumb" aria-label="Breadcrumb">
@@ -377,7 +390,7 @@ export function App() {
       ) : (
         <>
           {graph ? null : MASTHEAD_PAGES.has(page.id) ? <Masthead page={page} /> : <PageHead page={page} />}
-          {current?.id === 'docs' && <DocsTabs page={page} />}
+          {graph && current?.id === 'docs' && <DocsTabs page={page} />}
           {page.layout === 'team' && !graph ? (
             <main className="team-page" key={page.id}>
               {page.sections
@@ -451,21 +464,25 @@ export function App() {
               {graph ? (
                 <GraphView page={page} focusId={section ?? undefined} />
               ) : (
-              <main className="content" key={page.id}>
-                {page.paged && <Breadcrumb page={page} section={shown[0]} />}
-                {shown.map((s) => (
-                  <section key={s.id} id={s.id} className="section">
-                    <h2 className="section-title">
-                      {s.n && <span className="section-n">{s.n}</span>}
-                      {s.title}
-                    </h2>
-                    {s.blocks.map((b, j) => (
-                      <BlockView key={j} block={b} />
-                    ))}
-                  </section>
-                ))}
-                {page.paged && <Pager page={page} index={pageIndex} />}
-              </main>
+                <main className="content" key={page.id}>
+                  {/* The case study shows its section; the Quick Start, one long page, the section being read. */}
+                  {current?.id === 'docs' && <DocsTabs page={page} inline />}
+                  {(page.paged || page.id === quickStart.id) && (
+                    <Breadcrumb page={page} section={page.paged ? shown[0] : (page.sections.find((s) => s.id === active) ?? shown[0])} />
+                  )}
+                  {shown.map((s) => (
+                    <section key={s.id} id={s.id} className="section">
+                      <h2 className="section-title">
+                        {s.n && <span className="section-n">{s.n}</span>}
+                        {s.title}
+                      </h2>
+                      {s.blocks.map((b, j) => (
+                        <BlockView key={j} block={b} />
+                      ))}
+                    </section>
+                  ))}
+                  {page.paged && <Pager page={page} index={pageIndex} />}
+                </main>
               )}
             </div>
           )}

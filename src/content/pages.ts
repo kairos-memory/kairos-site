@@ -41,7 +41,7 @@ export type Block =
   | { type: 'markdown'; source: string }
 
 export interface TeamMember {
-  /** Shown as a placeholder line until known. */
+  /** Shown as the card's title; the email stands in until it is known. */
   name?: string
   email: string
 }

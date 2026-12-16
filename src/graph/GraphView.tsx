@@ -27,6 +27,9 @@ const INSPECTOR_SHARE = 0.45
 /** Radii of the focus node and of a neighbour node, where their lines stop. */
 const FOCUS_R = 58
 const NODE_R = 47
+/** The least line to leave visible between two nodes, and the scale nodes are drawn at when there is less. */
+const MIN_LINE = 24
+const ZOOMED_OUT = 0.7
 
 /** One part of a section: its opening text, or the text under one of its ### headings. */
 interface Part {
@@ -36,12 +39,15 @@ interface Part {
   lead?: boolean
 }
 
-/** A section's parts: its opening text, then its Markdown split at each ### heading. */
+/** A section's parts: its opening text, then its Markdown split at each ### heading (or its team's members). */
 function partsOf(section: Section): Part[] {
   const parts: Part[] = []
   for (const block of section.blocks) {
-    if (block.type !== 'markdown') {
+    if (block.type === 'team') {
+      // The whole team under the section's heading, then each member as a fact of their own.
       parts.push({ title: label(section), blocks: [block], lead: parts.length === 0 })
+      for (const member of block.members)
+        parts.push({ title: member.name ?? member.email, blocks: [{ type: 'team', members: [member] }] })
       continue
     }
     // The opening text goes under the section's own heading, as on the regular page.
@@ -116,6 +122,20 @@ interface Spoke {
   at?: Point
   /** Where a fact's name sits, when not on the side away from the focus. */
   side?: 'is-below'
+  /** The node its line comes from, when not the focus. */
+  from?: Point
+}
+
+/** The home page's own text, opened from the Kairos node at the centre as a section's is from its node. */
+const HOME_TEXT: Section = {
+  id: 'home',
+  title: 'Kairos',
+  blocks: [
+    {
+      type: 'markdown',
+      source: 'Kairos is an open-source, self-hosted memory system built around bi-temporal knowledge graphs.',
+    },
+  ],
 }
 
 export function GraphView({ page, focusId }: { page: Page; /** The section at the centre, if any. */ focusId?: string }) {
@@ -123,16 +143,19 @@ export function GraphView({ page, focusId }: { page: Page; /** The section at th
   const root = page.layout === 'home'
   const focusIndex = root ? -1 : page.sections.findIndex((s) => s.id === focusId)
   const focus = focusIndex >= 0 ? page.sections[focusIndex] : undefined
-  const parts = useMemo(() => (focus ? partsOf(focus) : []), [focus])
+  // The section whose text the inspector shows: the focused one, or on the home page the home page's own.
+  const textSection = root ? HOME_TEXT : focus
+  const textId = textSection?.id
+  const parts = useMemo(() => (textSection ? partsOf(textSection) : []), [textSection])
   const facts = parts.flatMap((p, index) => (p.lead ? [] : [{ part: p, index }]))
   const leadIndex = parts.findIndex((p) => p.lead)
   // The open part, and the section it belongs to, so it stays shut when another section is focused.
   const [open, setOpen] = useState<{ section: string; index: number } | null>(null)
   // A section with text of its own opens it at once, so the reader need not guess which nodes hold text.
   const openIndex =
-    open && open.section === focusId
+    open && open.section === textId
       ? open.index
-      : focus && leadIndex >= 0 && open?.section !== `shut:${focusId}`
+      : textSection && leadIndex >= 0 && open?.section !== `shut:${textId}`
         ? leadIndex
         : -1
   const docked = openIndex >= 0
@@ -150,10 +173,10 @@ export function GraphView({ page, focusId }: { page: Page; /** The section at th
   }
 
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(focusId ? { section: `shut:${focusId}`, index: -1 } : null)
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(textId ? { section: `shut:${textId}`, index: -1 } : null)
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [focusId])
+  }, [textId])
 
   /** Moves the inspector to a part, crossing into the previous or next section past either end. */
   const step = (index: number) => {
@@ -185,6 +208,18 @@ export function GraphView({ page, focusId }: { page: Page; /** The section at th
   }
   // The facts' ring: wide enough for their names beside the panel.
   const factR = Math.max(110, Math.min(cx - 245, half - 70))
+  // Every level but the home page has a node back up a level, as big as the others, in the far top-right corner.
+  const backAt = { x: cx - nodeR - 16, y: -half + nodeR + 16 }
+  const backTo = (title: string, hash: string, key: string): Spoke & { go: () => void } => ({
+    key: 'back',
+    title,
+    at: backAt,
+    go: () => {
+      pendingGlide = { key, from: backAt }
+      go(hash)
+    },
+  })
+  const home = backTo('Kairos', '#/', 'root')
   if (root) {
     centre = { key: 'root', title: 'Kairos' }
     spokes = navItems.map((item) => ({ key: item.id, title: item.label }))
@@ -193,11 +228,33 @@ export function GraphView({ page, focusId }: { page: Page; /** The section at th
       pendingGlide = { key: `page:${target.id}`, from: at }
       go(`#/${target.id}`)
     }
-    identity = { kind: 'Explore', title: 'Kairos', hint: 'Pick a page to see its sections.' }
+    identity = { kind: 'Explore', title: 'Kairos', hint: 'Pick a page to see its sections, or Kairos to read about it.' }
   } else if (!focus) {
     centre = { key: `page:${page.id}`, title: page.nav }
     spokes = page.sections.map((s) => ({ key: s.id, title: s.title, n: s.n }))
+    // The team page has one section, its members: it sits below the focus with each member fanned out beneath it.
+    const team = page.layout === 'team' ? page.sections[0] : undefined
+    const memberParts = team ? partsOf(team).flatMap((p, index) => (p.lead ? [] : [{ part: p, index }])) : []
+    if (team) {
+      const at = { x: 0, y: Math.min(150, half * 0.4) }
+      const r = Math.max(110, Math.min(150, half - at.y - nodeR - 12))
+      spokes = [
+        { key: team.id, title: team.title, at },
+        ...memberParts.map(({ part }, i) => {
+          const a = Math.PI * (0.88 - (0.76 * i) / Math.max(1, memberParts.length - 1))
+          return { key: part.title, title: part.title, from: at, at: { x: at.x + Math.cos(a) * r, y: at.y + Math.sin(a) * r } }
+        }),
+      ]
+    }
+    spokes.push(home)
     onPick = (i, at) => {
+      if (spokes[i].key === 'back') return home.go()
+      if (team && i > 0) {
+        const { index } = memberParts[i - 1]
+        pendingGlide = { key: `fact:${team.id}:${index}`, from: at }
+        setOpen({ section: team.id, index })
+        return go(`#/${page.id}/${team.id}`)
+      }
       const target = page.sections[i]
       pendingGlide = { key: `section:${target.id}`, from: at }
       go(`#/${page.id}/${target.id}`)
@@ -234,8 +291,9 @@ export function GraphView({ page, focusId }: { page: Page; /** The section at th
     identity = { kind: label(focus), title: openPart.title, back: [`← ${focus.title}`, () => toSection()] }
   } else {
     centre = { key: `section:${focus.id}`, title: focus.title, n: focus.n }
-    spokes = facts.map(({ part }) => ({ key: part.title, title: part.title, fact: true }))
-    onPick = (i, at) => toFact(facts[i].index, at)
+    const up = backTo(page.nav, `#/${page.id}`, `page:${page.id}`)
+    spokes = [...facts.map(({ part }): Spoke => ({ key: part.title, title: part.title, fact: true })), up]
+    onPick = (i, at) => (spokes[i].key === 'back' ? up.go() : toFact(facts[i].index, at))
     identity = { kind: page.nav, title: label(focus), back: [`← ${page.nav}`, () => go(`#/${page.id}`)] }
   }
   const ringFacts = !!focus && !openPart
@@ -265,20 +323,24 @@ export function GraphView({ page, focusId }: { page: Page; /** The section at th
             ry={ringFacts ? factR * 0.82 : Math.max(130, Math.min(half - nodeR - 20, 130 + 20 * spokes.length))}
             centreSelected={docked}
             onPick={onPick}
-            onCentre={focus && !openPart && leadIndex >= 0 ? () => setOpen({ section: focus.id, index: leadIndex }) : undefined}
+            onCentre={
+              textSection && !openPart && leadIndex >= 0
+                ? () => setOpen({ section: textSection.id, index: leadIndex })
+                : undefined
+            }
           />
         </div>
       )}
 
-      {focus && docked && (
+      {textSection && docked && (
         <Inspector
-          section={focus}
+          section={textSection}
           parts={parts}
           index={openIndex}
           previous={openIndex === 0 ? page.sections[focusIndex - 1] : undefined}
           next={openIndex === parts.length - 1 ? page.sections[focusIndex + 1] : undefined}
           onGo={step}
-          onClose={() => setOpen({ section: `shut:${focus.id}`, index: -1 })}
+          onClose={() => setOpen({ section: `shut:${textSection.id}`, index: -1 })}
         />
       )}
     </div>
@@ -321,25 +383,35 @@ function Hub({
     return () => cancelAnimationFrame(frame)
   }, [arrived])
   const start = from ? GLIDE : 0
-  const ring = ringLayout(spokes.length, rx, ry)
-  const ends = spokes.map((s, i) => s.at ?? ring[i])
+  const ring = ringLayout(spokes.filter((s) => !s.at).length, rx, ry)
+  let onRing = 0
+  const ends = spokes.map((s) => s.at ?? ring[onRing++])
+  // Zoomed out: when any two nodes would touch or leave too little line between them, every node is drawn 30% smaller.
+  const circles = [{ x: 0, y: 0, r: FOCUS_R }, ...ends.flatMap((p, i) => (spokes[i].fact ? [] : [{ ...p, r: nodeR }]))]
+  const crowded = circles.some((a, i) =>
+    circles.slice(i + 1).some((b) => Math.hypot(a.x - b.x, a.y - b.y) < a.r + b.r + MIN_LINE),
+  )
+  const zoom = crowded ? ZOOMED_OUT : 1
   const at = arrived || !from ? { x: 0, y: 0 } : from
   const CentreTag = onCentre ? 'button' : 'div'
   return (
     <>
       <svg className="graph-lines" aria-hidden="true">
         {ends.map((end, i) => {
-          const length = Math.hypot(end.x, end.y)
-          const ux = end.x / length
-          const uy = end.y / length
-          const stop = spokes[i].fact ? 0 : nodeR
+          // From the focus, or from the node it hangs off, to the neighbour's edge.
+          const origin = spokes[i].from ?? { x: 0, y: 0 }
+          const startR = (spokes[i].from ? nodeR : FOCUS_R) * zoom
+          const length = Math.hypot(end.x - origin.x, end.y - origin.y)
+          const ux = (end.x - origin.x) / length
+          const uy = (end.y - origin.y) / length
+          const stop = spokes[i].fact ? 0 : nodeR * zoom
           const delay = start + (i + 1) * REVEAL_STEP + REVEAL_FADE + LINE_AFTER
           return (
             <line
               key={i}
               className="graph-wire is-fact reveal-draw"
-              x1={ux * FOCUS_R}
-              y1={uy * FOCUS_R}
+              x1={origin.x + ux * startR}
+              y1={origin.y + uy * startR}
               x2={end.x - ux * stop}
               y2={end.y - uy * stop}
               pathLength={1}
@@ -357,7 +429,7 @@ function Hub({
               key={spoke.key}
               type="button"
               className="graph-node reveal"
-              style={{ transform: `translate(${end.x}px, ${end.y}px) translate(-50%, -50%)`, ...delay }}
+              style={{ transform: `translate(${end.x}px, ${end.y}px) translate(-50%, -50%) scale(${zoom})`, ...delay }}
               onClick={() => onPick(i, end)}
               title={spoke.n ? `${spoke.n}. ${spoke.title}` : spoke.title}
             >
@@ -383,7 +455,7 @@ function Hub({
       <CentreTag
         {...(onCentre ? { type: 'button' as const, onClick: onCentre, title: 'Open its text' } : {})}
         className={`graph-node is-focus${onCentre ? ' is-openable' : ''}${centreSelected ? ' is-selected' : ''}`}
-        style={{ transform: `translate(${at.x}px, ${at.y}px) translate(-50%, -50%)` }}
+        style={{ transform: `translate(${at.x}px, ${at.y}px) translate(-50%, -50%) scale(${zoom})` }}
       >
         {centre.n && <span className="graph-node-n">{centre.n}</span>}
         <span className="graph-node-label">{centre.title}</span>
