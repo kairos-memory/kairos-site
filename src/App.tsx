@@ -5,11 +5,14 @@
  */
 import { useEffect, useLayoutEffect, useMemo, useState } from 'react'
 
+import duckHead from './assets/duck-head.png'
 import logo from './assets/kairos-logo.svg'
 import logoLight from './assets/kairos-logo-light.svg'
 import { BlockView } from './components/Blocks'
 import { headingId } from './components/Markdown'
 import { NEXT_THEME, useThemeToggle } from './components/useThemeToggle'
+import { RoamingDuck } from './duck/RoamingDuck'
+import { useDuckToggle } from './duck/useDuckToggle'
 import { GraphView } from './graph/GraphView'
 import {
   caseStudy,
@@ -269,6 +272,7 @@ export function App() {
   const ids = useMemo(() => (page.paged ? [] : page.sections.map((s) => s.id)), [page])
   const observed = useActiveSection(ids)
   const [theme, toggleTheme] = useThemeToggle()
+  const [duckOn, toggleDuck] = useDuckToggle()
   const hasSections = page.layout !== 'team' && page.layout !== 'home'
   // Graph view: the site explored as a graph; the menu marks the focused section.
   const graph = theme === 'graph'
@@ -317,6 +321,18 @@ export function App() {
           ))}
         </div>
         <div className="topbar-tools">
+          <button
+            type="button"
+            className={duckOn ? 'theme-toggle duck-toggle is-on' : 'theme-toggle duck-toggle'}
+            aria-pressed={duckOn}
+            title={duckOn ? 'Send the ducks home' : 'Let the duck and her ducklings follow you'}
+            onClick={toggleDuck}
+            data-duck-toggle
+          >
+            <img src={duckHead} alt="" className="duck-toggle-icon" />
+            <span className="duck-toggle-label">Duck</span>
+            <span className="duck-toggle-switch" aria-hidden />
+          </button>
           <button
             type="button"
             className="theme-toggle"
@@ -508,6 +524,8 @@ export function App() {
           </footer>
         </>
       )}
+
+      {duckOn && <RoamingDuck />}
     </>
   )
 }

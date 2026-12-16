@@ -15,8 +15,10 @@ import {
   ConfigScene,
   EpisodeScene,
   ExtractScene,
+  FactScene,
   FailureScene,
   GraphScene,
+  MemoryFlowScene,
   TableScene,
   PipelineScene,
   PlayingContext,
@@ -163,6 +165,46 @@ export const SCENES: SceneEntry[] = [
           { who: 'Mark', side: 'user', text: 'What payment methods do we support?', at: 1 },
           { who: 'LLM', side: 'ai', text: 'Your application only accepts credit cards.', at: 1.8 },
         ]}
+      />
+    ),
+  },
+  {
+    match: 'full-context memory saving everything',
+    caption: 'Full-context memory: everything from one session is saved, and all of it comes back in the next.',
+    render: () => (
+      <MemoryFlowScene extract="everything" retrieve="everything" before="session 1 context" after="entire history of the universe" />
+    ),
+  },
+  {
+    match: 'vector-based memory retrieving similar chunks',
+    caption: 'Vector-based memory: everything is saved, but only the chunks similar to the query come back.',
+    render: () => (
+      <MemoryFlowScene
+        extract="everything"
+        retrieve="only chunks similar to the query"
+        before="session 1 context"
+        after="similar chunks only"
+      />
+    ),
+  },
+  {
+    match: 'Alice’s first episode stored as a fact',
+    caption: 'Each fact is stored with the date it became true.',
+    render: () => (
+      <FactScene
+        episode={{ title: 'Episode 1 · September 14, 2024', text: 'Alice: “I work at Shopify”' }}
+        fact={{ text: 'Alice: I work at Shopify', validAt: 'Sep 14, 2024' }}
+      />
+    ),
+  },
+  {
+    match: 'Alice’s second episode invalidating',
+    caption: 'A new fact pulls out similar facts, and any it contradicts are marked invalid from the new fact’s date.',
+    render: () => (
+      <FactScene
+        episode={{ title: 'Episode 2 · May 13, 2025', text: 'Alice: “I just got fired from Shopify”' }}
+        fact={{ text: 'Alice: I just got fired from Shopify', validAt: 'May 13, 2025' }}
+        similar={{ text: 'Alice: I work at Shopify', validAt: 'Sep 14, 2024', invalidAt: 'May 13, 2025' }}
       />
     ),
   },

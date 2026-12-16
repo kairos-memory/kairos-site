@@ -2,18 +2,7 @@
 
 Let’s start with the simplest possible approach: **full-context memory**. Like the name suggests, this approach passes the entire conversation history on every turn:
 
-```
-# Session 1:
-[end user] <—> [chatbot] <— context=[session 1 context] —> [LLM]
-                                    |
-                           extract (everything)
-                                    ↓
----                     [ DATABASE FOR MEMORIES ]
-                                    |
-                           retrieve (everything)
-# Session 2:                        ↓
-[end user] <—> [chatbot] <— context=[entire history of the universe] —> [LLM]
-```
+<visual: full-context memory saving everything and retrieving everything>
 
 <visual: the chatbot having to parse the entire history of the universe, and how context bloat leads to inflated token cost, worse response quality and lost-in-the-middle errors>
 
@@ -29,18 +18,7 @@ Let’s try a different approach: instead of supplying the context window with t
 
 One possible solution is to use a **vector-based memory system**. In this approach, each message is converted into a **vector embedding,** which is a numerical representation of its meaning. The system can then search for messages based on their similarity to the user’s query:
 
-```
-# Session 1:
-[end user] <—> [chatbot] <— context=[session 1 context] —> [LLM]
-                                    |
-                           extract (everything)
-                                    ↓
----                     [ DATABASE FOR MEMORIES ]
-                                    |
-             retrieve (only chunks similar to the user query)
-# Session 2:                        ↓
-[end user] <—> [chatbot] <— context=[similar chunks only] —> [LLM]
-```
+<visual: vector-based memory retrieving similar chunks only>
 
 <visual: how vector databases and vector similarity search work (3D space, vector clusters, embedding the query and pulling out similar vectors)>
 
@@ -60,29 +38,11 @@ Let’s see what we can do to address these failures.
 
 One possible approach to improve our system’s temporal reasoning is to add **temporal metadata** to each fact, describing when that fact was true:
 
-```
-# Episode 1
-[September 14, 2024] Alice: "I work at Shopify"
---> stored as ("Alice: I work at Shopify")--valid_at: September 14, 2024
-```
+<visual: Alice’s first episode stored as a fact with its date>
 
 Then, when a new fact enters the system, pull out similar facts and mark them as invalid if they contradict the new fact:
 
-```
-# Episode 2
-[May 13, 2025] Alice: "I just got fired from Shopify"
---> ("Alice: I just got fired from Shopify")--valid_at: May 13, 2025
-
---> find similar facts
-      ("Alice: I work at Shopify")--valid_at: September 14, 2024
-
---> evaluate each similar fact for contradictions
-      does ("Alice: I just got fired from Shopify") contradict
-      ("Alice: I work at Shopify")?
-      --> yes
---> update temporal metadata on contradicted facts
-      ("Alice: I work at Shopify")--invalid_at: May 13, 2025
-```
+<visual: Alice’s second episode invalidating the older Shopify fact>
 
 <visual: the episodes above in a simple vector DB diagram, showing how each chunk’s temporal metadata answers “is this fact still valid?”>
 

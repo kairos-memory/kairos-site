@@ -847,3 +847,162 @@ export function PipelineScene({ names, rows }: { names: [string, string, string]
     </svg>
   )
 }
+
+/* ---------- Memory flow: what one session saves to a memory database, and what the next gets back ---------- */
+
+/**
+ * Two sessions of the pipeline, one above the other, with a memory database between them: the first session's context
+ * is extracted into it, and the second session's context is retrieved from it. On hover a dot runs the whole way down.
+ */
+export function MemoryFlowScene({
+  extract,
+  retrieve,
+  before,
+  after,
+}: {
+  /** What is extracted from the first session, and retrieved for the second. */
+  extract: string
+  retrieve: string
+  /** The first and second sessions' context. */
+  before: string
+  after: string
+}) {
+  const boxW = 120
+  const chip = (text: string) => text.length * 6.6 + 24
+  const userX = 106
+  const appX = userX + boxW + 70
+  const llmX = appX + boxW + Math.max(chip(before), chip(after)) + 50
+  const width = llmX + boxW + 20
+  const midX = (appX + boxW + llmX) / 2
+  const rowY = [52, 282]
+  const dbTop = 146
+  const dbH = 46
+  const down = `M${midX} ${rowY[0] + 12} L${midX} ${rowY[1] - 12}`
+  const columns = [
+    { x: userX, name: 'end user', tone: 'blue' },
+    { x: appX, name: 'chatbot', tone: 'purple' },
+    { x: llmX, name: 'LLM', tone: 'green' },
+  ]
+  return (
+    <svg viewBox={`0 0 ${width} 312`} className="v-svg" role="img">
+      <path d={down} className="v-link" />
+      <circle r={4} className="v-flow t-yellow" style={{ offsetPath: `path('${down}')` }} />
+      <text x={midX + 12} y={(rowY[0] + dbTop) / 2 + 8} className="v-label v-stamp">
+        extract ({extract})
+      </text>
+      <text x={midX + 12} y={(dbTop + dbH + rowY[1]) / 2 + 2} className="v-label v-stamp">
+        retrieve ({retrieve})
+      </text>
+      <g className="t-pink">
+        <rect x={midX - 100} y={dbTop} width={200} height={dbH} rx={8} className="v-shape" />
+        <text x={midX} y={dbTop + 27} textAnchor="middle" className="v-label">
+          memory database
+        </text>
+      </g>
+      {rowY.map((y, i) => {
+        const context = i === 0 ? before : after
+        const w = chip(context)
+        return (
+          <g key={y}>
+            <text x={20} y={y + 4} className="v-label v-stamp">
+              session {i + 1}
+            </text>
+            <path d={`M${userX + boxW} ${y} L${appX} ${y} M${appX + boxW} ${y} L${llmX} ${y}`} className="v-link" />
+            {columns.map((c) => (
+              <g key={c.name} className={`t-${c.tone}`}>
+                <rect x={c.x} y={y - 18} width={boxW} height={36} rx={6} className="v-shape" />
+                <text x={c.x + boxW / 2} y={y + 4} textAnchor="middle" className="v-label">
+                  {c.name}
+                </text>
+              </g>
+            ))}
+            <g className="t-yellow">
+              <rect x={midX - w / 2} y={y - 12} width={w} height={24} rx={12} className="v-shape" />
+              <text x={midX} y={y + 4} textAnchor="middle" className="v-label">
+                {context}
+              </text>
+            </g>
+          </g>
+        )
+      })}
+    </svg>
+  )
+}
+
+/* ---------- Facts with validity windows: an episode stored as a fact, and an older fact it invalidates ---------- */
+
+interface StoredFact {
+  text: string
+  validAt: string
+  invalidAt?: string
+}
+
+/**
+ * An episode on the left, stored as a fact with the date it became true. With `similar`, the new fact pulls out a
+ * similar older fact, finds that it contradicts it, and marks the older fact invalid from the new one's date.
+ */
+export function FactScene({
+  episode,
+  fact,
+  similar,
+}: {
+  episode: { title: string; text: string }
+  fact: StoredFact
+  similar?: StoredFact
+}) {
+  const factX = 430
+  const factW = 310
+  const box = (f: StoredFact, y: number, tone: Tone, d: number, invalid?: string) => (
+    <g className={`t-${tone} v-fade`} style={at(d)}>
+      <rect x={factX} y={y} width={factW} height={invalid ? 86 : 64} rx={8} className="v-shape" />
+      <text x={factX + 16} y={y + 26} className="v-label">
+        {f.text}
+      </text>
+      <text x={factX + 16} y={y + 48} className="v-label v-stamp">
+        valid_at · {f.validAt}
+      </text>
+      {invalid && (
+        <>
+          <line x1={factX + 12} y1={y + 22} x2={factX + 16 + f.text.length * 6.6} y2={y + 22} pathLength={1} className="v-strike v-draw" style={at(d + 1.2)} />
+          <g className="t-pink v-pop" style={at(d + 1.2)}>
+            <text x={factX + 16} y={y + 70} className="v-label v-stamp">
+              invalid_at · {invalid}
+            </text>
+          </g>
+        </>
+      )}
+    </g>
+  )
+  return (
+    <svg viewBox={`0 0 760 ${similar ? 282 : 104}`} className="v-svg" role="img">
+      <g className="t-blue">
+        <rect x={20} y={20} width={300} height={64} rx={8} className="v-shape" />
+        <text x={36} y={44} className="v-label v-stamp">
+          {episode.title}
+        </text>
+        <text x={36} y={68} className="v-label">
+          {episode.text}
+        </text>
+      </g>
+      <line x1={320} y1={52} x2={factX} y2={52} pathLength={1} className="v-link v-draw" style={at(0.2)} />
+      <text x={(320 + factX) / 2} y={44} textAnchor="middle" className="v-label v-stamp">
+        stored as
+      </text>
+      {box(fact, 20, 'green', 0.6)}
+      {similar && (
+        <>
+          <line x1={factX + factW / 2} y1={84} x2={factX + factW / 2} y2={176} pathLength={1} className="v-link v-draw" style={at(1.2)} />
+          <text x={factX + factW / 2 + 12} y={134} className="v-label v-stamp">
+            find similar facts
+          </text>
+          <g className="t-pink v-fade" style={at(2.2)}>
+            <text x={factX - 16} y={214} textAnchor="end" className="v-label v-stamp">
+              contradicts the new fact? yes
+            </text>
+          </g>
+          {box(similar, 176, 'grey', 1.6, similar.invalidAt)}
+        </>
+      )}
+    </svg>
+  )
+}
