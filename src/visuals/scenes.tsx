@@ -4,7 +4,7 @@
  * build once (visuals.css). An element's start time is its --d, set with at().
  */
 import type React from 'react'
-import type { CSSProperties, ReactNode } from 'react'
+import { useLayoutEffect, useRef, type CSSProperties, type ReactNode } from 'react'
 
 export type Tone = 'blue' | 'pink' | 'yellow' | 'green' | 'purple' | 'grey'
 
@@ -404,7 +404,7 @@ function dashes(x1: number, x2: number) {
 /**
  * Three engineers, each with an agent, and project knowledge scattered among them. The people, agents and notes are
  * always drawn; the broken link between each pair of agents builds: its dashes run in from both ends, then the circle
- * closes around the gap and the cross appears in it.
+ * closes around the gap as the cross fades in inside it.
  */
 export function TeamScene() {
   const people = [
@@ -456,7 +456,7 @@ export function TeamScene() {
               )),
             )}
             <circle cx={x} cy={149} r={r} pathLength={1} className="v-cross v-draw" style={at(start + 0.45)} />
-            <text x={x} y={153} textAnchor="middle" className="v-label t-pink v-stamp v-pop" style={at(start + 1)}>
+            <text x={x} y={153} textAnchor="middle" className="v-label t-pink v-stamp v-fade" style={at(start + 0.55)}>
               ✕
             </text>
           </g>
@@ -518,7 +518,7 @@ export function BloatScene() {
   )
 }
 
-/** Episodes flow in from where the team works; context flows out to each agent. */
+/** Episodes flow in from where the team works; context flows out to each agent. Only the flowing dots move. */
 export function ArchScene() {
   const sources = ['agent chats', 'meeting notes', 'Linear', 'GitHub']
   const agents = ["Mark's agent", "Ivy's agent", "Alex's agent"]
@@ -528,25 +528,25 @@ export function ArchScene() {
     <svg viewBox="0 0 640 280" className="v-svg" role="img">
       {[...inPaths, ...outPaths].map((d, i) => (
         <g key={d}>
-          <path d={d} pathLength={1} className="v-link v-draw" style={at(0.6 + i * 0.12)} />
-          <circle r={4} className={`v-flow t-${i < inPaths.length ? 'yellow' : 'green'}`} style={{ offsetPath: `path('${d}')`, ...at(1.6 + i * 0.27) }} />
+          <path d={d} className="v-link" />
+          <circle r={4} className={`v-flow t-${i < inPaths.length ? 'yellow' : 'green'}`} style={{ offsetPath: `path('${d}')`, ...at(i * 0.27) }} />
         </g>
       ))}
       {sources.map((s, i) => (
-        <g key={s} className="v-pop t-grey" style={at(i * 0.12)}>
+        <g key={s} className="t-grey">
           <rect x={20} y={40 + i * 60} width={130} height={36} rx={6} className="v-shape" />
           <text x={85} y={63 + i * 60} textAnchor="middle" className="v-label">
             {s}
           </text>
         </g>
       ))}
-      <text x={193} y={30} textAnchor="middle" className="v-label v-stamp v-fade" style={at(1)}>
+      <text x={193} y={30} textAnchor="middle" className="v-label v-stamp">
         episodes
       </text>
-      <text x={445} y={30} textAnchor="middle" className="v-label v-stamp v-fade" style={at(1.4)}>
+      <text x={445} y={30} textAnchor="middle" className="v-label v-stamp">
         context
       </text>
-      <g className="v-pop t-yellow" style={at(0.3)}>
+      <g className="t-yellow">
         <rect x={236} y={30} width={168} height={236} rx={10} className="v-shape" />
         <text x={320} y={54} textAnchor="middle" className="v-text">
           Kairos
@@ -557,8 +557,8 @@ export function ArchScene() {
         { label: 'Graphiti', x: 252, y: 128, w: 136, tone: 'purple' },
         { label: 'Neo4j', x: 252, y: 196, w: 64, tone: 'green' },
         { label: 'Postgres', x: 324, y: 196, w: 64, tone: 'blue' },
-      ].map((b, i) => (
-        <g key={b.label} className={`v-pop t-${b.tone}`} style={at(0.6 + i * 0.15)}>
+      ].map((b) => (
+        <g key={b.label} className={`t-${b.tone}`}>
           <rect x={b.x} y={b.y} width={b.w} height={40} rx={6} className="v-shape" />
           <text x={b.x + b.w / 2} y={b.y + 25} textAnchor="middle" className="v-label">
             {b.label}
@@ -566,7 +566,7 @@ export function ArchScene() {
         </g>
       ))}
       {agents.map((a, i) => (
-        <g key={a} className="v-pop t-green" style={at(1 + i * 0.12)}>
+        <g key={a} className="t-green">
           <rect x={486} y={62 + i * 70} width={134} height={36} rx={6} className="v-shape" />
           <text x={553} y={85 + i * 70} textAnchor="middle" className="v-label">
             {a}
@@ -577,25 +577,71 @@ export function ArchScene() {
   )
 }
 
-/** The source text of one episode, with the entities in it marked one after another. */
+/** Seconds between one entity's extraction and the next (ExtractScene). */
+const EXTRACT_STEP = 1.3
+/** How long a word's highlight takes to fill. */
+const MARK_FILL = 0.5
+
+/** The source text of one episode, always drawn, with the entities in it marked one after another. */
 export function EpisodeScene({ source, parts }: { source: string; parts: (string | { mark: string; tone: Tone })[] }) {
   let n = 0
   return (
     <div className="v-card">
-      <p className="v-card-meta v-fade" style={at(0)}>
-        Episode · {source}
-      </p>
-      <p className="v-card-text v-rise" style={at(0.2)}>
+      <p className="v-card-meta">Episode · {source}</p>
+      <p className="v-card-text">
         {parts.map((p, i): ReactNode =>
           typeof p === 'string' ? (
             p
           ) : (
-            <mark key={i} className={`v-mark t-${p.tone}`} style={at(0.9 + n++ * 0.45)}>
+            <mark key={i} className={`v-mark t-${p.tone}`} style={at(0.2 + n++ * EXTRACT_STEP)}>
               {p.mark}
             </mark>
           ),
         )}
       </p>
+    </div>
+  )
+}
+
+/**
+ * Extraction: each marked word in the episode is highlighted, then a copy of it slides down from the word to its
+ * place as an entity, while the highlighted word stays in the text. The slide starts from wherever the word sits, so
+ * each entity's offset to its word is measured (and measured again when the figure is resized).
+ */
+export function ExtractScene({ source, parts }: { source: string; parts: (string | { mark: string; tone: Tone })[] }) {
+  const root = useRef<HTMLDivElement>(null)
+  const marks = parts.filter((p) => typeof p !== 'string')
+  useLayoutEffect(() => {
+    const el = root.current
+    if (!el) return
+    const measure = () => {
+      const words = el.querySelectorAll<HTMLElement>('.v-mark')
+      el.querySelectorAll<HTMLElement>('.v-entity-slot').forEach((slot, k) => {
+        const word = words[k]?.getBoundingClientRect()
+        const home = slot.getBoundingClientRect()
+        if (!word) return
+        const entity = slot.firstElementChild as HTMLElement
+        entity.style.setProperty('--dx', `${word.left + word.width / 2 - (home.left + home.width / 2)}px`)
+        entity.style.setProperty('--dy', `${word.top + word.height / 2 - (home.top + home.height / 2)}px`)
+      })
+    }
+    measure()
+    const observer = new ResizeObserver(measure)
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [])
+  return (
+    <div ref={root} className="v-extract">
+      <EpisodeScene source={source} parts={parts} />
+      <div className="v-entities">
+        {marks.map((m, k) => (
+          <span key={m.mark} className="v-entity-slot">
+            <span className={`v-entity t-${m.tone}`} style={at(0.2 + k * EXTRACT_STEP + MARK_FILL)}>
+              {m.mark}
+            </span>
+          </span>
+        ))}
+      </div>
     </div>
   )
 }

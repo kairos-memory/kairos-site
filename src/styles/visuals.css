@@ -382,6 +382,23 @@
   line-height: 1.4;
 }
 
+/* Extraction (ExtractScene): the entities, in a row under the episode. */
+.v-entities {
+  display: flex;
+  justify-content: center;
+  gap: clamp(16px, 6vw, 56px);
+  padding: 18px 0 8px;
+}
+
+.v-entity {
+  display: inline-block;
+  padding: 7px 18px;
+  border: 1.5px solid var(--stroke);
+  border-radius: 999px;
+  background: var(--fill);
+  font-size: 16px;
+}
+
 .v-mark {
   color: inherit;
   padding: 0 2px;
@@ -716,6 +733,19 @@
   }
 }
 
+/* From on top of its word, as a copy of it, down to its place as an entity. */
+@keyframes v-slide {
+  from {
+    transform: translate(var(--dx, 0), var(--dy, 0));
+  }
+}
+
+@keyframes v-show {
+  from {
+    opacity: 0;
+  }
+}
+
 @keyframes v-flow {
   0% {
     offset-distance: 0%;
@@ -782,6 +812,12 @@
 
 .viz.is-playing .v-pulse {
   animation: v-pulse 1.4s ease-out var(--d, 0s) 3;
+}
+
+.viz.is-playing .v-entity {
+  animation:
+    v-show 0s var(--d, 0s) both,
+    v-slide 0.8s cubic-bezier(0.3, 0, 0.2, 1) var(--d, 0s) both;
 }
 
 .viz.is-playing .v-flow {

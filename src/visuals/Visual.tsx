@@ -14,6 +14,7 @@ import {
   cluster,
   ConfigScene,
   EpisodeScene,
+  ExtractScene,
   FailureScene,
   GraphScene,
   TableScene,
@@ -29,6 +30,8 @@ interface SceneEntry {
   match: string
   caption: string
   render: () => ReactNode
+  /** Drawn complete and never animated. */
+  still?: boolean
 }
 
 /** Other memories spread among Alice's three, clear of their labels and of the query's lines. */
@@ -139,6 +142,7 @@ export const SCENES: SceneEntry[] = [
   {
     match: 'comparison table',
     caption: 'Existing memory systems compared with Kairos.',
+    still: true,
     render: () => (
       <TableScene
         columns={['Zep', 'Mem0', 'Graphiti', 'Cognee', 'Kairos']}
@@ -156,6 +160,7 @@ export const SCENES: SceneEntry[] = [
   {
     match: 'the original episode',
     caption: 'An episode: the source text, exactly as it arrived.',
+    still: true,
     render: () => (
       <EpisodeScene
         source="meeting notes"
@@ -167,34 +172,24 @@ export const SCENES: SceneEntry[] = [
     match: 'the entities checkout',
     caption: 'Extraction finds the entities in the episode.',
     render: () => (
-      <>
-        <EpisodeScene
-          source="meeting notes"
-          parts={[
-            'During ',
-            { mark: 'checkout', tone: 'blue' },
-            ', check the ',
-            { mark: 'inventory', tone: 'green' },
-            ' first before accepting an ',
-            { mark: 'order', tone: 'pink' },
-            '.',
-          ]}
-        />
-        <GraphScene
-          height={110}
-          nodes={[
-            { id: 'checkout', label: 'checkout', x: 140, y: 55, tone: 'blue', at: 1 },
-            { id: 'inventory', label: 'inventory', x: 320, y: 55, tone: 'green', at: 1.45 },
-            { id: 'order', label: 'order', x: 500, y: 55, tone: 'pink', at: 1.9 },
-          ]}
-          edges={[]}
-        />
-      </>
+      <ExtractScene
+        source="meeting notes"
+        parts={[
+          'During ',
+          { mark: 'checkout', tone: 'blue' },
+          ', check the ',
+          { mark: 'inventory', tone: 'green' },
+          ' first before accepting an ',
+          { mark: 'order', tone: 'pink' },
+          '.',
+        ]}
+      />
     ),
   },
   {
     match: 'the facts “checkout',
     caption: 'Facts connect the entities: each is an edge with a name.',
+    still: true,
     render: () => (
       <GraphScene
         nodes={[
@@ -212,6 +207,7 @@ export const SCENES: SceneEntry[] = [
   {
     match: 'prefer to code',
     caption: 'A developer’s preference, said in passing, becomes an episode.',
+    still: true,
     render: () => (
       <ChatScene
         lines={[{ who: 'Ivy', side: 'user', text: 'I prefer small, focused pull requests with tests alongside.', at: 0 }]}
@@ -222,6 +218,7 @@ export const SCENES: SceneEntry[] = [
   {
     match: 'specific tech stack',
     caption: 'A team decision, recorded once and available to every agent.',
+    still: true,
     render: () => (
       <ChatScene
         lines={[{ who: 'Alex', side: 'user', text: 'We decided on Python, FastAPI and Neo4j for the backend.', at: 0 }]}
@@ -237,6 +234,7 @@ export const SCENES: SceneEntry[] = [
   {
     match: 'custom entity',
     caption: 'An ingestion config tells extraction what matters in this graph.',
+    still: true,
     render: () => (
       <ConfigScene
         rows={[
@@ -406,9 +404,9 @@ export const SCENES: SceneEntry[] = [
  * A figure whose scene builds itself once: the first hover, focus or tap plays it, and later ones do nothing. Until
  * then the scene is drawn complete. Without a caption it is just the scene.
  */
-export function VisualFigure({ caption, children }: { caption?: string; children: ReactNode }) {
+export function VisualFigure({ caption, still, children }: { caption?: string; still?: boolean; children: ReactNode }) {
   const [played, setPlayed] = useState(false)
-  const play = () => setPlayed(true)
+  const play = () => setPlayed(!still)
   return (
     <figure className={played ? 'figure viz is-playing' : 'figure viz'} tabIndex={0} onPointerEnter={play} onFocus={play}>
       <div className="viz-stage">{children}</div>
@@ -421,7 +419,7 @@ export function VisualFigure({ caption, children }: { caption?: string; children
 export function Visual({ label }: { label: string }) {
   const scene = SCENES.find((s) => label.includes(s.match))
   return (
-    <VisualFigure caption={scene ? scene.caption : label}>
+    <VisualFigure caption={scene ? scene.caption : label} still={scene?.still}>
       {scene ? (
         scene.render()
       ) : (
