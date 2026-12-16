@@ -397,11 +397,25 @@
   padding: 18px 0 8px;
 }
 
+.v-entity-slot {
+  display: inline-grid;
+  place-items: center;
+}
+
+.v-entity-slot > .v-entity {
+  grid-area: 1 / 1;
+}
+
+.v-entity.is-sizer {
+  visibility: hidden;
+}
+
 .v-entity {
   display: inline-block;
+  white-space: nowrap;
   padding: 7px 18px;
   border: 1.5px solid var(--stroke);
-  border-radius: 999px;
+  border-radius: 20px;
   background: var(--fill);
   font-size: 16px;
 }
@@ -731,10 +745,15 @@
   }
 }
 
-/* From on top of its word, as a copy of it, down to its place as an entity. */
+/* From on top of its word, as a copy of its highlight, down to its place, becoming the entity's rounded node. */
 @keyframes v-slide {
   from {
     transform: translate(var(--dx, 0), var(--dy, 0));
+    padding: 0 2px;
+    border-color: transparent;
+    border-radius: 3px;
+    box-shadow: inset 0 -1.5px 0 var(--stroke);
+    font-size: var(--word-size, 20px);
   }
 }
 
@@ -807,13 +826,14 @@
   animation: v-pulse 1.4s ease-out var(--d, 0s) 3;
 }
 
-.viz.is-playing .v-entity {
+.viz.is-playing .v-entity:not(.is-sizer) {
   animation:
     v-show 0s var(--d, 0s) both,
     v-slide 0.8s cubic-bezier(0.3, 0, 0.2, 1) var(--d, 0s) both;
 }
 
-.viz.is-playing .v-flow {
+/* The architecture's dots flow only while the figure is hovered or focused, and stop when it is left. */
+.viz:is(:hover, :focus-visible) .v-flow {
   animation: v-flow 1.8s linear var(--d, 0s) infinite;
 }
 

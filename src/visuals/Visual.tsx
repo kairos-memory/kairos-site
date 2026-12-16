@@ -354,6 +354,7 @@ export const SCENES: SceneEntry[] = [
   },
   {
     match: 'search latency',
+    still: true,
     caption:
       'Search latency, p95 (lower is better). Kairos before used OpenAI embeddings; it now runs a local embedding model. Kairos measured on LoCoMo conv-26; Zep and Mem0 are their published numbers.',
     render: () => (
@@ -371,6 +372,7 @@ export const SCENES: SceneEntry[] = [
   },
   {
     match: 'ingestion cost',
+    still: true,
     caption:
       'Chat ingestion cost per 1,000 sessions (lower is better). Kairos is 51.8% cheaper than Graphiti out of the box. LoCoMo chat sessions, with cache writes billed at the real 1.25× rate. Mem0 is its published number.',
     render: () => (
@@ -387,6 +389,7 @@ export const SCENES: SceneEntry[] = [
   },
   {
     match: 'LoCoMo accuracy against context',
+    still: true,
     caption: 'LoCoMo accuracy vs. context window size. Full context: 26,031 tokens, 72.9%.',
     render: () => (
       <ScatterScene
@@ -403,6 +406,7 @@ export const SCENES: SceneEntry[] = [
   },
   {
     match: 'LongMemEval-S accuracy against context',
+    still: true,
     caption: 'LongMemEval-S accuracy vs. context window size. Full context: ~115,000 tokens, 60.2%.',
     render: () => (
       <ScatterScene

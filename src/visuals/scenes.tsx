@@ -570,7 +570,7 @@ export function BloatScene() {
   )
 }
 
-/** Episodes flow in from where the team works; context flows out to each agent. Only the flowing dots move. */
+/** Episodes flow in from where the team works; context flows out to each agent. Only the flowing dots move, while hovered. */
 export function ArchScene() {
   const sources = ['agent chats', 'meeting notes', 'Linear', 'GitHub']
   const agents = ["Mark's agent", "Ivy's agent", "Alex's agent"]
@@ -656,8 +656,9 @@ export function EpisodeScene({ source, parts }: { source: string; parts: (string
 }
 
 /**
- * Extraction: each marked word in the episode is highlighted, then a copy of it slides down from the word to its
- * place as an entity, while the highlighted word stays in the text. The slide starts from wherever the word sits, so
+ * Extraction: each marked word in the episode is highlighted, then a copy of it, still shaped like the highlight,
+ * slides down from the word to its place and becomes the entity's rounded node, while the highlighted word stays in
+ * the text. The slide starts from wherever the word sits, so
  * each entity's offset to its word is measured (and measured again when the figure is resized).
  */
 export function ExtractScene({ source, parts }: { source: string; parts: (string | { mark: string; tone: Tone })[] }) {
@@ -672,9 +673,10 @@ export function ExtractScene({ source, parts }: { source: string; parts: (string
         const word = words[k]?.getBoundingClientRect()
         const home = slot.getBoundingClientRect()
         if (!word) return
-        const entity = slot.firstElementChild as HTMLElement
+        const entity = slot.lastElementChild as HTMLElement
         entity.style.setProperty('--dx', `${word.left + word.width / 2 - (home.left + home.width / 2)}px`)
         entity.style.setProperty('--dy', `${word.top + word.height / 2 - (home.top + home.height / 2)}px`)
+        entity.style.setProperty('--word-size', getComputedStyle(words[k]).fontSize)
       })
     }
     measure()
@@ -688,6 +690,10 @@ export function ExtractScene({ source, parts }: { source: string; parts: (string
       <div className="v-entities">
         {marks.map((m, k) => (
           <span key={m.mark} className="v-entity-slot">
+            {/* An unseen copy holds the slot at the node's final size while the entity changes shape. */}
+            <span className={`v-entity is-sizer t-${m.tone}`} aria-hidden="true">
+              {m.mark}
+            </span>
             <span className={`v-entity t-${m.tone}`} style={at(0.2 + k * EXTRACT_STEP + MARK_FILL)}>
               {m.mark}
             </span>
