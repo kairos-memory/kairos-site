@@ -435,7 +435,8 @@ export function FailureScene() {
       <g className="v-pop" style={at(right)}>
         <rect x={413} y={183} width={14} height={14} rx={3} className="v-query" />
       </g>
-      <Typed text={rightQ} start={right + 0.15} x={420} y={222} textAnchor="middle" className="v-text v-small v-query-text" />
+      {/* Set 10% of the width right of the query, clear of the divider. */}
+      <Typed text={rightQ} start={right + 0.15} x={484} y={222} textAnchor="middle" className="v-text v-small v-query-text" />
       <text x={555} y={172} textAnchor="middle" className="v-label t-pink v-stamp v-blink" style={at(missedAt + 0.4)}>
         ✕ never retrieved
       </text>
