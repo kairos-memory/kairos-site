@@ -832,9 +832,16 @@
     v-slide 0.8s cubic-bezier(0.3, 0, 0.2, 1) var(--d, 0s) both;
 }
 
-/* The architecture's dots flow only while the figure is hovered or focused, and stop when it is left. */
+/*
+ * The architecture's dots flow only while the figure is hovered or focused. Leaving pauses them where they are, and
+ * the next hover carries on from there.
+ */
+.viz .v-flow {
+  animation: v-flow 1.8s linear var(--d, 0s) infinite paused;
+}
+
 .viz:is(:hover, :focus-visible) .v-flow {
-  animation: v-flow 1.8s linear var(--d, 0s) infinite;
+  animation-play-state: running;
 }
 
 @media (prefers-reduced-motion: reduce) {
