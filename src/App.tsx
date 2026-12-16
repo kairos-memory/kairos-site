@@ -171,18 +171,21 @@ function Home() {
   // The last page hovered in the index keeps its lines drawn until another is hovered.
   const [lit, setLit] = useState<string | null>(null)
   return (
-    <main className="home">
-      <div className="home-main">
-        <div className="home-lead">
-          <h1 className="home-head">
+    <>
+      <Masthead page={home} />
+      <main className="home">
+        <div className="home-main">
+          <p className="home-head">
             Kairos is an open-source, self-hosted memory system built around bi-temporal knowledge graphs.
-          </h1>
+          </p>
+          <section className="home-how" aria-labelledby="home-how-title">
+            <h2 className="home-how-title" id="home-how-title">
+              How Kairos works
+            </h2>
+            {/* The path a memory takes through Kairos, as a timeline revealed like the dashboard's graph explorer. */}
+            <StackGraph />
+          </section>
         </div>
-        <div className="home-side">
-          {/* Kairos and the parts it runs with, revealed like the dashboard's graph explorer. */}
-          <StackGraph />
-        </div>
-      </div>
       <nav className="home-index" aria-label="Pages">
         {navItems.map((item) => (
           <a
@@ -199,7 +202,8 @@ function Home() {
           </a>
         ))}
       </nav>
-    </main>
+      </main>
+    </>
   )
 }
 
