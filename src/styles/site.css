@@ -295,9 +295,28 @@ button {
 .stack-graph {
   display: block;
   width: 100%;
-  max-width: 420px;
   height: auto;
   overflow: visible;
+}
+
+/* Across the page where there is room for it; down it where there is not. */
+.stack-graph.is-across {
+  max-width: 1180px;
+}
+
+.stack-graph.is-down {
+  display: none;
+  max-width: 420px;
+}
+
+@media (max-width: 900px) {
+  .stack-graph.is-across {
+    display: none;
+  }
+
+  .stack-graph.is-down {
+    display: block;
+  }
 }
 
 .sg-node {
