@@ -70,9 +70,9 @@ export interface Page {
 /** The team (the Team page and the case study's closing section). */
 export const TEAM: TeamMember[] = [
   { name: 'Christine Lin', email: 'lin.christine19@gmail.com' },
-  { email: 'zachary.rodland@gmail.com' },
-  { email: 'huwgoma@gmail.com' },
-  { email: 'cefdluna@gmail.com' },
+  { name: 'Zach Rodland', email: 'zachary.rodland@gmail.com' },
+  { name: 'Hugo Ma', email: 'huwgoma@gmail.com' },
+  { name: 'Dan Luna', email: 'cefdluna@gmail.com' },
 ]
 
 const md = (source: string): Block[] => [{ type: 'markdown', source }]
