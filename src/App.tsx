@@ -9,9 +9,8 @@ import logo from './assets/kairos-logo.svg'
 import logoLight from './assets/kairos-logo-light.svg'
 import { BlockView } from './components/Blocks'
 import { useThemeToggle } from './components/useThemeToggle'
-import { caseStudy, docsPages, home, navItems, pages, TAGLINE, type Page, type Section } from './content/pages'
-import { GraphScene } from './visuals/scenes'
-import { VisualFigure } from './visuals/Visual'
+import { caseStudy, docsPages, home, navItems, pages, type Page, type Section } from './content/pages'
+import { StackGraph } from './visuals/StackGraph'
 
 /** The Kairos repository. */
 const GITHUB_URL = 'https://github.com/kairos-memory/kairos'
@@ -134,37 +133,8 @@ function Home() {
           Kairos is an open-source, self-hosted memory system built around bi-temporal knowledge graphs.
         </h1>
         <div className="home-side">
-          <p className="home-summary">
-            {TAGLINE.lead} {TAGLINE.body}
-          </p>
-          <a className="meta-link" href={`#/${caseStudy.id}`}>
-            Read the case study →
-          </a>
-          <div className="home-visual">
-            {/* One fact with both of its times: the idea Kairos is built on. Hover replays it. */}
-            <VisualFigure>
-              <GraphScene
-                viewBox="190 58 256 84"
-                stampOffset={38}
-                nodes={[
-                  { id: 'alice', label: 'Alice', x: 230, y: 80, tone: 'blue' },
-                  { id: 'acme', label: 'Acme', x: 410, y: 80, tone: 'green' },
-                ]}
-                edges={[
-                  {
-                    from: 'alice',
-                    to: 'acme',
-                    label: 'WORKS_AT',
-                    at: 0.6,
-                    stamps: [
-                      { text: 'valid_at: Dec 4, 2026 · in the world', at: 1.2, tone: 'blue' },
-                      { text: 'created_at: Dec 4, 2026 · in Kairos', at: 1.7, tone: 'purple' },
-                    ],
-                  },
-                ]}
-              />
-            </VisualFigure>
-          </div>
+          {/* Kairos and the parts it runs with, revealed like the dashboard's graph explorer. */}
+          <StackGraph />
         </div>
       </div>
       <nav className="home-index" aria-label="Pages">

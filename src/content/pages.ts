@@ -219,9 +219,3 @@ export const home: Page = {
   layout: 'home',
   sections: [],
 }
-
-/** What Kairos is, for the home page's header. */
-export const TAGLINE = {
-  lead: 'Self-hosted memory infrastructure for AI applications.',
-  body: 'Turn conversations and documents into a temporal knowledge graph, retrieve relevant context, and track how facts change over time.',
-}
