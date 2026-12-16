@@ -125,6 +125,26 @@ export function click(m: Motion, target: Point, viewportWidth: number): Motion {
   return startMove(m, target, viewportWidth)
 }
 
+/** A hop on the spot (the space bar). Only from standing: a hop, walk or flight already under way carries on. */
+export function hop(m: Motion): Motion {
+  if (m.mode !== 'idle') return m
+  return { ...m, mode: 'jump', pending: null, zig: null, trip: { from: m.pos, to: m.pos, elapsed: 0, duration: 0.5, height: 56 } }
+}
+
+/**
+ * Move the duck by (dx, dy) pixels, carried by the arrow keys. Standing, it steps; mid-hop, the hop carries it
+ * along; walking or flying to a click, the keys wait.
+ */
+export function nudge(m: Motion, dx: number, dy: number): Motion {
+  const facing: 1 | -1 = Math.abs(dx) > 0 ? (dx > 0 ? 1 : -1) : m.facing
+  if (m.mode === 'idle') return { ...m, pos: { x: m.pos.x + dx, y: m.pos.y + dy }, facing, zig: null }
+  if (m.mode === 'jump' && m.trip) {
+    const move = (p: Point) => ({ x: p.x + dx, y: p.y + dy })
+    return { ...m, facing, trip: { ...m.trip, from: move(m.trip.from), to: move(m.trip.to) } }
+  }
+  return m
+}
+
 /** Advance the duck by `dt` seconds. */
 export function step(m: Motion, dt: number, viewportWidth: number): Motion {
   if ((m.mode === 'walk' || m.mode === 'jump') && m.trip) {

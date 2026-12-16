@@ -4,6 +4,8 @@ import {
   catchUpSpeed,
   click,
   createMotion,
+  hop,
+  nudge,
   MAX_OFFSCREEN_SECONDS,
   RUN_SPEED,
   step,
@@ -28,6 +30,18 @@ describe('duck motion', () => {
     const done = run(m, 1)
     expect(done.mode).toBe('idle')
     expect(done.pos).toEqual({ x: 160, y: 500 })
+  })
+
+  it('hops on the spot and lands where it stood', () => {
+    const m = hop(createMotion({ x: 100, y: 500 }))
+    expect(m.mode).toBe('jump')
+    expect(run(m, 1).pos).toEqual({ x: 100, y: 500 })
+  })
+
+  it('steps with the arrow keys, and is carried along mid-hop', () => {
+    expect(nudge(createMotion({ x: 100, y: 500 }), -10, 0).pos).toEqual({ x: 90, y: 500 })
+    const landed = run(nudge(hop(createMotion({ x: 100, y: 500 })), 20, 0), 1)
+    expect(landed.pos).toEqual({ x: 120, y: 500 })
   })
 
   it('flies to clicks more than half the width away', () => {
