@@ -143,7 +143,7 @@ body {
 .roaming-duck-body {
   position: relative;
   height: calc(var(--duck-size) * 1.15);
-  width: calc(var(--duck-size) * 1.15 * 304 / 514);
+  width: calc(var(--duck-size) * 1.15 * 320 / 514);
   transform-origin: 50% 100%;
   filter: drop-shadow(0 6px 10px rgb(0 0 0 / 35%));
 }
@@ -201,6 +201,7 @@ body {
   transition: opacity 0.15s ease;
 }
 
+.roaming-duck.is-jump .roaming-duck-shadow,
 .roaming-duck.is-fly .roaming-duck-shadow {
   opacity: 0;
 }
@@ -238,6 +239,12 @@ body {
 
 .roaming-duck.is-running .duck-feet-walk-b {
   animation-delay: -0.24s;
+}
+
+/* Hopping: stretched tall, leaning into the hop. */
+.roaming-duck.is-jump .roaming-duck-body {
+  transform: rotate(8deg) scale(0.94, 1.08);
+  transition: transform 0.12s ease;
 }
 
 /* Flying: leaning forward and fluttering. */

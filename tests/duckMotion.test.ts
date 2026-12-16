@@ -22,6 +22,18 @@ function run(m: Motion, seconds: number): Motion {
 }
 
 describe('duck motion', () => {
+  it('hops to clicks within twice its height', () => {
+    const m = click(createMotion({ x: 100, y: 500 }, 100), { x: 160, y: 500 }, W)
+    expect(m.mode).toBe('jump')
+    const done = run(m, 1)
+    expect(done.mode).toBe('idle')
+    expect(done.pos).toEqual({ x: 160, y: 500 })
+  })
+
+  it('flies to clicks more than half the width away', () => {
+    expect(click(createMotion({ x: 100, y: 500 }), { x: 700, y: 500 }, W).mode).toBe('fly')
+  })
+
   it('walks to clicks less than half the width away', () => {
     const m = click(createMotion({ x: 100, y: 500 }), { x: 400, y: 500 }, W)
     expect(m.mode).toBe('walk')

@@ -1,8 +1,9 @@
 /**
  * The roaming duck's movement rules, kept free of the DOM so they can be unit tested.
  *
- * - A click less than half the viewport width away is a walk along the ground; anything farther is a flight.
- * - A walk always arrives before the duck moves again. Clicks made mid-walk wait: at most one waits,
+ * - A click within `jumpReach` (twice the duck's height) is a hop; farther, up to half the viewport width, a walk
+ *   along the ground; anything farther is a flight.
+ * - A hop or walk always arrives before the duck moves again. Clicks made meanwhile wait: at most one waits,
  *   and a newer click replaces it, so the duck skips the clicks in between.
  * - A flight changes course to the newest click at once.
  * Positions are page pixels (the duck stays where it lands as the page scrolls); `pos` is the point
@@ -29,10 +30,12 @@ export interface Flight {
 
 export interface Motion {
   pos: Point
-  mode: 'idle' | 'walk' | 'fly'
+  mode: 'idle' | 'jump' | 'walk' | 'fly'
+  /** Clicks closer than this (pixels) are a hop. */
+  jumpReach: number
   trip: Trip | null
   flight: Flight | null
-  /** The one click waiting for the current walk to arrive. */
+  /** The one click waiting for the current hop or walk to arrive. */
   pending: Point | null
   /** 1 = facing right, -1 = facing left. */
   facing: 1 | -1
@@ -56,8 +59,11 @@ const FLY_SPEED = 720
 const CLICK_WALK_SPEED = 260
 const ARRIVE_RADIUS = 4
 
-export function createMotion(pos: Point): Motion {
-  return { pos, mode: 'idle', trip: null, flight: null, pending: null, facing: 1, lift: 0, zig: null }
+/** The default hop reach: twice the height of a 50px duck. */
+export const JUMP_REACH = 100
+
+export function createMotion(pos: Point, jumpReach: number = JUMP_REACH): Motion {
+  return { pos, jumpReach, mode: 'idle', trip: null, flight: null, pending: null, facing: 1, lift: 0, zig: null }
 }
 
 function distance(a: Point, b: Point): number {
@@ -73,6 +79,15 @@ function startMove(m: Motion, target: Point, viewportWidth: number): Motion {
   const d = distance(m.pos, target)
   const facing = facingToward(m.pos, target, m.facing)
   if (d < 1) return { ...m, pending: null }
+  if (d < m.jumpReach) {
+    return {
+      ...m,
+      mode: 'jump',
+      facing,
+      pending: null,
+      trip: { from: m.pos, to: target, elapsed: 0, duration: 0.36 + d / 1400, height: 34 + d * 0.22 },
+    }
+  }
   if (d < viewportWidth * 0.5) {
     return {
       ...m,
@@ -104,7 +119,7 @@ export function click(m: Motion, target: Point, viewportWidth: number): Motion {
   if (m.mode === 'fly' && m.flight) {
     return { ...m, flight: { ...m.flight, target }, pending: null }
   }
-  if (m.mode === 'walk') {
+  if (m.mode === 'walk' || m.mode === 'jump') {
     return { ...m, pending: target }
   }
   return startMove(m, target, viewportWidth)
@@ -112,7 +127,7 @@ export function click(m: Motion, target: Point, viewportWidth: number): Motion {
 
 /** Advance the duck by `dt` seconds. */
 export function step(m: Motion, dt: number, viewportWidth: number): Motion {
-  if (m.mode === 'walk' && m.trip) {
+  if ((m.mode === 'walk' || m.mode === 'jump') && m.trip) {
     const j = { ...m.trip, elapsed: m.trip.elapsed + dt }
     const t = Math.min(1, j.elapsed / j.duration)
     const arc = 4 * t * (1 - t) * j.height

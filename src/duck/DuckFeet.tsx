@@ -7,7 +7,7 @@
  */
 
 /** The figure's coordinates (duck-figure.svg's viewBox). */
-export const FIGURE_VIEW_BOX = '334 124 304 514'
+export const FIGURE_VIEW_BOX = '330 124 320 514'
 
 const INK = '#000000'
 const FILL = 'url(#duck-foot-yellow)'

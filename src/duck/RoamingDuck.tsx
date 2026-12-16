@@ -7,9 +7,10 @@
  * runs at 800px/s while it is entirely off screen, faster if needed so it is never off screen for more
  * than 5 seconds (speeds in duckMotion.ts).
  *
- * Ducklings follow it in a line, each a little behind the one before. Now and then one waddles over a letter or a
- * figure and gets stuck there, wobbling, until it frees itself and hurries after the others (flying when they are
- * more than half the screen away).
+ * Ducklings follow it in a line, each a little behind the one before, flying when they are more than half the screen
+ * away. On some trips one duckling, picked at random, is clumsy: while walking (never flying or standing) over a
+ * letter of the page's text it may get stuck there, wobbling. The ones behind walk round it and carry on; once the
+ * rest have gathered round the resting duck, it frees itself and waddles back to the end of the line.
  *
  * The layer sits over the page content and lets every click through. Movement rules live in duckMotion.ts; this
  * component drives them per animation frame.
@@ -21,22 +22,55 @@ import { DuckFeet } from './DuckFeet'
 import { catchUpSpeed, click, createMotion, step, WALK_SPEED, walkToward, type Motion } from './duckMotion'
 
 /** What the duck is doing; duck.css animates the standing duck for each. */
-type DuckPose = 'stand' | 'walk' | 'fly'
+type DuckPose = 'stand' | 'jump' | 'walk' | 'fly'
 
 const EDGE_GAP = 12
 const DUCKLINGS = 4
 /** How far behind the one before it each duckling keeps, in pixels. */
 const DUCKLING_GAP = 26
-/** What a duckling can get stuck on. */
-const SNAGS = 'h1, h2, h3, h4, p, li, figure, svg, img, pre, .home-head, .home-cta-button, .masthead-title'
+/** Chance that a trip has one clumsy duckling, which may get stuck on the text it crosses. */
+const CLUMSY_CHANCE = 0.5
+/** How long the group must have been gathered round the duck before a stuck duckling frees itself. */
+const GATHERED_MS = 700
 
 interface Duckling {
   pos: { x: number; y: number }
   facing: 1 | -1
   pose: 'stand' | 'walk' | 'fly' | 'stuck'
-  /** Stuck until this time; then free of snags until `freeUntil`. */
-  stuckUntil: number
-  freeUntil: number
+  stuck: boolean
+  /** Freed from a snag and waddling back to the group: it walks, however far away the group is. */
+  rejoining: boolean
+}
+
+/** Whether a page point (viewport coordinates) is on a letter of the page's text, not in a figure or the top bar. */
+function onText(x: number, y: number): boolean {
+  const doc = document as Document & {
+    caretPositionFromPoint?: (x: number, y: number) => { offsetNode: Node; offset: number } | null
+  }
+  let node: Node | null = null
+  let offset = 0
+  if (doc.caretPositionFromPoint) {
+    const p = doc.caretPositionFromPoint(x, y)
+    node = p?.offsetNode ?? null
+    offset = p?.offset ?? 0
+  } else if (document.caretRangeFromPoint) {
+    const r = document.caretRangeFromPoint(x, y)
+    node = r?.startContainer ?? null
+    offset = r?.startOffset ?? 0
+  }
+  if (!node || node.nodeType !== Node.TEXT_NODE || !node.parentElement) return false
+  if (node.parentElement.closest('svg, figure, .topbar, .duck-layer, button')) return false
+  const text = node.textContent ?? ''
+  // The caret lands beside the nearest letter; check the point is on that letter (or the one before it).
+  const range = document.createRange()
+  for (const i of [offset, offset - 1]) {
+    if (i < 0 || i >= text.length || !text[i].trim()) continue
+    range.setStart(node, i)
+    range.setEnd(node, i + 1)
+    const b = range.getBoundingClientRect()
+    if (x >= b.left - 2 && x <= b.right + 2 && y >= b.top && y <= b.bottom) return true
+  }
+  return false
 }
 /** Keep the walking pose this long after the last step, so steady scrolling reads as one walk. */
 const WALK_LINGER_MS = 220
@@ -88,43 +122,86 @@ export function RoamingDuck() {
       pos: { x: start.x - (i + 1) * DUCKLING_GAP, y: start.y },
       facing: 1,
       pose: 'stand',
-      stuckUntil: 0,
-      freeUntil: 0,
+      stuck: false,
+      rejoining: false,
     }))
+    /** The line, front to back. A freed duckling joins at the back. */
+    let order = ducklings.map((_, i) => i)
+    /** The duckling that may get stuck on this trip, if any. */
+    let clumsy: number | null = null
+    /** Since when the rest of the group has been gathered round the resting duck. */
+    let gatheredSince: number | null = null
 
-    /** Move each duckling after the one ahead of it; it may snag on whatever it is crossing. */
-    const moveDucklings = (lead: { x: number; y: number }, dt: number, now: number) => {
-      ducklings.forEach((d, i) => {
-        const ahead = i === 0 ? lead : ducklings[i - 1].pos
+    /** A click starts a trip: now and then one duckling, picked at random, is the clumsy one. */
+    const startTrip = () => {
+      const anyStuck = ducklings.some((d) => d.stuck)
+      clumsy = !reduced && !anyStuck && Math.random() < CLUMSY_CHANCE ? Math.floor(Math.random() * DUCKLINGS) : null
+    }
+
+    /**
+     * Move the ducklings in a line behind the duck. A stuck duckling drops out of the line: the ones behind it
+     * close up, walk round it and carry on. Once the rest have gathered round the resting duck, it frees itself
+     * and waddles back to the end of the line.
+     */
+    const moveDucklings = (lead: { x: number; y: number }, leadResting: boolean, dt: number, now: number) => {
+      const line = order.filter((i) => !ducklings[i].stuck)
+      let allClose = true
+      line.forEach((i, k) => {
+        const d = ducklings[i]
+        const ahead = k === 0 ? lead : ducklings[line[k - 1]].pos
         const dx = ahead.x - d.pos.x
         const dy = ahead.y - d.pos.y
         const dist = Math.hypot(dx, dy)
-        if (now < d.stuckUntil) {
-          d.pose = 'stuck'
-          return
-        }
-        if (dist <= DUCKLING_GAP || reduced) {
+        if (dist <= DUCKLING_GAP + 2 || reduced) {
           if (reduced && dist > DUCKLING_GAP) {
             d.pos = { x: ahead.x - (dx / dist) * DUCKLING_GAP, y: ahead.y - (dy / dist) * DUCKLING_GAP }
           }
           d.pose = 'stand'
+          d.rejoining = false
           return
         }
-        const far = dist > window.innerWidth * 0.5
-        const speed = far ? 760 : dist > 160 ? 420 : WALK_SPEED * 1.1
+        allClose = false
+        // Fly after the group when it is more than half the screen away, except when waddling back from a snag.
+        const far = !d.rejoining && dist > window.innerWidth * 0.5
+        const speed = far ? 760 : d.rejoining ? WALK_SPEED * 1.3 : dist > 160 ? 420 : WALK_SPEED * 1.1
         const move = Math.min(speed * dt, dist - DUCKLING_GAP)
-        d.pos = { x: d.pos.x + (dx / dist) * move, y: d.pos.y + (dy / dist) * move }
-        if (Math.abs(dx) > 1) d.facing = dx > 0 ? 1 : -1
-        d.pose = far ? 'fly' : 'walk'
-        // Walking over a letter or a figure, it sometimes gets stuck there for a moment.
-        if (!far && now > d.freeUntil && Math.random() < dt * 0.8) {
-          const under = document.elementFromPoint(d.pos.x - window.scrollX, d.pos.y - window.scrollY - 6)
-          if (under?.closest(SNAGS) && !under.closest('.topbar')) {
-            d.stuckUntil = now + 1200 + Math.random() * 1400
-            d.freeUntil = d.stuckUntil + 3000
+        let pos = { x: d.pos.x + (dx / dist) * move, y: d.pos.y + (dy / dist) * move }
+        // Step round a stuck duckling rather than through it.
+        for (const other of ducklings) {
+          if (!other.stuck) continue
+          const ox = pos.x - other.pos.x
+          const oy = pos.y - other.pos.y
+          const od = Math.hypot(ox, oy)
+          if (od < DUCKLING_GAP) {
+            // Sideways, across the direction of travel, on whichever side it is already leaning.
+            const side = ox * -dy + oy * dx >= 0 ? 1 : -1
+            const push = (DUCKLING_GAP - od) * 0.6
+            pos = { x: pos.x + (-dy / dist) * push * side, y: pos.y + (dx / dist) * push * side }
           }
         }
+        d.pos = pos
+        if (Math.abs(dx) > 1) d.facing = dx > 0 ? 1 : -1
+        d.pose = far ? 'fly' : 'walk'
+        if (i === clumsy && !far && onText(pos.x - window.scrollX, pos.y - window.scrollY - 4) && Math.random() < dt * 4) {
+          d.stuck = true
+          d.pose = 'stuck'
+          clumsy = null
+        }
       })
+
+      const gathered = leadResting && allClose
+      gatheredSince = gathered ? (gatheredSince ?? now) : null
+      for (const i of order) {
+        const d = ducklings[i]
+        if (!d.stuck) continue
+        d.pose = 'stuck'
+        if (gatheredSince !== null && now - gatheredSince > GATHERED_MS) {
+          d.stuck = false
+          d.rejoining = true
+          order = [...order.filter((j) => j !== i), i]
+          gatheredSince = null
+        }
+      }
     }
 
     const onClick = (e: MouseEvent) => {
@@ -137,7 +214,10 @@ export function RoamingDuck() {
       const target = clampToPage({ x: e.clientX + window.scrollX, y: e.clientY + window.scrollY })
       followScroll = false
       walkTarget = null
-      motion.current = reduced ? createMotion(target) : click(motion.current, target, window.innerWidth)
+      // A click within twice the duck's height is a hop.
+      const current = { ...motion.current, jumpReach: 2 * duckHeight() }
+      motion.current = reduced ? createMotion(target) : click(current, target, window.innerWidth)
+      startTrip()
     }
 
     const onScroll = () => {
@@ -189,7 +269,8 @@ export function RoamingDuck() {
       if (!walking && m.zig) m = { ...m, zig: null }
       motion.current = m
 
-      const next: DuckPose = m.mode === 'fly' ? 'fly' : m.mode === 'walk' || walking ? 'walk' : 'stand'
+      const next: DuckPose =
+        m.mode === 'fly' ? 'fly' : m.mode === 'jump' ? 'jump' : m.mode === 'walk' || walking ? 'walk' : 'stand'
       if (next !== poseRef.current) {
         poseRef.current = next
         setPose(next)
@@ -201,7 +282,7 @@ export function RoamingDuck() {
         node.style.setProperty('--facing', String(m.facing))
         node.classList.toggle('is-running', walking && running)
       }
-      moveDucklings(m.pos, dt, now)
+      moveDucklings(m.pos, m.mode === 'idle' && !walking, dt, now)
       ducklings.forEach((d, i) => {
         const baby = babies.current[i]
         if (!baby) return
