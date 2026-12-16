@@ -580,7 +580,7 @@ button {
 /* A centred column, as on the write-up: the menu at 236px, then the text at up to 756px. */
 .layout {
   display: grid;
-  grid-template-columns: 236px minmax(0, 840px);
+  grid-template-columns: 236px minmax(0, 1fr);
   justify-content: start;
   gap: 64px;
   max-width: 1232px;
@@ -643,8 +643,10 @@ button {
   border-top: 1px solid var(--hair);
 }
 
+/* The number hangs to the left: wrapped lines start under the title, not under the number. */
 .toc a {
-  display: block;
+  display: flex;
+  align-items: baseline;
   width: 100%;
   padding: clamp(2px, 0.6vh, 7px) 6px clamp(2px, 0.6vh, 7px) 10px;
   font-size: clamp(11px, 1.75vh, 14.5px);
@@ -706,7 +708,11 @@ button {
 
 /* ---------- Article ---------- */
 
+/* The text column: wide, and centred in the space beside the menu. */
 .content {
+  width: 100%;
+  max-width: 960px;
+  margin: 0 auto;
   padding: 40px 0 96px;
   counter-reset: figure;
 }
@@ -754,6 +760,7 @@ button {
 
 .toc-n {
   display: inline-block;
+  flex: none;
   min-width: 1.2em;
   margin-right: 6px;
 }
