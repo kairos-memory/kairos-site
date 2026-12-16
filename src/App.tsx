@@ -178,6 +178,14 @@ function Home() {
           <p className="home-head">
             Kairos is an open-source, self-hosted memory system built around bi-temporal knowledge graphs.
           </p>
+          <div className="home-cta">
+            <a className="home-cta-button is-primary" href={`#/${caseStudy.id}`}>
+              Read case study <span aria-hidden>→</span>
+            </a>
+            <a className="home-cta-button" href="#/guides">
+              Quick start <span aria-hidden>↗</span>
+            </a>
+          </div>
           <section className="home-how" aria-labelledby="home-how-title">
             <h2 className="home-how-title" id="home-how-title">
               How Kairos works

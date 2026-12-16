@@ -277,6 +277,47 @@ button {
   max-width: 980px;
 }
 
+/* The two calls to action under the headline: the case study in Kairos yellow, Quick Start outlined. */
+.home-cta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 28px;
+}
+
+.home-cta-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 28px;
+  border: 1.5px solid var(--ink);
+  border-radius: 8px;
+  font-family: var(--sans);
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--ink);
+  text-decoration: none;
+  transition:
+    background 0.15s,
+    color 0.15s;
+}
+
+.home-cta-button:hover {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.home-cta-button.is-primary {
+  border-color: #f6bd16;
+  background: #f6bd16;
+  color: #141412;
+}
+
+.home-cta-button.is-primary:hover {
+  border-color: #e0a800;
+  background: #e0a800;
+}
+
 .home-how {
   margin-top: 64px;
 }
