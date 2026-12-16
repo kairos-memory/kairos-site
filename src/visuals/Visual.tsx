@@ -19,6 +19,7 @@ import {
   GraphScene,
   TableScene,
   TeamScene,
+  typedEnd,
   VectorScene,
   type GEdge,
   type GNode,
@@ -249,16 +250,19 @@ export const SCENES: SceneEntry[] = [
   {
     match: 'two nodes connected',
     caption: 'Two entities and the fact between them.',
+    still: true,
     render: () => <GraphScene {...aliceShopify()} />,
   },
   {
     match: 'one timestamp added',
     caption: 'A temporal knowledge graph adds a time to the fact.',
+    still: true,
     render: () => <GraphScene {...aliceShopify([{ text: 'valid_at: Sept 14, 2024', at: 1.2, tone: 'blue' }])} />,
   },
   {
     match: 'both real-world',
     caption: 'A bi-temporal graph records when the fact was true in the world and when the system learned it.',
+    still: true,
     render: () => (
       <GraphScene
         {...aliceShopify([
@@ -271,33 +275,45 @@ export const SCENES: SceneEntry[] = [
   {
     match: 'growing with each episode',
     caption: 'Each episode adds to the graph; a contradicting fact closes the old one instead of deleting it.',
-    render: () => (
-      <GraphScene
-        steps={[
-          { text: 'Episode 1 · “I work at Shopify!”', at: 0 },
-          { text: 'Episode 2 · Bob: “she’s leaking company secrets to Zep”', at: 1.6 },
-          { text: 'Episode 3 · “I just got fired”', at: 3 },
-        ]}
-        nodes={[
-          { id: 'alice', label: 'Alice', x: 140, y: 190, tone: 'blue', at: 0.3 },
-          { id: 'shopify', label: 'Shopify', x: 520, y: 90, tone: 'green', at: 0.5 },
-          { id: 'zep', label: 'Zep', x: 520, y: 250, tone: 'purple', at: 1.9 },
-        ]}
-        edges={[
-          {
-            from: 'alice',
-            to: 'shopify',
-            label: 'WORKS_AT',
-            bend: -90,
-            at: 0.8,
-            invalidAt: 3.9,
-            stamps: [{ text: 'invalid_at: May 13, 2025', at: 4.1, tone: 'pink' }],
-          },
-          { from: 'alice', to: 'zep', label: 'LEAKING_SECRETS_TO', bend: 10, at: 2.2 },
-          { from: 'alice', to: 'shopify', label: 'FIRED_FROM', bend: 40, at: 3.3 },
-        ]}
-      />
-    ),
+    render: () => {
+      // Each episode is typed, then the fact it adds draws (0.6s, label 0.35s in); the next episode follows.
+      const episodes = [
+        'Episode 1 · “I work at Shopify!”',
+        'Episode 2 · Bob: “she’s leaking company secrets to Zep”',
+        'Episode 3 · “I just got fired”',
+      ]
+      const starts: number[] = []
+      const facts: number[] = []
+      episodes.forEach((text, k) => {
+        starts.push(k === 0 ? 0 : facts[k - 1] + 1)
+        facts.push(typedEnd(text, starts[k]) + 0.15)
+      })
+      const closed = facts[2] + 0.7
+      return (
+        <GraphScene
+          steps={episodes.map((text, k) => ({ text, at: starts[k] }))}
+          stillNodes
+          nodes={[
+            { id: 'alice', label: 'Alice', x: 140, y: 190, tone: 'blue' },
+            { id: 'shopify', label: 'Shopify', x: 520, y: 90, tone: 'green' },
+            { id: 'zep', label: 'Zep', x: 520, y: 250, tone: 'purple' },
+          ]}
+          edges={[
+            {
+              from: 'alice',
+              to: 'shopify',
+              label: 'WORKS_AT',
+              bend: -90,
+              at: facts[0],
+              invalidAt: closed,
+              stamps: [{ text: 'invalid_at: May 13, 2025', at: closed + 0.4, tone: 'pink' }],
+            },
+            { from: 'alice', to: 'zep', label: 'LEAKING_SECRETS_TO', bend: 10, at: facts[1] },
+            { from: 'alice', to: 'shopify', label: 'FIRED_FROM', bend: 40, at: facts[2] },
+          ]}
+        />
+      )
+    },
   },
   {
     match: 'how vector databases',
@@ -330,6 +346,7 @@ export const SCENES: SceneEntry[] = [
         query={ALICE_QUERY}
         hits={[6, 7, 8]}
         labelSide="left"
+        rankOnDot
         answer={{ text: '✓ Alice works at Acme', tone: 'green' }}
       />
     ),

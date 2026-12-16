@@ -85,11 +85,15 @@ function nodeWidth(label: string) {
   return label.length * 8.4 + 30
 }
 
-/** Entities as rounded boxes and facts as labelled curves between them; steps list the episodes as they arrive. */
+/**
+ * Entities as rounded boxes and facts as labelled curves between them; steps list the episodes, each typed in at its
+ * time. `stillNodes` draws the entities from the start.
+ */
 export function GraphScene({
   nodes,
   edges,
   steps = [],
+  stillNodes = false,
   height = 280,
   viewBox = `0 0 640 ${height}`,
   stampOffset = 26,
@@ -97,6 +101,7 @@ export function GraphScene({
   nodes: GNode[]
   edges: GEdge[]
   steps?: { text: string; at: number }[]
+  stillNodes?: boolean
   height?: number
   /** To crop the drawing to its middle, where it is shown small. */
   viewBox?: string
@@ -107,9 +112,7 @@ export function GraphScene({
   return (
     <svg viewBox={viewBox} className="v-svg" role="img">
       {steps.map((s, i) => (
-        <text key={s.text} x={20} y={28 + i * 20} className="v-label v-step v-fade" style={at(s.at)}>
-          {s.text}
-        </text>
+        <Typed key={s.text} text={s.text} start={s.at} x={20} y={28 + i * 20} className="v-label v-step" />
       ))}
       {edges.map((e, i) => {
         const a = byId.get(e.from)!
@@ -167,7 +170,7 @@ export function GraphScene({
       {nodes.map((n, i) => {
         const w = nodeWidth(n.label)
         return (
-          <g key={n.id} className={`v-pop t-${n.tone}`} style={at(n.at ?? i * 0.25)}>
+          <g key={n.id} className={stillNodes ? `t-${n.tone}` : `v-pop t-${n.tone}`} style={at(n.at ?? i * 0.25)}>
             <rect x={n.x - w / 2} y={n.y - 18} width={w} height={36} rx={18} className="v-shape" />
             <text x={n.x} y={n.y + 5} textAnchor="middle" className="v-text">
               {n.label}
@@ -243,6 +246,7 @@ export function VectorScene({
   hits,
   answer,
   labelSide = 'right',
+  rankOnDot = false,
 }: {
   points: VPoint[]
   query: { x: number; y: number; label: string }
@@ -250,6 +254,8 @@ export function VectorScene({
   answer?: { text: string; tone: Tone }
   /** Labels left of their dots keep the query's lines (drawn to the right) clear of them. */
   labelSide?: 'left' | 'right'
+  /** Number each hit on its dot, as its line reaches it, instead of in a circle on the line. */
+  rankOnDot?: boolean
 }) {
   const lx = (x: number) => (labelSide === 'right' ? x + 14 : x - 14)
   const anchor = labelSide === 'right' ? 'start' : 'end'
@@ -257,34 +263,40 @@ export function VectorScene({
   const hitAt = (rank: number) => typedEnd(query.label, queryAt + 0.1) + 0.3 + rank * 0.5
   /** A hit's label shows as its line (0.6s) reaches the dot. */
   const reached = (i: number) => (hits.includes(i) ? hitAt(hits.indexOf(i)) + 0.6 : undefined)
+  // Drawn below the query's lines, or above them when the numbers sit on the dots.
+  const dots = (
+    <>
+      {points.map((p, i) => {
+          const shownAt = reached(i)
+          const fade = shownAt === undefined ? '' : ' v-fade'
+          return (
+            <g key={i}>
+              <circle cx={p.x} cy={p.y} r={rankOnDot && shownAt !== undefined ? 10 : p.label ? 8 : 6} className={`v-dot t-${p.tone}`} />
+              {p.label && (
+                <text x={lx(p.x)} y={p.y + 4} textAnchor={anchor} className={`v-text v-small${fade}`} style={at(shownAt ?? 0)}>
+                  {p.label}
+                </text>
+              )}
+              {p.sub && (
+                <text
+                  x={lx(p.x)}
+                  y={p.y + 19}
+                  textAnchor={anchor}
+                  className={`v-label t-${p.subTone ?? 'grey'} v-stamp${fade}`}
+                  style={at(shownAt ?? 0)}
+                >
+                  {p.sub}
+                </text>
+              )}
+            </g>
+          )
+        })}
+    </>
+  )
   return (
     <svg viewBox="0 0 640 280" className="v-svg" role="img">
       <Axes />
-      {points.map((p, i) => {
-        const shownAt = reached(i)
-        const fade = shownAt === undefined ? '' : ' v-fade'
-        return (
-          <g key={i}>
-            <circle cx={p.x} cy={p.y} r={p.label ? 8 : 6} className={`v-dot t-${p.tone}`} />
-            {p.label && (
-              <text x={lx(p.x)} y={p.y + 4} textAnchor={anchor} className={`v-text v-small${fade}`} style={at(shownAt ?? 0)}>
-                {p.label}
-              </text>
-            )}
-            {p.sub && (
-              <text
-                x={lx(p.x)}
-                y={p.y + 19}
-                textAnchor={anchor}
-                className={`v-label t-${p.subTone ?? 'grey'} v-stamp${fade}`}
-                style={at(shownAt ?? 0)}
-              >
-                {p.sub}
-              </text>
-            )}
-          </g>
-        )
-      })}
+      {!rankOnDot && dots}
       {hits.map((p, rank) => {
         // Each rank sits further along its line than the one before, so neighbouring hits' numbers stay apart.
         const f = 0.45 + rank * 0.15
@@ -293,15 +305,31 @@ export function VectorScene({
         return (
           <g key={p}>
             <line x1={query.x} y1={query.y} x2={points[p].x} y2={points[p].y} pathLength={1} className="v-link v-draw" style={at(hitAt(rank))} />
-            <g className="v-pop" style={at(hitAt(rank) + 0.25)}>
-              <circle cx={rx} cy={ry} r={9} className="v-rank" />
-              <text x={rx} y={ry + 4} textAnchor="middle" className="v-label v-rank-text">
-                {rank + 1}
-              </text>
-            </g>
+            {!rankOnDot && (
+              <g className="v-pop" style={at(hitAt(rank) + 0.25)}>
+                <circle cx={rx} cy={ry} r={9} className="v-rank" />
+                <text x={rx} y={ry + 4} textAnchor="middle" className="v-label v-rank-text">
+                  {rank + 1}
+                </text>
+              </g>
+            )}
           </g>
         )
       })}
+      {rankOnDot && dots}
+      {rankOnDot &&
+        hits.map((p, rank) => (
+          <text
+            key={p}
+            x={points[p].x}
+            y={points[p].y + 3.5}
+            textAnchor="middle"
+            className="v-label v-rank-text v-pop"
+            style={at(hitAt(rank) + 0.6)}
+          >
+            {rank + 1}
+          </text>
+        ))}
       <circle cx={query.x} cy={query.y} r={10} className="v-pulse" style={at(queryAt)} />
       <g className="v-pop" style={at(queryAt)}>
         <rect x={query.x - 7} y={query.y - 7} width={14} height={14} rx={3} className="v-query" />
