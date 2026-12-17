@@ -31,16 +31,7 @@ At the core of Kairos is a Python API that coordinates memory ingestion and retr
 
 #### Application Architecture
 
-| Component | Responsibility |
-|---|---|
-| Python API | Coordinates ingestion, retrieval, authentication, and graph access. |
-| Graphiti | Handles temporal graph operations, including entity resolution and fact invalidation. |
-| PostgreSQL | Stores application records, credentials, graph ownership, ingestion configurations, and original episodes. |
-| Neo4j | Stores entities, relationships, and their temporal metadata. |
-| Local embedding model | Generates vector embeddings for semantic search and graph ingestion. |
-| Dashboard | Provides an administrative interface for managing applications, graphs, and developer access. |
-| MCP servers | Allow AI agents to interact with Kairos through MCP tools. |
-| External LLM providers | Support extraction, entity resolution, contradiction detection, and optional reranking. |
+<visual: Kairos application architecture with a legend for each component>
 
 #### Storage Architecture
 

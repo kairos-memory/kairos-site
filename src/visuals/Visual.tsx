@@ -18,6 +18,7 @@ import {
   MemoryFlowScene,
   TableScene,
   PlayingContext,
+  StackScene,
   TeamScene,
   type GEdge,
   type GNode,
@@ -203,6 +204,12 @@ export const SCENES: SceneEntry[] = [
     match: 'Kairos architecture',
     caption: 'Kairos ingests episodes from where the team works and gives each agent the context it needs.',
     render: () => <ArchScene />,
+  },
+  {
+    match: 'application architecture',
+    caption: 'Kairos’s components on one Docker Compose host; the legend says what each is for.',
+    still: true,
+    render: () => <StackScene />,
   },
   {
     match: 'custom entity',

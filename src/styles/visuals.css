@@ -157,6 +157,10 @@
   stroke-dasharray: 4 4;
 }
 
+.v-arrow-head {
+  fill: var(--muted);
+}
+
 /* An outline that groups boxes, such as a cloud account. */
 .v-frame {
   fill: none;
@@ -441,6 +445,54 @@
 }
 
 /* Phones: tighter columns and smaller type, so five products fit the width. */
+/* ---------- Architecture legend (StackScene): one numbered line per component ---------- */
+
+.v-legend {
+  list-style: none;
+  margin: 18px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 24px;
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+.v-legend li {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+
+.v-legend-num {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--fill);
+  border: 1.5px solid var(--stroke);
+  font-family: var(--mono);
+  font-size: 11px;
+  line-height: 17px;
+  text-align: center;
+  color: var(--stroke);
+}
+
+/* Phones: one legend column, and the diagram keeps a readable size and scrolls sideways. */
+@media (max-width: 560px) {
+  .v-legend {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .v-stack-scroll {
+    overflow-x: auto;
+  }
+
+  .v-stack-scroll .v-svg {
+    min-width: 560px;
+  }
+}
+
 /* ---------- Benchmark charts (visuals/bench.tsx) ---------- */
 
 .v-bars {

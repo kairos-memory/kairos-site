@@ -429,6 +429,138 @@ export function ArchScene() {
   )
 }
 
+/** Kairos's components, numbered as in the legend (the order of the old Application Architecture table). */
+const STACK_PARTS: { name: string; job: string; tone: Tone }[] = [
+  { name: 'Python API', job: 'Coordinates ingestion, retrieval, authentication, and graph access.', tone: 'yellow' },
+  { name: 'Graphiti', job: 'Handles temporal graph operations, including entity resolution and fact invalidation.', tone: 'purple' },
+  {
+    name: 'PostgreSQL',
+    job: 'Stores application records, credentials, graph ownership, ingestion configurations, and original episodes.',
+    tone: 'blue',
+  },
+  { name: 'Neo4j', job: 'Stores entities, relationships, and their temporal metadata.', tone: 'green' },
+  { name: 'Local embedding model', job: 'Generates vector embeddings for semantic search and graph ingestion.', tone: 'pink' },
+  { name: 'Dashboard', job: 'Provides an administrative interface for managing applications, graphs, and developer access.', tone: 'yellow' },
+  { name: 'MCP server', job: 'Allows AI agents to interact with Kairos through MCP tools.', tone: 'blue' },
+  { name: 'External LLM providers', job: 'Support extraction, entity resolution, contradiction detection, and optional reranking.', tone: 'grey' },
+]
+
+/** A box with its legend number in a circle at its top-left corner; `part` indexes STACK_PARTS. */
+function StackBox({ part, x, y, w, h, label }: { part: number; x: number; y: number; w: number; h: number; label?: string }) {
+  const { name, tone } = STACK_PARTS[part]
+  return (
+    <g className={`t-${tone}`}>
+      <rect x={x} y={y} width={w} height={h} rx={6} className="v-shape" />
+      <text x={x + w / 2} y={y + h / 2 + 4} textAnchor="middle" className="v-label">
+        {label ?? name}
+      </text>
+      <StackBadge part={part} x={x} y={y} />
+    </g>
+  )
+}
+
+function StackBadge({ part, x, y }: { part: number; x: number; y: number }) {
+  return (
+    <g className={`t-${STACK_PARTS[part].tone}`}>
+      <circle cx={x} cy={y} r={9} className="v-shape" />
+      <text x={x} y={y + 3.5} textAnchor="middle" className="v-label">
+        {part + 1}
+      </text>
+    </g>
+  )
+}
+
+/** An arrow along the points given, its head at the last one. */
+function StackArrow({ points }: { points: [number, number][] }) {
+  const [[x1, y1], [x2, y2]] = points.slice(-2)
+  const a = Math.atan2(y2 - y1, x2 - x1)
+  const head = [0, 2.5, -2.5].map((turn, i) => {
+    const r = i ? 7 : 0
+    return `${x2 - r * Math.cos(a + turn / 6)},${y2 - r * Math.sin(a + turn / 6)}`
+  })
+  return (
+    <g>
+      <polyline points={points.map((p) => p.join(',')).join(' ')} className="v-link" />
+      <polygon points={head.join(' ')} className="v-arrow-head" />
+    </g>
+  )
+}
+
+/**
+ * How Kairos's parts fit together on one Docker Compose host: clients reach the API (directly, or through the MCP
+ * server) behind Caddy; the API runs Graphiti in-process over PostgreSQL, Neo4j, the embedding model and external LLMs.
+ * Each component carries a number keyed to the legend below, which says what it is for.
+ */
+export function StackScene() {
+  const clients = ['AI agents · MCP', 'Python apps · SDK', 'HTTP clients · REST']
+  return (
+    <div className="v-stack">
+      <div className="v-stack-scroll">
+        <svg viewBox="0 0 640 470" className="v-svg" role="img" aria-label="Kairos application architecture">
+          {clients.map((c, i) => (
+            <g key={c} className="t-grey">
+              <rect x={20 + i * 207} y={14} width={186} height={40} rx={6} className="v-shape" />
+              <text x={113 + i * 207} y={38} textAnchor="middle" className="v-label">
+                {c}
+              </text>
+            </g>
+          ))}
+          <rect x={8} y={70} width={624} height={322} rx={10} className="v-frame" />
+          <text x={620} y={86} textAnchor="end" className="v-label v-heading">
+            DOCKER COMPOSE
+          </text>
+          {[95, 320, 527].map((x) => (
+            <StackArrow key={x} points={[[x, 54], [x, 104]]} />
+          ))}
+          <g className="t-grey">
+            <rect x={20} y={104} width={600} height={30} rx={6} className="v-shape" />
+            <text x={320} y={123} textAnchor="middle" className="v-label">
+              Caddy · HTTPS proxy
+            </text>
+          </g>
+          <StackArrow points={[[95, 134], [95, 164]]} />
+          <text x={102} y={153} className="v-label v-stamp">
+            /mcp
+          </text>
+          <StackArrow points={[[410, 134], [410, 164]]} />
+          <text x={417} y={153} className="v-label v-stamp">
+            /v1
+          </text>
+          <StackBox part={6} x={20} y={164} w={150} h={80} />
+          <StackArrow points={[[170, 204], [200, 204]]} />
+          <g className="t-yellow">
+            <rect x={200} y={164} width={420} height={142} rx={10} className="v-shape is-frame" />
+            <text x={222} y={190} className="v-label">
+              Python API · FastAPI
+            </text>
+          </g>
+          <StackBadge part={0} x={200} y={164} />
+          <StackBox part={1} x={222} y={212} w={180} h={64} label="Graphiti · in-process" />
+          <StackBox part={5} x={424} y={212} w={180} h={64} />
+          <StackArrow points={[[200, 280], [105, 280], [105, 340]]} />
+          <StackArrow points={[[290, 306], [290, 340]]} />
+          <StackArrow points={[[475, 306], [475, 340]]} />
+          <StackArrow points={[[600, 306], [600, 414]]} />
+          <StackBox part={2} x={20} y={340} w={170} h={40} />
+          <StackBox part={3} x={205} y={340} w={170} h={40} />
+          <StackBox part={4} x={390} y={340} w={170} h={40} label="Embedding model" />
+          <StackBox part={7} x={420} y={414} w={200} h={40} />
+        </svg>
+      </div>
+      <ol className="v-legend">
+        {STACK_PARTS.map((p, i) => (
+          <li key={p.name} className={`t-${p.tone}`}>
+            <span className="v-legend-num">{i + 1}</span>
+            <span>
+              <strong>{p.name}</strong> {p.job}
+            </span>
+          </li>
+        ))}
+      </ol>
+    </div>
+  )
+}
+
 /** Seconds between one entity's extraction and the next (ExtractScene). */
 const EXTRACT_STEP = 1.3
 /** How long a word's highlight takes to fill. */
