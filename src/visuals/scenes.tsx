@@ -5,6 +5,7 @@
  */
 import type React from 'react'
 import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 
 export type Tone = 'blue' | 'pink' | 'yellow' | 'green' | 'purple' | 'grey'
 
@@ -489,13 +490,23 @@ function StackArrow({ points }: { points: [number, number][] }) {
 /**
  * How Kairos's parts fit together on one Docker Compose host: clients reach the API (directly, or through the MCP
  * server) behind Caddy; the API runs Graphiti in-process over PostgreSQL, Neo4j, the embedding model and external LLMs.
- * Each component carries a number keyed to the legend below, which says what it is for.
+ * Each component carries a number keyed to the legend beside it, which says what it is for; on phones the legend opens
+ * in a toast when the diagram is tapped.
  */
 export function StackScene() {
   const clients = ['AI agents · MCP', 'Python apps · SDK', 'HTTP clients · REST']
+  const [legendOpen, setLegendOpen] = useState(false)
+  useEffect(() => {
+    if (!legendOpen) return
+    const close = (e: KeyboardEvent) => e.key === 'Escape' && setLegendOpen(false)
+    window.addEventListener('keydown', close)
+    return () => window.removeEventListener('keydown', close)
+  }, [legendOpen])
+  // Phones have no room for the legend beside the diagram: a tap on the diagram shows it in a toast instead.
+  const openLegend = () => matchMedia(STACK_PHONE).matches && setLegendOpen(true)
   return (
     <div className="v-stack">
-      <div className="v-stack-scroll">
+      <div className="v-stack-scroll" onClick={openLegend}>
         <svg viewBox="0 0 640 470" className="v-svg" role="img" aria-label="Kairos application architecture">
           {clients.map((c, i) => (
             <g key={c} className="t-grey">
@@ -546,18 +557,41 @@ export function StackScene() {
           <StackBox part={4} x={390} y={340} w={170} h={40} label="Embedding model" />
           <StackBox part={7} x={420} y={414} w={200} h={40} />
         </svg>
+        <p className="v-stack-hint">Tap the diagram for the legend</p>
       </div>
-      <ol className="v-legend">
-        {STACK_PARTS.map((p, i) => (
-          <li key={p.name} className={`t-${p.tone}`}>
-            <span className="v-legend-num">{i + 1}</span>
-            <span>
-              <strong>{p.name}</strong> {p.job}
-            </span>
-          </li>
-        ))}
-      </ol>
+      <StackLegend />
+      {legendOpen &&
+        createPortal(
+          <>
+            <div className="v-toast-backdrop" onClick={() => setLegendOpen(false)} />
+            <div className="v-toast" role="dialog" aria-label="Legend">
+              <button type="button" className="v-toast-close" aria-label="Close the legend" onClick={() => setLegendOpen(false)}>
+                ×
+              </button>
+              <StackLegend />
+            </div>
+          </>,
+          document.body,
+        )}
     </div>
+  )
+}
+
+/** The phone layout (visuals.css): the legend leaves the diagram's side and opens in a toast. */
+const STACK_PHONE = '(max-width: 560px)'
+
+function StackLegend() {
+  return (
+    <ol className="v-legend">
+      {STACK_PARTS.map((p, i) => (
+        <li key={p.name} className={`t-${p.tone}`}>
+          <span className="v-legend-num">{i + 1}</span>
+          <span>
+            <strong>{p.name}</strong> {p.job}
+          </span>
+        </li>
+      ))}
+    </ol>
   )
 }
 
