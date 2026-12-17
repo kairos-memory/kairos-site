@@ -3,3 +3,5 @@
 3. Chhikara, P., Khant, D., Aryan, S., Singh, T., & Yadav, D. (2025). *Mem0: Building Production-Ready AI Agents with Scalable Long-Term Memory.* [arXiv:2504.19413](https://arxiv.org/abs/2504.19413)
 4. Maharana, A., Lee, D.-H., Tulyakov, S., Bansal, M., Barbieri, F., & Fang, Y. (2024). *Evaluating Very Long-Term Conversational Memory of LLM Agents* (LoCoMo). [arXiv:2402.17753](https://arxiv.org/abs/2402.17753)
 5. Wu, D., Wang, H., Yu, W., Zhang, Y., Chang, K.-W., & Yu, D. (2024). *LongMemEval: Benchmarking Chat Assistants on Long-Term Interactive Memory.* [arXiv:2410.10813](https://arxiv.org/abs/2410.10813)
+6. Zep documentation. [help.getzep.com/overview](https://help.getzep.com/overview)
+7. Graphiti: build real-time knowledge graphs for AI agents. [github.com/getzep/graphiti](https://github.com/getzep/graphiti/tree/main)
