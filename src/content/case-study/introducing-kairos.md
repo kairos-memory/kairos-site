@@ -1,99 +1,142 @@
-### 4.1 Overview
+Kairos fills that gap as an open-source, self-hosted memory system built on Graphiti’s bi-temporal knowledge graphs. It adds what the team would otherwise need to build themselves: APIs, SDKs, MCP servers, authentication, graph access control, and tenant management. With Kairos, developers can integrate time-aware memory into their agentic applications without relying on a managed service or building their own memory pipeline.
 
-Kairos is an open-source, self-hosted memory system built around bi-temporal knowledge graphs. Rather than relying on paid, managed memory platforms or building complex memory infrastructure themselves, developers can directly integrate Kairos into their AI applications.
+### 4.1 Terminology
 
-Under the hood, Kairos builds upon Graphiti as the underlying open-source knowledge graph framework. Graphiti extracts entities and facts from source episodes, organizes them into an interconnected graph, and stores the result in a Neo4j database.
-
-Let’s recap a few terms you’ll see in this discussion. Remember Ivy? She chats with her AI agent “During checkout, review the inventory first before accepting an order”.
-
-- **Episodes:** The original information we want to preserve.
+First, let’s define some terminology. Remember Ivy? While working on the checkout feature for the e-commerce application, she sends her AI agent the following message:
 
 <visual: the original episode, “During checkout, check the inventory first before accepting an order”>
 
-- **Entities:** Distinct subjects extracted from the episode and represented as nodes in the graph.
+This is an **episode**: a raw, unprocessed input that we want to preserve in the system.
 
-<visual: the entities checkout, inventory and order>
-
-- **Facts:** A relationship between entities, represented as a fact in the graph.
+From each episode, we extract **entities** such as people, objects, and concepts, and store them as **nodes** in the graph. We also extract the relationships between these entities, called **facts**, and store them as **edges** connecting those nodes.
 
 <visual: the facts “checkout reviews inventory” and “checkout accepts order”>
 
-- **User graph:** A graph containing knowledge tied to an individual user, such as personal preferences and individual work context.
+Kairos supports two types of graphs:
+
+1. **User graphs** contain knowledge specific to an individual user, such as Mark’s personal preferences and work context.
+2. **Shared graphs** contain knowledge shared between multiple users, such as the team’s architectural decisions and project requirements.
 
 <visual: one of the developers saying something about how they prefer to code>
 
-- **Shared graph:** A graph containing shared knowledge that multiple authorized users and agents can contribute to and retrieve from.
-
 <visual: one of the developers saying something like the team decided on a specific tech stack>
 
-Kairos provides multiple integration options through its API, SDK, and MCP server. This gives developers and agents access to interconnected, time-aware knowledge while retaining control over their data and infrastructure.
+### 4.2 System Architecture
 
-### 4.2 Architecture
+Kairos provides multiple integration options through its REST API, Python SDK, and MCP server.
 
-#### Conceptual overview
+At the core of Kairos is a Python API that coordinates memory ingestion and retrieval. Graphiti runs within the API process, interacting with Neo4j, a locally hosted embedding model, and external LLM providers to construct and query the temporal knowledge graph.
 
-<visual: Kairos architecture with Graphiti and Neo4j, using the developer example: 3 agents retrieving from Kairos, and episodes ingested from agent chats, meeting notes, Linear, GitHub and more>
+<visual: Kairos architecture with Graphiti and Neo4j>
 
-#### Ingestion and extraction
+#### Application Architecture
 
-The first core phase is ingestion. Kairos identifies how incoming knowledge is represented, relates to existing knowledge, and where it should be stored.
+| Component | Responsibility |
+|---|---|
+| Python API | Coordinates ingestion, retrieval, authentication, and graph access. |
+| Graphiti | Handles temporal graph operations, including entity resolution and fact invalidation. |
+| PostgreSQL | Stores application records, credentials, graph ownership, ingestion configurations, and original episodes. |
+| Neo4j | Stores entities, relationships, and their temporal metadata. |
+| Local embedding model | Generates vector embeddings for semantic search and graph ingestion. |
+| Dashboard | Provides an administrative interface for managing applications, graphs, and developer access. |
+| MCP servers | Allow AI agents to interact with Kairos through MCP tools. |
+| External LLM providers | Support extraction, entity resolution, contradiction detection, and optional reranking. |
 
-#### Step 0: Graph configuration
+#### Storage Architecture
 
-Every application has different business requirements. For instance, a coding agent may want to capture bugs and architectural decisions, while a healthcare support agent cares about patient symptoms and the resulting diagnoses.
+Kairos uses two databases to separate application data from graph memory.
 
-**Custom ontology.** Kairos exposes an ingestion configuration option that can be defined for each graph to cater to the application domain. Developers gain increased control over how to represent knowledge with custom entities, relationships, and prompts for guided LLM extraction.
+While Neo4j provides the graph structure needed to represent interconnected knowledge, we needed an independent store for application records, access credentials, graph ownership, and original episodes. PostgreSQL allowed us to manage these records independently of Graphiti’s extraction and retrieval processes.
+
+We chose Neo4j Community Edition because it supported our graph storage requirements without requiring a paid licence. The tradeoff is that our deployment operates without native clustering. If the Neo4j instance becomes unavailable, graph operations remain unavailable until it recovers.
+
+#### Self-Hosted Deployment
+
+One of our goals with Kairos was to give developers full control over their data and infrastructure while minimizing the operational complexity of deploying a memory system.
+
+**Docker Compose**
+
+We packaged Kairos and its dependencies using Docker Compose, allowing developers to run the API, PostgreSQL, Neo4j, and local embedding model together without provisioning each service independently.
+
+Bundling these services into a single deployment also gave us a consistent environment to develop, test, and maintain.
+
+**AWS Deployment with Terraform**
+
+To simplify cloud deployment, we developed a Terraform proof of concept that provisions Kairos within the developer’s own AWS account.
+
+Terraform provisions a virtual private cloud (VPC) and a single EC2 instance running the same Docker Compose stack. Caddy handles HTTPS, while AWS Systems Manager Parameter Store manages sensitive credentials.
+
+One challenge was preserving application state during infrastructure upgrades. Replacing an EC2 instance could result in the loss of database records and TLS certificates stored on its root volume.
+
+To address this, we separated compute from persistent storage. PostgreSQL data, Neo4j data, and TLS certificates reside on a dedicated, encrypted Elastic Block Store (EBS) volume that persists independently of the EC2 instance. When an upgrade requires replacing the instance, the existing volume is reattached, preserving the application’s state.
+
+While a single-instance deployment reduces infrastructure costs and operational complexity, it introduces a single point of failure and requires temporary downtime during instance replacement.
+
+### 4.3 The Memory Pipeline
+
+At a high level, Kairos’ memory pipeline consists of two core phases: **ingestion** and **retrieval**.
+
+#### Ingestion
+
+During **ingestion**, Kairos extracts entities and facts from an incoming episode, reconciles them with existing knowledge, and stores them in the graph.
+
+#### Step 0: Configure the Graph
+
+Every application has different business requirements. A coding agent might want to track architectural design decisions and ongoing bugs, while a healthcare support agent might need to remember patient histories, prescribed medications, and treatment plans.
+
+To accommodate these differences, Kairos allows developers to define a custom ontology for each graph. Developers can specify the entity and fact types to extract, along with custom extraction instructions catered to their specific application domain.
 
 <visual: what a custom entity, relationship and instructions look like>
 
-**Auto-configuration.** An alternative mechanism is auto-configuration. It automatically suggests custom types and extraction instructions based on previously ingested episodes.
+Kairos also provides an auto-configuration feature, which suggests or improves a configuration based on previously ingested episodes.
 
-#### Step 1: Episode submission
+#### Step 1: Submit an Episode
 
-Kairos accepts plain-text, speaker-labelled messages, and structured JSON as episodes. Each episode is submitted to one authorized user or shared knowledge graph. Through the MCP connection, an agent uses the available skills to decide which authorized graph is the most suitable.
+Once the graph is configured, the first step in the ingestion pipeline is **episode submission**. Each episode is submitted to exactly one target graph, in one of three formats: plain-text messages, speaker-labelled conversation turns, or structured JSON data. The target graph is specified either manually (by the developer), or through an MCP skill (by an agent).
 
-#### Step 2: Provenance
+#### Step 2: Record the Episode (Provenance)
 
-Kairos persists the original episode in PostgreSQL before forwarding it to Graphiti for processing. This durable record enables retries of failed ingestion attempts, prevents duplicate submissions, and allows tracing extracted facts back to its source episode.
+Once an episode is submitted, Kairos saves the original episode to Postgres before forwarding it to Graphiti for processing. This durable record allows Kairos to retry failed ingestion attempts, detect duplicate submissions, and trace extracted facts back to their source episodes.
 
-#### Step 3: Extraction and entity resolution
+#### Step 3: Extract and Resolve Entities
 
-An LLM is used to extract entities and facts from the incoming episode. Matching entities in the graph are identified using its name and semantic similarity to determine if one already exists or a new entity should be created. With entity resolution, new information is connected to existing knowledge rather than creating independent records.
+Next, an LLM extracts entities from the incoming episode and resolves them against the existing graph. Kairos uses entity names and semantic similarity to find potential duplicates in the existing graph. If a duplicate entity is found, the existing node is reused; otherwise, a new node is created. This process, known as **entity resolution**, allows new facts to connect to existing knowledge without creating duplicate entities.
 
-#### Step 4: Knowledge reconciliation and storage
+#### Step 4: Extract & Resolve Facts
 
-Before extracted facts are stored in Neo4j, they are first compared against existing relationships for knowledge reconciliation. This process verifies whether new knowledge is being introduced, provides additional evidence for an existing fact, or invalidates previous facts.
+Fact resolution follows a similar process as entity resolution. Kairos compares each incoming fact against existing ones to determine whether it introduces new knowledge, provides additional evidence for an existing fact, or supersedes a previous one. When a fact is superseded, Kairos marks it as invalid while preserving its history.
 
-Entity summaries are also continuously updated to provide a consolidated description of the entity.
+#### Step 5: Update the Graph
 
-#### Search and retrieval
+Finally, the episode, entities, and facts are written to the target graph in Neo4j.
 
-The next core phase is retrieval, which involves identifying what knowledge within the graph is most relevant to a given query. Kairos combines retrieval, ranking, and context assembly for optimized context that informs the agent’s response.
+#### Retrieval
 
-#### Step 5: Search configuration
+The second phase of the memory pipeline is **retrieval**, which involves finding, formatting, and returning the most relevant knowledge for a given query.
 
-Each search request can choose a preset for how Kairos finds and ranks matches, and one or more scopes for what it returns.
+#### Step 6: Configure the Search
 
-Presets define the search behaviour:
+Each search request can specify a **preset** to determine how Kairos finds and ranks results, and one or more **scopes** to determine what it retrieves.
 
-- **Fast:** BM25 keyword search + vector search. Best for direct lookups where low latency matters.
-- **Balanced (Default):** Adds nearby facts within the graph. Best for searches that require minimal surrounding context.
-- **Accurate:** Traverses deeper within the graph, using a LLM to rerank facts. Best for ambiguous questions where additional context outweigh extra latency and model costs.
-- **Kairos Context:** Adds dated facts with source episodes, assembled using the selected preset.
+**Presets** define the search behavior:
 
-Scopes define the types of knowledge to retrieve:
+- **Fast** combines keyword search with vector search. Best for direct lookups where low latency matters.
+- **Balanced** builds on Fast by retrieving neighbouring facts in the graph. Best for queries that require a small amount of surrounding context.
+- **Accurate** explores a greater number of neighbouring facts and uses an LLM to rerank facts by relevance. Best for complex or ambiguous queries where additional context justifies the increased latency and cost.
 
-- **Facts (Default):** Extracted relationships with dates and available source episode IDs.
-- **Entities:** Named subjects within the graph.
-- **Episodes:** Original source records.
+**Scopes** define the knowledge types to retrieve. By default, Kairos returns facts, but developers can request any combination of facts, entities, and episodes.
 
-#### Step 6: Results and context block
+#### Step 7: Retrieve and Rank Results
 
-The context is returned in one of two available formats:
+Once the search is configured, Kairos retrieves and ranks relevant knowledge from the selected graphs using the chosen preset.
 
-- **Structured search results:** Individual facts, entities, or episodes with their metadata. This provides developers with greater control over how the retrieved knowledge is used.
-- **Context Blocks:** Preformatted facts and episodes that are ready to be passed to the LLM.
+Unlike ingestion, which targets a single graph, retrieval can span multiple graphs so that an agent can draw on both personal and shared knowledge in a single request.
 
-#### Step 7: LLM response
+#### Step 8: Format & Return the Context
 
-The relevant context is supplied to the LLM for a final response to the user!
+The retrieved knowledge is returned to the application in one of two formats:
+
+- **Structured JSON** returns results grouped by scope (`{ "facts": [...], "entities": [...], "episodes": [...] }`). Best for developers who want greater control over how to use the returned knowledge.
+- **Context block** returns results as a pre-formatted text block. Best for agentic workflows where the returned knowledge is passed directly into a LLM’s context window.
+
+Lastly, the application can then supply the retrieved knowledge to the LLM for a final response to the end user!

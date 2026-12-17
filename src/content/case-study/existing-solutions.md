@@ -1,51 +1,35 @@
-Several tools already give AI agents memory. We look at four of the most widely used, in the same order as section 2: from vector-based memory to full temporal knowledge graphs.
+While researching the agentic memory problem domain, we explored several existing solutions. Each took a slightly different approach to storing and retrieving memories, with tradeoffs that helped shape what we wanted to build with Kairos.
 
 <visual: comparison table of Zep, Mem0, Graphiti and Cognee>
 
-### 3.1 Mem0
+### 3.1 DIY
 
-**What:** A memory and context layer for AI apps. It remembers user preferences, facts, and past context across sessions so models don't have to replay the entire chat history. Mem0 comes as an open-source library and as a managed platform.
+For applications with relatively simple memory requirements, building a basic vector database and similarity search may be sufficient.
 
-**How:** An LLM pulls short "memories" (facts and preferences) out of conversations and stores them as embeddings in a vector database. Retrieval combines semantic similarity, keyword matching, and entity matching.
+However, as facts change and relationships grow more complex, developers would need to handle entity resolution, contradiction detection, fact invalidation, and retrieval themselves. Given the engineering effort required to build and maintain their own memory pipeline, it may be worth considering a pre-built solution.
 
-**The catch:** Facts have no validity windows. Old memories are kept rather than marked as no longer true which could confuse the LLM. Graph memory is only available on the paid platform.
+### 3.2 Open-Source Solutions
 
-**Best for:** Remembering user preferences across sessions, in assistants and customer support.
+*Several solutions come in both open-source and managed versions. This section looks at the open-source cores only.*
 
-### 3.2 Cognee
+- **Mem0 OSS takes a vector-first approach,** using an LLM to extract and retrieve facts from conversations. It is well suited for applications that need to remember stable facts and preferences with minimal integration overhead. Mem0’s main limitation is that its open-source version does **not** provide temporal or relational reasoning.
+- **Cognee combines vector search with knowledge graphs to** map complex multi-hop relationships across data from multiple sources. Out of the box, it can answer time-based queries such as “What happened in 2012?”, but not validity-based queries such as “Which of these facts is still true today?”
+- **Graphiti** is an open-source framework for building and querying bi-temporal knowledge graphs. It provides the core operations needed to answer time-based, validity-based, and multi-hop queries. However, it is **not a complete solution on its own**. Developers would need to build a service around it to manage access, preserve source data, and customize ingestion and retrieval behaviour.
 
-**What:** An open-source memory engine that turns documents, code, and conversations into a knowledge graph plus vector embeddings. While Mem0 focuses on extracting per-user preferences and chat facts, Cognee maps complex relationships across multiple files, codebases, and agents.
+Open-source self-hosted solutions give developers full control over their data and infrastructure, but it makes them responsible for the deployment, maintenance, and scaling of their memory systems. Teams looking for a more hands-off approach may want to consider a managed solution instead.
 
-**How:** A pipeline uses an LLM to extract entities and relationships into a graph, optionally following a custom ontology, and stores text chunks as vectors. Searches choose between graph and vector retrieval automatically.
+### 3.3 Managed Solutions (Memory-as-a-Service)
 
-**The catch:** It extracts dates for time-based queries but doesn't track when a fact stops being true.
+Many open-source solutions offer managed platforms as a paid service. For example, **Mem0 Platform** and **Cognee Cloud** are managed versions of Mem0 and Cognee, respectively. **Zep** is a memory-as-a-service (MaaS) layer built on Graphiti, adding production features that extend Graphiti’s capabilities: APIs, SDKs, graph access control, tenant management, and hosted infrastructure.
 
-**Best for:** Grounding agents in a body of documents or domain knowledge, such as a company knowledge base or a collection of research papers.
+While managed solutions are convenient, they come with their own tradeoffs:
 
-**Link back:** Cognee solves the relationship problem from section 2.4, connecting facts about the same entity (like "Ivy reports to Bob" and "Bob lives in Vancouver"). It doesn't solve the time problem from 2.3: knowing which facts are no longer true.
+- **Data Custody:** User data typically lives on the provider’s infrastructure, which can be an issue for teams with strict data compliance requirements.
+- **Vendor Lock-In:** Switching providers can involve considerable engineering effort to rewrite integration code and migrate data.
+- **Pricing:** Teams have limited control over pricing and remain subject to the provider’s billing model.
 
-### 3.3 Graphiti
+### 3.4 Where This Leaves Us
 
-**What:** An open-source Python framework from the Zep team for building temporal knowledge graphs. It is the engine inside Zep, and Kairos builds on it.
+Each of these solutions address part of what Mark, Ivy, and Alex need. Of the open-source solutions we explored, Graphiti most closely met their temporal and relational reasoning needs. However, Graphiti is a library the team would have to turn into a secure, multi-user service themselves. Zep provides that service, but introduces dependencies on a managed provider’s infrastructure and pricing model.
 
-**How:** Episodes are added one at a time. An LLM extracts entities and facts and matches them to existing nodes. Every fact carries bi-temporal validity windows, and contradicted facts are invalidated rather than deleted. Search combines BM25, vector similarity, and graph traversal, then reranks the results. It runs on Neo4j, FalkorDB, or Amazon Neptune.
-
-**The catch:** It's a library, not a service. It has no authentication, user management, or access control, and its own README describes its reference servers as not production-ready.
-
-**Best for:** Developers building their own memory layer over data that keeps changing.
-
-### 3.4 Zep
-
-**What:** A commercial, managed context and memory platform built on Graphiti.
-
-**How:** Applications send chat messages or business data. Zep builds temporal graphs for each user, plus shared graphs, and returns a ready-made context block for the prompt. It can be reached through Python, TypeScript, and Go SDKs, a REST API, and MCP.
-
-**The catch:** It runs only in Zep's cloud since the self-hosted Community Edition was discontinued in April 2025. You pay per use, and your data lives on their servers.
-
-**Best for:** Production teams that want time-aware memory without running the infrastructure themselves.
-
-### Where this leaves us
-
-Each of these tools covers part of what Mark, Ivy, and Alex need. Mem0 and Cognee don't track when facts stop being true. Graphiti does, but it's a library the team would have to turn into a secure, multi-user service themselves. Zep is that service, but only as a paid cloud product that holds their data.
-
-Kairos fills that gap. It's open source and self-hosted, built on Graphiti's bi-temporal knowledge graph, and supports user and shared graphs with API-key access through an API, SDK, and MCP server.
+How can a team gain the bi-temporal capabilities of Graphiti and the ease of integration of a managed service, all while retaining control over their infrastructure and data?

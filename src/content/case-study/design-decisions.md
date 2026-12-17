@@ -1,17 +1,38 @@
-### Adopting a Graph Framework vs. Building Our Own
+### Graph Isolation and Access Control
 
-From the inception of Kairos, we faced two choices: build on Graphiti or create our own graph infrastructure? Building our own engine would give us more autonomy over its default behaviour, but it would also mean handling the nuances of episode extraction, entity matching, contradiction handling, and bi-temporal validity.
+Our initial prototype stored all memory in a single graph, mixing personal preferences with established team knowledge. To separate the two, we used Graphiti’s namespaces to isolate personal and shared memory within a single Neo4j database. This allowed us to search multiple graphs simultaneously without the overhead of provisioning separate databases.
 
-By letting Graphiti handle the core graph operations, we gained temporal graph capabilities early on. Kairos built on those operations for more precise control over ingestion and retrieval behaviour. In addition, Kairos owns who can access the memory, how original sources are preserved, and what callers get back.
+However, namespaces alone do not enforce authorization. Kairos verifies application ownership, restricts searches to the requested graphs, and rejects any response containing results outside that selection.
 
-The tradeoff was taking responsibility for how we integrate with Graphiti. We pinned its version, adapted its prompts for caching, and worked around upstream behaviour/bugs that affected extraction or search.
+We decided to delegate end-user authorization to the integrating application, whose backend already knows which graphs each user should have access to. Agents connecting directly through MCP lacked this intermediary. To accommodate them, we introduced per-developer graph permissions, managed through the dashboard and enforced on every MCP request.
 
-### Logical Graph Isolation & Authorization
+| Interface | Access boundary |
+|---|---|
+| HTTP API / SDK | All graphs belonging to the application |
+| MCP | Graphs explicitly granted to the developer |
 
-Our initial prototype kept all memory in one single graph, which mixed individual preferences with shared team knowledge. We then isolated disjointed information within the graph using namespaces so callers could specify the graph(s) of interest during search. Keeping those namespaces in one Neo4j database avoided provisioning a database per tenant and let callers combine results in a single search.
+### Cross-Database Consistency and Recovery
 
-Since Graphiti’s graph isolation were simply namespaces rather than authorization boundaries, Kairos handled graph authorization. We check that the application owns the requested graphs, scopes search to those graphs, and rejects the response if any result falls outside that selection.
+Our initial prototype relied on Neo4j for memory storage. As Kairos evolved, we introduced PostgreSQL to manage applications, API keys, graph ownership, and the original source episodes independently of the knowledge graph.
 
-We left end-user authorization to the developer building the application. Their backend already knows who is signed in and which personal or shared graphs that user should be able to access. Through HTTP or the SDK, an application key can access every graph in its application. A supplied `user_id` identifies a personal graph, so the backend must verify the user’s identity and choose which graphs to query on their behalf.
+We chose to persist each episode in PostgreSQL before forwarding it to Graphiti. This ensured that the original input survived extraction failures and could be used to retry ingestion. However, writing to two independent databases introduced a new failure scenario.
 
-For agents connecting directly through MCP, we added per-developer graph grants. Operators manage those grants in the dashboard, Kairos stores them in Postgres, and MCP checks them on every call. The same key retains its application-wide scope through HTTP and the SDK.
+**What happens if Neo4j successfully stores an episode, but Kairos fails to record that success in PostgreSQL?**
+
+Blindly retrying ingestion could duplicate knowledge and incur unnecessary LLM costs. To address this, we introduced **idempotency and reconciliation**. Repeated requests with the same idempotency key and payload return the existing ingestion status within **24 hours**. During recovery, Kairos searches Neo4j for the corresponding episode and repairs the missing association if it finds exactly one match.
+
+Ambiguous outcomes remain pending, while confirmed failures can be retried from the original source.
+
+### Ingestion Concurrency & Ordering
+
+Ingesting an episode requires comparing incoming knowledge against the existing state of the graph. Concurrent writes to the same graph could cause conflicting facts to be evaluated against an outdated state.
+
+We initially serialized ingestion using a **single application-wide lock.** This simplified write coordination but introduced a bottleneck. A slow ingestion could block unrelated writes to entirely different graphs.
+
+Our solution scoped each lock to an individual graph. Episodes targeting the same graph would continue to be processed sequentially, while independent graphs could ingest concurrently. We also capped concurrent ingestions across graphs at eight by default to avoid overwhelming Neo4j and our local embedding model.
+
+### Agent-Driven vs. Deterministic Memory Activation
+
+We initially considered using hooks to retrieve memory on every prompt. While this ensured predictable retrieval, it introduced additional latency and consumed context window space even when prior knowledge was irrelevant.
+
+Instead, we used portable skills to guide agents in deciding when to store or retrieve memory. This allows agents to use the current task to determine when memory is relevant, but introduces the possibility of missing an opportunity to save or recall information.

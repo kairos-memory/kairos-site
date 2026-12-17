@@ -95,7 +95,7 @@ export const caseStudy: Page = {
     { id: 'introducing-kairos', n: '4', title: 'Introducing Kairos', blocks: md(introducingKairos) },
     { id: 'walkthrough', n: '5', title: 'Walkthrough', blocks: md(walkthrough) },
     { id: 'benchmarking', n: '6', title: 'Benchmarking', blocks: md(benchmarking) },
-    { id: 'design-decisions', n: '7', title: 'Challenges, Design Decisions & Tradeoffs', blocks: md(designDecisions) },
+    { id: 'design-decisions', n: '7', title: 'Engineering Challenges and Design Decisions', blocks: md(designDecisions) },
     { id: 'future-work', n: '8', title: 'Future Work', blocks: md(futureWork) },
     { id: 'references', title: 'References', blocks: md(references) },
     {

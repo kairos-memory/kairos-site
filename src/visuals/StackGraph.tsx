@@ -140,12 +140,11 @@ export function StackGraph() {
 function Timeline({ layout, className }: { layout: Layout; className: string }) {
   const placed = PARTS.map((p) => ({ ...p, ...layout.at[p.id] }))
   const byId = new Map(placed.map((p) => [p.id, p]))
-  // The balls move only while the pointer is over the graph (or after a tap, on touch screens) and stop where they are
-  // when it leaves, like a play/pause button.
+  // The balls wait until the pointer first comes over the graph (or a tap, on touch screens), then make one run, like
+  // every other animation on the site.
   const svg = useRef<SVGSVGElement>(null)
   useEffect(() => svg.current?.pauseAnimations(), [])
   const play = () => svg.current?.unpauseAnimations()
-  const pause = () => svg.current?.pauseAnimations()
   // Every ball takes the same time round, so they set off together; each runs at one speed and waits at its end.
   const routes = ROUTES.map((ids) => {
     const points = ids.map((id) => byId.get(id)!)
@@ -158,9 +157,8 @@ function Timeline({ layout, className }: { layout: Layout; className: string }) 
       ref={svg}
       viewBox={`0 0 ${layout.width} ${layout.height}`}
       className={className}
-      onPointerEnter={(e) => e.pointerType === 'mouse' && play()}
-      onPointerLeave={(e) => e.pointerType === 'mouse' && pause()}
-      onPointerUp={(e) => e.pointerType !== 'mouse' && (svg.current?.animationsPaused() ? play() : pause())}
+      onPointerEnter={play}
+      onPointerDown={play}
       role="img"
       aria-label="Kairos is open source and self-hosted. Kairos ingests episodes; Graphiti extracts them into a bi-temporal graph that holds facts. Search finds those facts and is served by the HTTP API, which is called by the Python SDK and the MCP server; AI agents use the MCP server."
     >
@@ -207,7 +205,8 @@ function Timeline({ layout, className }: { layout: Layout; className: string }) 
           <animateMotion
             path={route.path}
             dur={`${round}s`}
-            repeatCount="indefinite"
+            repeatCount="1"
+            fill="freeze"
             calcMode="linear"
             keyPoints="0;1;1"
             keyTimes={`0;${(route.travel / round).toFixed(4)};1`}

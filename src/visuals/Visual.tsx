@@ -9,25 +9,18 @@ import { BarsScene, ScatterScene } from './bench'
 
 import {
   ArchScene,
-  BloatScene,
   ChatScene,
-  cluster,
   ConfigScene,
   EpisodeScene,
-  ExtractScene,
   FactScene,
   FailureScene,
   GraphScene,
   MemoryFlowScene,
   TableScene,
-  PipelineScene,
   PlayingContext,
   TeamScene,
-  typedEnd,
-  VectorScene,
   type GEdge,
   type GNode,
-  type VPoint,
 } from './scenes'
 
 interface SceneEntry {
@@ -38,22 +31,6 @@ interface SceneEntry {
   /** Drawn complete and never animated. */
   still?: boolean
 }
-
-/** Other memories spread among Alice's three, clear of their labels and of the query's lines. */
-const ALICE_FACTS: VPoint[] = [
-  ...[
-    { x: 250, y: 102 },
-    { x: 140, y: 104 },
-    { x: 455, y: 140 },
-    { x: 215, y: 168 },
-    { x: 430, y: 85 },
-    { x: 290, y: 238 },
-  ].map((p): VPoint => ({ ...p, tone: 'grey' })),
-  { x: 330, y: 55, tone: 'blue', label: '“I work at Shopify”' },
-  { x: 345, y: 185, tone: 'blue', label: '“I just got a new job at Acme”' },
-  { x: 315, y: 120, tone: 'blue', label: '“I just got fired from Shopify”' },
-]
-const ALICE_QUERY = { x: 520, y: 228, label: '“Where does Alice work?”' }
 
 const aliceShopify = (stamps: GEdge['stamps'] = []): { nodes: GNode[]; edges: GEdge[] } => ({
   nodes: [
@@ -83,35 +60,6 @@ export const SCENES: SceneEntry[] = [
     ),
   },
   {
-    match: 'Mark, Claude and Opus',
-    caption: 'An agentic application: the end user, the application, and the LLM it sends each request to.',
-    render: () => <PipelineScene names={['Mark', 'Claude', 'Opus 5.5']} rows={[{}]} />,
-  },
-  {
-    match: 'three requests with nothing carried',
-    caption: 'Every request reaches the LLM on its own: nothing from the last one carries over.',
-    render: () => (
-      <PipelineScene
-        names={['end user', 'chatbot app', 'LLM']}
-        rows={[{ tag: 'request 1' }, { tag: 'request 2' }, { tag: 'request 3' }]}
-      />
-    ),
-  },
-  {
-    match: 'context growing with each request',
-    caption: 'The application sends the conversation so far in the context window, so it grows with every request.',
-    render: () => (
-      <PipelineScene
-        names={['end user', 'chatbot app', 'LLM']}
-        rows={[
-          { tag: 'request 1', context: 'context = [ ]' },
-          { tag: 'request 2', context: 'context = [messages…]' },
-          { tag: 'request 3', context: 'context = [more messages…]' },
-        ]}
-      />
-    ),
-  },
-  {
     match: 'repeated over 2',
     caption: 'Each request starts from nothing: the LLM keeps no memory between turns.',
     render: () => (
@@ -123,32 +71,6 @@ export const SCENES: SceneEntry[] = [
           { divider: 'new request · no history', at: 1.5 },
           { who: 'Mark', side: 'user', text: 'What payment methods do we support?', at: 2 },
           { who: 'LLM', side: 'ai', text: 'I don’t know.', at: 2.8 },
-        ]}
-      />
-    ),
-  },
-  {
-    match: 'only accepts credit cards’ and',
-    caption: 'Mark tells the LLM a fact about the project.',
-    render: () => (
-      <ChatScene
-        still
-        lines={[
-          { who: 'Mark', side: 'user', text: 'Our application only accepts credit cards.', at: 0 },
-          { who: 'LLM', side: 'ai', text: 'OK.', at: 0.9 },
-        ]}
-      />
-    ),
-  },
-  {
-    match: 'what payment methods do we support',
-    caption: 'In the next request, the fact is gone.',
-    render: () => (
-      <ChatScene
-        still
-        lines={[
-          { who: 'Mark', side: 'user', text: 'What payment methods do we support?', at: 0 },
-          { who: 'LLM', side: 'ai', text: 'I don’t know.', at: 0.9 },
         ]}
       />
     ),
@@ -209,11 +131,6 @@ export const SCENES: SceneEntry[] = [
     ),
   },
   {
-    match: 'entire history of the universe',
-    caption: 'Sending everything costs more tokens, lowers answer quality and loses what sits in the middle.',
-    render: () => <BloatScene />,
-  },
-  {
     match: 'comparison table',
     caption: 'Existing memory systems compared with Kairos.',
     still: true,
@@ -239,24 +156,6 @@ export const SCENES: SceneEntry[] = [
       <EpisodeScene
         source="meeting notes"
         parts={['During checkout, check the inventory first before accepting an order.']}
-      />
-    ),
-  },
-  {
-    match: 'the entities checkout',
-    caption: 'Extraction finds the entities in the episode.',
-    render: () => (
-      <ExtractScene
-        source="meeting notes"
-        parts={[
-          'During ',
-          { mark: 'checkout', tone: 'blue' },
-          ', check the ',
-          { mark: 'inventory', tone: 'green' },
-          ' first before accepting an ',
-          { mark: 'order', tone: 'pink' },
-          '.',
-        ]}
       />
     ),
   },
@@ -346,83 +245,9 @@ export const SCENES: SceneEntry[] = [
     ),
   },
   {
-    match: 'growing with each episode',
-    caption: 'Each episode adds to the graph; a contradicting fact closes the old one instead of deleting it.',
-    render: () => {
-      // Each episode is typed, then the fact it adds draws (0.6s, label 0.35s in); the next episode follows.
-      const episodes = [
-        'Episode 1 · “I work at Shopify!”',
-        'Episode 2 · Bob: “she’s leaking company secrets to Zep”',
-        'Episode 3 · “I just got fired”',
-      ]
-      const starts: number[] = []
-      const facts: number[] = []
-      episodes.forEach((text, k) => {
-        starts.push(k === 0 ? 0 : facts[k - 1] + 1)
-        facts.push(typedEnd(text, starts[k]) + 0.15)
-      })
-      const closed = facts[2] + 0.7
-      return (
-        <GraphScene
-          steps={episodes.map((text, k) => ({ text, at: starts[k] }))}
-          stillNodes
-          nodes={[
-            { id: 'alice', label: 'Alice', x: 140, y: 190, tone: 'blue' },
-            { id: 'shopify', label: 'Shopify', x: 520, y: 90, tone: 'green' },
-            { id: 'zep', label: 'Zep', x: 520, y: 250, tone: 'purple' },
-          ]}
-          edges={[
-            {
-              from: 'alice',
-              to: 'shopify',
-              label: 'WORKS_AT',
-              bend: -90,
-              at: facts[0],
-              invalidAt: closed,
-              stamps: [{ text: 'invalid_at: May 13, 2025', at: closed + 0.4, tone: 'pink' }],
-            },
-            { from: 'alice', to: 'zep', label: 'LEAKING_SECRETS_TO', bend: 10, at: facts[1] },
-            { from: 'alice', to: 'shopify', label: 'FIRED_FROM', bend: 40, at: facts[2] },
-          ]}
-        />
-      )
-    },
-  },
-  {
-    match: 'how vector databases',
-    caption: 'Similar meanings sit close together; the query is embedded and its nearest neighbours are retrieved.',
-    render: () => (
-      <VectorScene
-        points={[...cluster(140, 110, 9, 'blue'), ...cluster(300, 190, 9, 'pink'), ...cluster(320, 80, 9, 'green')]}
-        query={{ x: 150, y: 205, label: '“payment methods?”' }}
-        hits={[6, 3, 8]}
-        answer={{ text: 'top 3 similar chunks', tone: 'blue' }}
-      />
-    ),
-  },
-  {
     match: 'two main failure modes',
     caption: 'Vector search alone cannot tell which fact is current, or follow one fact to a related one.',
     render: () => <FailureScene />,
-  },
-  {
-    match: 'temporal metadata answers',
-    caption: 'Temporal metadata on each chunk says which memory is still valid.',
-    render: () => (
-      <VectorScene
-        points={[
-          ...ALICE_FACTS.slice(0, 6),
-          { ...ALICE_FACTS[6], sub: 'valid Sept 14, 2024 → May 13, 2025', subTone: 'pink' },
-          { ...ALICE_FACTS[7], sub: 'valid since Dec 4, 2026', subTone: 'green' },
-          { ...ALICE_FACTS[8], sub: 'valid since May 13, 2025', subTone: 'blue' },
-        ]}
-        query={ALICE_QUERY}
-        hits={[6, 7, 8]}
-        labelSide="left"
-        rankOnDot
-        answer={{ text: '✓ Alice works at Acme', tone: 'green' }}
-      />
-    ),
   },
   {
     match: 'search latency',
