@@ -490,7 +490,7 @@ function StackArrow({ points }: { points: [number, number][] }) {
 /**
  * How Kairos's parts fit together on one Docker Compose host: clients reach the API (directly, or through the MCP
  * server) behind Caddy; the API runs Graphiti in-process over PostgreSQL, Neo4j, the embedding model and external LLMs.
- * Each component carries a number keyed to the legend beside it, which says what it is for; on phones the legend opens
+ * Each component carries a number keyed to the legend under it, which says what it is for; on phones the legend opens
  * in a toast when the diagram is tapped.
  */
 export function StackScene() {
@@ -502,7 +502,7 @@ export function StackScene() {
     window.addEventListener('keydown', close)
     return () => window.removeEventListener('keydown', close)
   }, [legendOpen])
-  // Phones have no room for the legend beside the diagram: a tap on the diagram shows it in a toast instead.
+  // Phones have no room for the legend under the diagram: a tap on the diagram shows it in a toast instead.
   const openLegend = () => matchMedia(STACK_PHONE).matches && setLegendOpen(true)
   return (
     <div className="v-stack">
@@ -577,7 +577,7 @@ export function StackScene() {
   )
 }
 
-/** The phone layout (visuals.css): the legend leaves the diagram's side and opens in a toast. */
+/** The phone layout (visuals.css): the legend leaves the figure and opens in a toast. */
 const STACK_PHONE = '(max-width: 560px)'
 
 function StackLegend() {

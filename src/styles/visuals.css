@@ -445,41 +445,53 @@
 }
 
 /* Phones: tighter columns and smaller type, so five products fit the width. */
-/* ---------- Architecture (StackScene): the diagram with its numbered legend beside it ---------- */
-
-.v-stack {
-  display: grid;
-  grid-template-columns: minmax(0, 3fr) minmax(0, 1fr);
-  gap: 20px;
-  align-items: center;
-}
+/* ---------- Architecture (StackScene): the diagram with a compact numbered legend under it ---------- */
 
 .v-legend {
   list-style: none;
-  margin: 0;
+  margin: 12px 0 0;
   padding: 0;
   display: grid;
-  gap: 8px;
-  font-size: 12px;
-  line-height: 1.35;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px 16px;
+  font-size: 11px;
+  line-height: 1.3;
+  color: var(--muted);
+}
+
+.v-legend strong {
+  color: var(--ink);
+}
+
+/* The diagram shrinks on short screens so it and its legend fit in the window together. */
+.v-stack-scroll .v-svg {
+  max-height: calc(100vh - 320px);
+  min-height: 300px;
+}
+
+/* Narrower screens: two legend columns. */
+@media (max-width: 860px) {
+  .v-legend {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 .v-legend li {
   display: flex;
-  gap: 7px;
+  gap: 6px;
   align-items: flex-start;
 }
 
 .v-legend-num {
   flex: none;
-  width: 16px;
-  height: 16px;
+  width: 14px;
+  height: 14px;
   border-radius: 50%;
   background: var(--fill);
-  border: 1.5px solid var(--stroke);
+  border: 1.25px solid var(--stroke);
   font-family: var(--mono);
-  font-size: 9.5px;
-  line-height: 13px;
+  font-size: 8.5px;
+  line-height: 11.5px;
   text-align: center;
   color: var(--stroke);
 }
@@ -514,9 +526,12 @@
 }
 
 .v-toast .v-legend {
+  margin: 0;
+  grid-template-columns: minmax(0, 1fr);
   font-size: 14px;
   gap: 10px;
   padding-right: 28px;
+  color: var(--ink);
 }
 
 .v-toast-close {
@@ -542,10 +557,6 @@
 
 /* Phones: the diagram alone, at a readable size that scrolls sideways; a tap opens the legend. */
 @media (max-width: 560px) {
-  .v-stack {
-    display: block;
-  }
-
   .v-stack > .v-legend {
     display: none;
   }
@@ -557,6 +568,7 @@
 
   .v-stack-scroll .v-svg {
     min-width: 560px;
+    max-height: none;
   }
 
   .v-stack-hint {
