@@ -1,6 +1,6 @@
 /**
  * A small syntax highlighter for the code frames (components/CodeTabs.tsx), covering the languages the site's examples
- * use: bash, python and json. Each language is an ordered list of rules; at each position the first rule that matches
+ * use: bash, python, javascript and json. Each language is an ordered list of rules; at each position the first rule that matches
  * makes a token, and anything no rule matches is plain text. The token kinds follow VS Code's scopes, and
  * reference.css colours them like its Light+ and Dark+ themes. Other languages come back as one plain token.
  */
@@ -40,6 +40,17 @@ const BASH: Rule[] = [
   ['function', /(?<=^|[^\\]\n)[A-Za-z_][\w.-]*/y],
 ]
 
+const JAVASCRIPT: Rule[] = [
+  ['comment', /\/\/[^\n]*/y],
+  ['string', /"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'|`(?:[^`\\]|\\.)*`/y],
+  ['number', /\b\d[\d_]*(?:\.\d+)?\b/y],
+  ['control', /\b(?:await|import|export|from|return|for|while|if|else|try|catch|finally|throw)\b/y],
+  ['keyword', /\b(?:const|let|function|async|new|class|true|false|null|undefined)\b/y],
+  ['key', /\b[A-Za-z_$][\w$]*(?=\s*:)/y],
+  ['function', /\b[A-Za-z_$][\w$]*(?=\()/y],
+  ['variable', /\b[A-Za-z_$][\w$]*/y],
+]
+
 const JSON_RULES: Rule[] = [
   ['key', /"(?:[^"\\\n]|\\.)*"(?=\s*:)/y],
   ['string', /"(?:[^"\\\n]|\\.)*"/y],
@@ -47,7 +58,7 @@ const JSON_RULES: Rule[] = [
   ['keyword', /\b(?:true|false|null)\b/y],
 ]
 
-const LANGUAGES: Record<string, Rule[]> = { python: PYTHON, py: PYTHON, bash: BASH, sh: BASH, shell: BASH, json: JSON_RULES }
+const LANGUAGES: Record<string, Rule[]> = { python: PYTHON, py: PYTHON, bash: BASH, sh: BASH, shell: BASH, javascript: JAVASCRIPT, json: JSON_RULES }
 
 /** Adds a token, joining it to the one before when both are the same kind. */
 function push(tokens: Token[], kind: TokenKind, text: string) {

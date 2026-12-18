@@ -1,6 +1,6 @@
 # Kairos site
 
-The Kairos website: the case study, a quick start guide (SDK and MCP setup), the API reference and the team. React + Vite, in an editorial style: Instrument Serif for titles, Manrope for text, Unbounded Black for the KAIROS masthead, Oswald for the landing headline, a small mono for labels, and thin rules. The case study shows one section per page, with a breadcrumb and previous/next links (`src/styles/site.css`).
+The Kairos website: the case study, a quick start guide (SDK and MCP setup), the API reference and the team. React + Vite, in an editorial style: Geist Mono for titles, labels and code, Geist for text (both from Google Fonts, as on the write-up site), Unbounded Black for the KAIROS masthead, IBM Plex Mono for the top bar, and thin rules. The case study shows one section per page, with a breadcrumb and previous/next links (`src/styles/site.css`).
 
 The site is published to GitHub Pages at https://kairos-memory.github.io/kairos-site/ by `.github/workflows/pages.yml`, on every push to `write-up-UI-v3`.
 

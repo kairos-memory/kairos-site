@@ -16,11 +16,9 @@ import { useDuckToggle } from './duck/useDuckToggle'
 import { GraphView } from './graph/GraphView'
 import {
   caseStudy,
-  docsPages,
   home,
   navItems,
   pages,
-  quickStart,
   type NavItem,
   type Page,
   type Section,
@@ -165,14 +163,17 @@ function PhoneMenuPage({ target, page, active, onPick }: { target: Page; page: P
 /** Whether the page has a contents list: all but the landing page and Team. */
 const hasContents = (page: Page) => page.layout !== 'team' && page.layout !== 'home'
 
-/** The entry of the top bar that holds this page: Docs for the walkthrough, API, SDK and MCP pages. */
+/** The entry of the top bar that holds this page: Docs for the API, SDK and MCP pages. */
 const navItemOf = (page: Page) => navItems.find((item) => item.pages.includes(page))
 
-/** The walkthrough, API, SDK and MCP pages as tabs: where the breadcrumb sits on other pages, or above the graph in graph view. */
-function DocsTabs({ page, inline }: { page: Page; inline?: boolean }) {
+/**
+ * A group's pages as tabs (Quick Start and the walkthrough; API, SDK and MCP): where the breadcrumb sits on other pages,
+ * or above the graph in graph view.
+ */
+function GroupTabs({ item, page, inline }: { item: NavItem; page: Page; inline?: boolean }) {
   return (
-    <nav className={inline ? 'docs-tabs is-inline' : 'docs-tabs'} aria-label="Docs">
-      {docsPages.map((p) => (
+    <nav className={inline ? 'docs-tabs is-inline' : 'docs-tabs'} aria-label={item.label}>
+      {item.pages.map((p) => (
         <a
           key={p.id}
           href={`#/${p.id}`}
@@ -324,6 +325,8 @@ export function App() {
     document.documentElement.dataset.page = page.id
   }, [page])
   const current = navItemOf(page)
+  /** The current entry, when it groups several pages. */
+  const grouped = current && current.pages.length > 1 ? current : undefined
 
   return (
     <>
@@ -414,7 +417,7 @@ export function App() {
       ) : (
         <>
           {graph ? null : MASTHEAD_PAGES.has(page.id) ? <Masthead page={page} /> : <PageHead page={page} />}
-          {graph && current?.id === 'docs' && <DocsTabs page={page} />}
+          {graph && grouped && <GroupTabs item={grouped} page={page} />}
           {page.layout === 'team' && !graph ? (
             <main className="team-page" key={page.id}>
               {page.sections
@@ -489,11 +492,8 @@ export function App() {
                 <GraphView page={page} focusId={section ?? undefined} />
               ) : (
                 <main className="content" key={page.id}>
-                  {/* The case study shows its section; the Quick Start, one long page, the section being read. */}
-                  {current?.id === 'docs' && <DocsTabs page={page} inline />}
-                  {(page.paged || page.id === quickStart.id) && (
-                    <Breadcrumb page={page} section={page.paged ? shown[0] : (page.sections.find((s) => s.id === active) ?? shown[0])} />
-                  )}
+                  {grouped && <GroupTabs item={grouped} page={page} inline />}
+                  {page.paged && <Breadcrumb page={page} section={shown[0]} />}
                   {shown.map((s) => (
                     <section key={s.id} id={s.id} className="section">
                       <h2 className="section-title">

@@ -165,6 +165,19 @@ describe('highlight', () => {
     ])
   })
 
+  it('colours JavaScript keys, keywords, calls and template strings', () => {
+    expect(kinds('const r = await post(`/v1/${id}`, { type: "text" }); // note', 'javascript')).toEqual([
+      ['keyword', 'const'],
+      ['variable', 'r'],
+      ['control', 'await'],
+      ['function', 'post'],
+      ['string', '`/v1/${id}`'],
+      ['key', 'type'],
+      ['string', '"text"'],
+      ['comment', '// note'],
+    ])
+  })
+
   it('leaves other languages plain, and splits tokens into lines', () => {
     expect(highlight('a\nb', 'text')).toEqual([{ kind: 'plain', text: 'a\nb' }])
     expect(toLines(highlight('"""a\nb"""', 'python'))).toEqual([

@@ -1,6 +1,6 @@
 While researching the agentic memory problem domain, we explored several existing solutions. Each took a slightly different approach to storing and retrieving memories, with tradeoffs that helped shape what we wanted to build with Kairos.
 
-<visual: comparison table of Zep, Mem0, Graphiti and Cognee>
+<visual: comparison table of DIY, an open-source library, a managed service and Kairos>
 
 ### 3.1 DIY
 

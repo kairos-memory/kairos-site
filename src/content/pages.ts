@@ -29,8 +29,8 @@ import mcpConnect from './mcp/connect.md?raw'
 import mcpGraphSetup from './mcp/graph-setup.md?raw'
 import mcpTools from './mcp/tools.md?raw'
 import walkthroughAccess from './walkthrough/access.md?raw'
-import walkthroughIngestion from './walkthrough/ingestion.md?raw'
-import walkthroughRetrieval from './walkthrough/retrieval.md?raw'
+import walkthroughExplore from './walkthrough/explore.md?raw'
+import walkthroughInteract from './walkthrough/interact.md?raw'
 
 /**
  * The site's pages and their sections, as data. Written sections are Markdown files in content/case-study/,
@@ -126,12 +126,12 @@ export const walkthrough: Page = {
   id: 'walkthrough',
   nav: 'Walkthrough',
   summary:
-    'One team from a fresh Kairos deployment to an agent that remembers: setting up access, saving a memory, and searching it from code and from an MCP client.',
+    'One team from a fresh Kairos deployment to an agent that remembers: setting up access, writing and reading memory through the HTTP API, the Python SDK or MCP, and exploring it in the dashboard.',
   title: 'Walkthrough',
   sections: [
     { id: 'access', n: '1', title: 'Set Up Access', blocks: md(walkthroughAccess) },
-    { id: 'ingestion', n: '2', title: 'Inspect Ingestion', blocks: md(walkthroughIngestion) },
-    { id: 'retrieval', n: '3', title: 'Search and Inspect Retrieval', blocks: md(walkthroughRetrieval) },
+    { id: 'interact', n: '2', title: 'Choose How to Interact with Memory', blocks: md(walkthroughInteract) },
+    { id: 'explore', n: '3', title: 'Explore Memory in the Dashboard', blocks: md(walkthroughExplore) },
   ],
 }
 
@@ -193,9 +193,6 @@ export const team: Page = {
 /** Every page with its own address. */
 export const pages: Page[] = [caseStudy, quickStart, walkthrough, api, sdk, mcp, team]
 
-/** The walkthrough, then the API, SDK and MCP pages, grouped under Docs in the top bar. */
-export const docsPages: Page[] = [walkthrough, api, sdk, mcp]
-
 /** One entry in the top bar: a page, or a group of pages that opens on its first. */
 export interface NavItem {
   id: string
@@ -208,13 +205,13 @@ export interface NavItem {
 /** The top bar, in order. */
 export const navItems: NavItem[] = [
   { id: caseStudy.id, label: caseStudy.nav, summary: caseStudy.summary!, pages: [caseStudy] },
-  { id: quickStart.id, label: quickStart.nav, summary: quickStart.summary!, pages: [quickStart] },
+  { id: quickStart.id, label: quickStart.nav, summary: quickStart.summary!, pages: [quickStart, walkthrough] },
   {
     id: 'docs',
     label: 'Docs',
     summary:
-      'A walkthrough from a fresh deployment to an agent that remembers, then the reference for building on Kairos: the HTTP API route by route, the async Python SDK, and the MCP server that gives coding agents shared memory.',
-    pages: docsPages,
+      'The reference for building on Kairos: the HTTP API route by route, the async Python SDK, and the MCP server that gives coding agents shared memory.',
+    pages: [api, sdk, mcp],
   },
   { id: team.id, label: team.nav, summary: team.summary!, pages: [team] },
 ]

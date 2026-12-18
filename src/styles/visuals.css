@@ -419,6 +419,8 @@
 .v-table-label,
 .v-table-cell {
   padding: 10px 0;
+  /* Words, ticks and wrapped labels line up across a row. */
+  align-content: center;
   border-bottom: 1px solid var(--hair);
   font-family: var(--mono);
   font-size: 11px;

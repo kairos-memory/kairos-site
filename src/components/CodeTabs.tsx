@@ -11,7 +11,13 @@ import { highlight, toLines } from './highlight'
 export type CodeTab = { label: string; lang: string; text: string }
 
 /** How each language is named in the corner of its frame; any other goes by its tag. */
-const LANGUAGE_NAMES: Record<string, string> = { bash: 'Shell', python: 'Python', json: 'JSON', text: 'Text' }
+const LANGUAGE_NAMES: Record<string, string> = {
+  bash: 'Shell',
+  python: 'Python',
+  javascript: 'JavaScript',
+  json: 'JSON',
+  text: 'Text',
+}
 
 const STORAGE_KEY = 'kairos-code-tab'
 const listeners = new Set<() => void>()

@@ -138,18 +138,19 @@ export const SCENES: SceneEntry[] = [
   },
   {
     match: 'comparison table',
-    caption: 'Existing memory systems compared with Kairos.',
+    caption: 'Ways to give an application memory, compared with Kairos.',
     still: true,
     render: () => (
       <TableScene
-        columns={['Zep', 'Mem0', 'Graphiti', 'Cognee', 'Kairos']}
+        columns={['DIY', 'Open-source library', 'Managed service', 'Kairos']}
         ours="Kairos"
         rows={[
-          { label: 'Open source', cells: ['no', 'yes', 'yes', 'yes', 'yes'] },
-          { label: 'Self-hostable', cells: ['Enterprise only', 'yes', 'yes', 'yes', 'yes'] },
-          { label: 'Temporal knowledge graph', cells: ['yes', 'no', 'yes', 'Timestamps only', 'yes'] },
-          { label: 'Complete memory service', cells: ['yes', 'yes', 'no', 'yes', 'yes'] },
-          { label: 'Cost', cells: ['$$', '$', '$', '$', '$'] },
+          { label: 'Data stays on your infrastructure', cells: ['yes', 'yes', 'Usually not', 'yes'] },
+          { label: 'Vendor lock-in', cells: ['None', 'Low', 'High', 'Low'] },
+          { label: 'You control the cost', cells: ['yes', 'yes', 'no', 'yes'] },
+          { label: 'Work to build it', cells: ['High', 'Medium', 'Low', 'Low'] },
+          { label: 'You run the servers', cells: ['yes', 'yes', 'no', 'yes'] },
+          { label: 'Temporal reasoning out of the box', cells: ['no', 'Depends', 'Depends', 'yes'] },
         ]}
       />
     ),
@@ -212,25 +213,25 @@ export const SCENES: SceneEntry[] = [
   },
   {
     match: 'short dashboard demo',
-    caption: 'One teammate’s decision becomes every agent’s knowledge. The facts and answers come from a real Kairos run on a sample team.',
+    caption: 'One teammate’s decision becomes every agent’s knowledge. The records come from our own Kairos graph, with the name changed; a model wrote the agents’ answers from Kairos’s search results.',
     still: true,
     render: () => (
       <DemoClip
         src={demoIntro}
         poster={demoIntroPoster}
-        label="Ivy tells her agent that checkout must verify inventory before accepting an order. Kairos adds the rule to the team’s graph, and Alex’s agent answers with it."
+        label="Ivy’s agent saves her decision that the dashboard’s Create user dialog closes with a short message. Kairos adds it to the team’s graph, and Alex’s agent answers with it."
       />
     ),
   },
   {
     match: 'full dashboard demo',
-    caption: 'A team rule is saved, recalled, then replaced. The facts and answers come from a real Kairos run on a sample team.',
+    caption: 'A decision is saved, recalled, then replaced. The records come from our own Kairos graph, with the name changed; a model wrote the agents’ answers from Kairos’s search results.',
     still: true,
     render: () => (
       <DemoClip
         src={demoFull}
         poster={demoFullPoster}
-        label="Ivy saves a rule that checkout must verify inventory before accepting an order, and Alex’s agent recalls it. A week later Ivy changes the rule to verify after accepting an order: the old fact is marked no longer current in the graph, and Mark’s agent answers with the new rule."
+        label="Ivy’s agent saves her decision that the dashboard’s Create user dialog closes with a short message, and Alex’s agent recalls it. 24 minutes later Ivy replaces the message with a notification that stays open: the old fact is marked no longer current in the graph, and Mark’s agent answers with the new decision."
       />
     ),
   },

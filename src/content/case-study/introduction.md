@@ -1,4 +1,4 @@
-<visual: a short dashboard demo: Ivy saves a rule and Alex’s agent recalls it>
+<visual: a short dashboard demo: Ivy saves a decision and Alex’s agent recalls it>
 
 AI agents operate in a world that constantly evolves. What was true yesterday may no longer be true today, and each change can ripple across related facts. Yet, historical facts remain valuable for explaining how the present came to be.
 
