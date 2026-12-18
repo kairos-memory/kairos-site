@@ -1,12 +1,17 @@
 /**
- * A code frame with line numbers and a copy button, holding one or more tabs (cURL, Python, ...). Choosing a tab
- * remembers its label in localStorage, so every frame on the site that has a tab of that label switches with it.
+ * A code frame with line numbers, the language's name and a copy button, holding one or more tabs (cURL, Python, ...).
+ * Choosing a tab remembers its label in localStorage, so every frame on the site that has a tab of that label switches
+ * with it.
  */
 import { useEffect, useId, useMemo, useState, useSyncExternalStore } from 'react'
 
 import { highlight, toLines } from './highlight'
 
+/** `label` is empty for a frame with no title of its own. */
 export type CodeTab = { label: string; lang: string; text: string }
+
+/** How each language is named in the corner of its frame; any other goes by its tag. */
+const LANGUAGE_NAMES: Record<string, string> = { bash: 'Shell', python: 'Python', json: 'JSON', text: 'Text' }
 
 const STORAGE_KEY = 'kairos-code-tab'
 const listeners = new Set<() => void>()
@@ -45,6 +50,7 @@ export function CodeTabs({ tabs }: { tabs: CodeTab[] }) {
   const preferredIndex = tabs.findIndex((tab) => tab.label === preferred)
   const index = preferredIndex >= 0 ? preferredIndex : Math.min(chosen, tabs.length - 1)
   const tab = tabs[index]
+  const language = LANGUAGE_NAMES[tab.lang] ?? tab.lang
   const lines = useMemo(() => toLines(highlight(tab.text, tab.lang)), [tab])
 
   useEffect(() => {
@@ -85,9 +91,10 @@ export function CodeTabs({ tabs }: { tabs: CodeTab[] }) {
             ))}
           </div>
         ) : (
-          <span className="code-tabs-title">{tab.label}</span>
+          <span className="code-tabs-title">{tab.label === language ? '' : tab.label}</span>
         )}
-        <button type="button" className="code-copy" onClick={copy} aria-label={`Copy ${tab.label} code`}>
+        <span className="code-lang">{language}</span>
+        <button type="button" className="code-copy" onClick={copy} aria-label={`Copy ${tab.label || language} code`}>
           {copied ? 'Copied' : 'Copy'}
         </button>
       </div>

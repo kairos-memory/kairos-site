@@ -101,6 +101,13 @@
   color: var(--muted);
 }
 
+/* The language of the code shown, in the top right corner beside the copy button. */
+.code-lang {
+  margin-left: auto;
+  padding: 9px 2px 8px;
+  color: var(--ink);
+}
+
 .code-tabs-panel {
   margin: 0;
   padding: 14px 18px 14px 0;

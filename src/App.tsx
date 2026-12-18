@@ -104,7 +104,7 @@ function Masthead({ page }: { page: Page }) {
 }
 
 /** A phone menu entry with pages under it (Docs): collapsed to its name until tapped, then its pages show below. */
-function PhoneMenuGroup({ item, page, onPick }: { item: NavItem; page: Page; onPick: () => void }) {
+function PhoneMenuGroup({ item, page, mark, onPick }: { item: NavItem; page: Page; mark: boolean; onPick: () => void }) {
   const [open, setOpen] = useState(false)
   const listId = `phone-menu-${item.id}`
   return (
@@ -124,7 +124,7 @@ function PhoneMenuGroup({ item, page, onPick }: { item: NavItem; page: Page; onP
             <li key={p.id}>
               <a
                 href={`#/${p.id}`}
-                className={p.id === page.id ? 'is-active' : undefined}
+                className={mark && p.id === page.id ? 'is-active' : undefined}
                 aria-current={p.id === page.id ? 'page' : undefined}
                 onClick={onPick}
               >
@@ -369,7 +369,8 @@ export function App() {
                   <li key={item.id}>
                     <a
                       href={`#/${item.pages[0].id}`}
-                      className={item === current ? 'is-active' : undefined}
+                      // With the page's contents listed below, only the current section there is marked.
+                      className={item === current && !hasSections ? 'is-active' : undefined}
                       aria-current={item === current ? 'page' : undefined}
                       onClick={() => setMenuOpen(false)}
                     >
@@ -377,7 +378,7 @@ export function App() {
                     </a>
                   </li>
                 ) : (
-                  <PhoneMenuGroup key={item.id} item={item} page={page} onPick={() => setMenuOpen(false)} />
+                  <PhoneMenuGroup key={item.id} item={item} page={page} mark={!hasSections} onPick={() => setMenuOpen(false)} />
                 ),
               )}
             </ol>

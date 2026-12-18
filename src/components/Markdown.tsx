@@ -4,7 +4,8 @@
  *  - `### Heading` and `#### Heading`; a `###` heading's id is headingId(text), so #/<page>/<id> links to it;
  *  - paragraphs (lines joined until a blank line);
  *  - `- item` / `* item` and `1. item` lists, nested by indenting, with indented lines continuing an item;
- *  - fenced ``` blocks, shown as diagrams in a code frame;
+ *  - fenced ``` blocks, shown as diagrams;
+ *  - fences tagged ```lang, shown as code coloured for that language;
  *  - fences tagged ```lang tab=Label, grouped with the tab= fences right after them into one tabbed code frame, and
  *    a fence tagged ```lang title=Label, a code frame of its own under that label (components/CodeTabs.tsx);
  *  - a line `<visual: what goes here>`, drawn as the animated figure visuals/Visual.tsx picks for that description;
@@ -148,8 +149,9 @@ export function parseMarkdown(source: string): Node[] {
       nodes.push({ type: 'tabs', tabs })
     } else if (trimmed.startsWith('```')) {
       const [text, end] = readFence(lines, i)
+      const lang = trimmed.slice(3).trim()
       i = end
-      nodes.push({ type: 'code', text })
+      nodes.push(lang ? { type: 'tabs', tabs: [{ label: '', lang, text }] } : { type: 'code', text })
     } else if (/^#{3,4}\s/.test(trimmed)) {
       const level = trimmed.startsWith('####') ? 4 : 3
       nodes.push({ type: 'heading', level, text: trimmed.replace(/^#+\s*/, '') })

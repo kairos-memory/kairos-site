@@ -44,6 +44,10 @@ describe('Markdown code tabs', () => {
     ])
   })
 
+  it('gives a fence with only a language a code frame with no title', () => {
+    expect(parseMarkdown(fence('python', 'x = 1'))).toEqual([{ type: 'tabs', tabs: [{ label: '', lang: 'python', text: 'x = 1' }] }])
+  })
+
   it('leaves a plain fence as a code block', () => {
     expect(parseMarkdown(fence('', 'a -> b'))).toEqual([{ type: 'code', text: 'a -> b' }])
   })

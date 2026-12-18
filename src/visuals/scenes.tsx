@@ -371,18 +371,23 @@ export function TeamScene() {
   )
 }
 
-/** Episodes flow in from where the team works; context flows out to each agent. Only the flowing dots move, while hovered. */
+/**
+ * Episodes flow in from where the team works; once the last has arrived, context flows out to each agent. Only the
+ * flowing dots move, once, on hover.
+ */
 export function ArchScene() {
   const sources = ['agent chats', 'meeting notes', 'Linear', 'GitHub']
   const agents = ["Mark's agent", "Ivy's agent", "Alex's agent"]
   const inPaths = sources.map((_, i) => `M150 ${58 + i * 60} C190 ${58 + i * 60} 190 150 236 150`)
+  // A dot takes 1.8 s (v-flow in visuals.css), so the last of the four episodes arrives at 2.6 s.
+  const startOf = (i: number) => (i < sources.length ? i * 0.27 : 2.7 + (i - sources.length) * 0.27)
   const outPaths = agents.map((_, i) => `M404 150 C450 150 450 ${80 + i * 70} 486 ${80 + i * 70}`)
   return (
     <svg viewBox="0 0 640 280" className="v-svg" role="img">
       {[...inPaths, ...outPaths].map((d, i) => (
         <g key={d}>
           <path d={d} className="v-link" />
-          <circle r={4} className={`v-flow t-${i < inPaths.length ? 'yellow' : 'green'}`} style={{ offsetPath: `path('${d}')`, ...at(i * 0.27) }} />
+          <circle r={4} className={`v-flow t-${i < inPaths.length ? 'yellow' : 'green'}`} style={{ offsetPath: `path('${d}')`, ...at(startOf(i)) }} />
         </g>
       ))}
       {sources.map((s, i) => (
