@@ -1,5 +1,6 @@
 /*
- * V3: an editorial design. Geist Mono for titles, labels and code, Geist for reading, ink on
+ * V3: an editorial design. Instrument Serif for section names, Geist Mono for other titles, labels and code, Geist for
+ * reading, ink on
  * paper, and thin rules instead of boxes. Light by default; dark swaps paper and ink (<html data-theme>).
  */
 :root {
@@ -12,6 +13,8 @@
   /* The write-up site's fonts, from Google Fonts (index.html): Geist for reading, Geist Mono for the rest. */
   --sans: Geist, Manrope, system-ui, -apple-system, 'Segoe UI', sans-serif;
   --mono: 'Geist Mono', ui-monospace, Menlo, monospace;
+  /* The large section names only; from Fontsource (main.tsx). */
+  --serif: 'Instrument Serif', 'Times New Roman', Times, serif;
   --bar-h: 52px;
   --gutter: clamp(16px, 3vw, 40px);
   color-scheme: light;
@@ -82,7 +85,6 @@ button {
 
 /* Small mono labels, the design's second voice. */
 .meta-label,
-.toc-head,
 .toc-top,
 .topbar-page,
 .topbar-link,
@@ -265,10 +267,26 @@ button {
 .home {
   /* Wider margins than the top bar's, so the body sits in from the page edges. */
   padding: 0 clamp(20px, 8vw, 140px);
+  /* Takes the rest of the screen; below this height the page scrolls instead of squeezing the graph away. */
+  flex: 1 0 0;
+  min-height: 350px;
+  display: flex;
+  flex-direction: column;
+}
+
+/* The landing page is one screen tall: the graph takes whatever height the rest leaves. */
+#root:has(> .home) {
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
 }
 
 .home-main {
-  padding: 40px 0 64px;
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: clamp(14px, 3.6svh, 40px) 0 clamp(12px, 3svh, 40px);
 }
 
 /* The headline: one sentence across the page under the masthead (its type is set further down). */
@@ -282,14 +300,14 @@ button {
   display: flex;
   flex-wrap: wrap;
   gap: 14px;
-  margin-top: 28px;
+  margin-top: clamp(12px, 2.6svh, 28px);
 }
 
 .home-cta-button {
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  padding: 13px 28px;
+  padding: clamp(8px, 1.4svh, 13px) 28px;
   border: 1.5px solid var(--ink);
   border-radius: 8px;
   font-family: var(--sans);
@@ -319,11 +337,15 @@ button {
 }
 
 .home-how {
-  margin-top: 64px;
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  margin-top: clamp(16px, 4svh, 56px);
 }
 
 .home-how-title {
-  margin: 0 0 28px;
+  margin: 0 0 clamp(8px, 2.2svh, 24px);
   font-family: var(--mono);
   font-size: 13px;
   font-weight: 500;
@@ -336,18 +358,21 @@ button {
 .stack-graph {
   display: block;
   width: 100%;
-  height: auto;
+  flex: 1 1 0;
+  min-height: 0;
   overflow: visible;
 }
 
 /* Across the page where there is room for it; down it where there is not. */
 .stack-graph.is-across {
   max-width: 1180px;
+  max-height: 210px;
 }
 
 .stack-graph.is-down {
   display: none;
-  max-width: 420px;
+  max-width: 640px;
+  max-height: 400px;
 }
 
 @media (max-width: 900px) {
@@ -382,6 +407,16 @@ button {
   font-size: 12.5px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
+}
+
+/* Smaller type on the narrow layout, where four parts share the width of a phone. */
+.is-down .sg-name.is-beside {
+  font-size: 9px;
+  letter-spacing: 0.02em;
+}
+
+.is-down .sg-fact {
+  font-size: 8.5px;
 }
 
 /* The glowing ball that travels the lines while the graph is hovered. */
@@ -523,6 +558,19 @@ button {
   transform: translateX(6px);
 }
 
+/* Shorter screens: just the names and arrows, so the whole page still fits. */
+@media (max-height: 1000px) {
+  .home-index-item {
+    grid-template: auto / auto auto;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .home-index-summary {
+    display: none;
+  }
+}
+
 /* ---------- Docs: the API, SDK and MCP pages as tabs under the masthead ---------- */
 
 .docs-tabs {
@@ -602,13 +650,10 @@ button {
   flex-direction: column;
 }
 
-/* As tall as the breadcrumb and the gap under it, so its line runs level with the line above the section's title. */
-.toc-head {
-  margin: 0;
-  padding: 0 0 22px;
-  line-height: 19px;
-  color: var(--muted);
-  border-bottom: 1px solid var(--rule);
+/* Starts as far down as the breadcrumb and the gap under it, so its line runs level with the section's title. */
+.toc > ol {
+  margin-top: 41px;
+  border-top: 1px solid var(--rule);
 }
 
 /* Every entry fits without scrolling: on short windows the rows share the height, and the text shrinks. */
@@ -718,10 +763,11 @@ button {
 
 .section-title {
   margin: 0 0 22px;
-  font-weight: 700;
-  font-size: clamp(22px, 2.6vw, 30px);
-  line-height: 1.2;
-  letter-spacing: -0.02em;
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(32px, 4vw, 44px);
+  line-height: 1.08;
+  letter-spacing: -0.015em;
 }
 
 /* Chapter numbers, in gold as on the write-up site: before the chapter title and in the contents menu. */
@@ -739,6 +785,11 @@ button {
 
 :root[data-theme='dark'] :is(.section-n, .toc-n) {
   color: #fddc71;
+}
+
+.section-n {
+  font-family: var(--sans);
+  font-weight: 800;
 }
 
 .toc-n {
@@ -1086,12 +1137,19 @@ button {
     padding-top: 24px;
   }
 
-  .home-main {
-    padding: 28px 0 40px;
+  .home {
+    min-height: 430px;
   }
 
-  .home-how {
-    margin-top: 40px;
+  /* Both buttons on one row. */
+  .home-cta {
+    gap: 10px;
+  }
+
+  .home-cta-button {
+    gap: 8px;
+    padding: 9px 14px;
+    font-size: 15px;
   }
 
   .home-index {
@@ -1127,9 +1185,8 @@ button {
   }
 }
 
-/* Titles in the mono; everything else reads in the sans. */
+/* Other titles in the mono; everything else reads in the sans. */
 .page-title,
-.section-title,
 .md-h3,
 .home-index-name,
 .team-name-text {
@@ -1221,6 +1278,17 @@ button {
 
 @media (max-width: 860px) {
   .home-head {
-    font-size: min(5vw, 3.6vh);
+    font-size: clamp(16px, min(4.6vw, 2.8svh), 28px);
+  }
+}
+
+/* The smallest phones: still both buttons on one row. */
+@media (max-width: 380px) {
+  .home-cta {
+    gap: 8px;
+  }
+
+  .home-cta-button {
+    padding: 9px 11px;
   }
 }

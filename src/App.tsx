@@ -432,7 +432,6 @@ export function App() {
                 {/* Stays near the top of the window as the text scrolls. */}
                 <div className="toc-sticky">
                   <nav className="toc" aria-label="Sections">
-                    <p className="toc-head">Contents</p>
                     <ol>
                       {page.sections.map((s) => {
                         const subsections = graph ? [] : subsectionsOf(s)

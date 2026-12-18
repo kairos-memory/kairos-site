@@ -19,9 +19,6 @@ const LINE_AFTER = 150
 /** How long one line takes to draw (ms). */
 const LINE_DRAW = 500
 
-const FOCUS_R = 34
-const R = 16
-
 interface Part {
   id: string
   name: string
@@ -47,17 +44,24 @@ const PARTS: Part[] = [
   { id: 'agents', name: 'AI agents', tone: 'grey' },
 ]
 
-/** Where each part sits, and whether its name goes beside it or under it. */
+/** The size of the drawing and its nodes, where each part sits, and where its name goes. */
 interface Layout {
   width: number
   height: number
-  at: Record<string, { x: number; y: number; side: 'right' | 'below' }>
+  focusR: number
+  r: number
+  /** From a node's edge to the baseline of a name under it. */
+  nameGap: number
+  at: Record<string, { x: number; y: number; side: 'right' | 'below' | 'above' }>
 }
 
 /** Wide screens: the path runs left to right, Kairos's traits and the SDK branching off below it. */
 const ACROSS: Layout = {
   width: 1180,
   height: 210,
+  focusR: 34,
+  r: 16,
+  nameGap: 20,
   at: {
     kairos: { x: 60, y: 50, side: 'below' },
     'open-source': { x: 60, y: 150, side: 'right' },
@@ -74,23 +78,26 @@ const ACROSS: Layout = {
   },
 }
 
-/** Narrow screens: the path runs down the page, branches in a second column. */
+/** Narrow screens: the path winds down in short rows, so it fits a phone's screen with the rest of the page. */
 const DOWN: Layout = {
-  width: 420,
-  height: 860,
+  width: 360,
+  height: 214,
+  focusR: 23,
+  r: 11,
+  nameGap: 12,
   at: {
-    kairos: { x: 44, y: 44, side: 'right' },
-    'open-source': { x: 236, y: 24, side: 'right' },
-    'self-hosted': { x: 236, y: 92, side: 'right' },
-    episodes: { x: 44, y: 176, side: 'right' },
-    graphiti: { x: 44, y: 262, side: 'right' },
-    graph: { x: 44, y: 348, side: 'right' },
-    facts: { x: 44, y: 434, side: 'right' },
-    search: { x: 44, y: 520, side: 'right' },
-    api: { x: 44, y: 606, side: 'right' },
-    sdk: { x: 236, y: 672, side: 'right' },
-    mcp: { x: 44, y: 740, side: 'right' },
-    agents: { x: 44, y: 826, side: 'right' },
+    'open-source': { x: 40, y: 24, side: 'below' },
+    kairos: { x: 134, y: 24, side: 'below' },
+    'self-hosted': { x: 228, y: 24, side: 'below' },
+    episodes: { x: 40, y: 92, side: 'below' },
+    graphiti: { x: 134, y: 92, side: 'below' },
+    graph: { x: 228, y: 92, side: 'below' },
+    facts: { x: 320, y: 92, side: 'above' },
+    search: { x: 320, y: 160, side: 'below' },
+    api: { x: 228, y: 160, side: 'above' },
+    sdk: { x: 228, y: 202, side: 'right' },
+    mcp: { x: 134, y: 160, side: 'below' },
+    agents: { x: 40, y: 160, side: 'below' },
   },
 }
 
@@ -120,14 +127,13 @@ const ROUTES = [
 const BALL_SPEED = 150
 const BALL_REST = 0.8
 
-const radius = (id: string) => (id === 'kairos' ? FOCUS_R : R)
 /** When each part starts fading in; the focus is shown from the start. */
 const fadeStart = new Map(PARTS.map((p, i) => [p.id, i * STEP]))
 const shownAt = (id: string) => (id === 'kairos' ? 0 : fadeStart.get(id)! + FADE)
 
 const ms = (n: number) => `${Math.round(n)}ms`
 
-/** The timeline across the page on wide screens and down it on narrow ones; CSS shows the one that fits. */
+/** The timeline across the page on wide screens and winding down it on narrow ones; CSS shows the one that fits. */
 export function StackGraph() {
   return (
     <>
@@ -140,6 +146,8 @@ export function StackGraph() {
 function Timeline({ layout, className }: { layout: Layout; className: string }) {
   const placed = PARTS.map((p) => ({ ...p, ...layout.at[p.id] }))
   const byId = new Map(placed.map((p) => [p.id, p]))
+  const { r: R, nameGap } = layout
+  const radius = (id: string) => (id === 'kairos' ? layout.focusR : R)
   // The balls wait until the pointer first comes over the graph (or a tap, on touch screens), then make one run, like
   // every other animation on the site.
   const svg = useRef<SVGSVGElement>(null)
@@ -156,6 +164,7 @@ function Timeline({ layout, className }: { layout: Layout; className: string }) 
     <svg
       ref={svg}
       viewBox={`0 0 ${layout.width} ${layout.height}`}
+      preserveAspectRatio="xMinYMin meet"
       className={className}
       onPointerEnter={play}
       onPointerDown={play}
@@ -169,11 +178,12 @@ function Timeline({ layout, className }: { layout: Layout; className: string }) 
         const ux = (b.x - a.x) / len
         const uy = (b.y - a.y) / len
         // From edge to edge; the label sits beside an upright line, above a level one, and on the side of a slanting
-        // line clear of the names it passes (above one rising to its branch, just above and right of one falling to it).
+        // line clear of the names it passes (above one rising to its branch, just above one falling to it, on its outer side).
         const s = { x: a.x + ux * radius(a.id), y: a.y + uy * radius(a.id) }
         const e = { x: b.x - ux * radius(b.id), y: b.y - uy * radius(b.id) }
         const down = a.x === b.x
         const falling = !down && a.y !== b.y && b.y > a.y
+        const leftward = falling && b.x < a.x
         const mid = { x: (s.x + e.x) / 2, y: (s.y + e.y) / 2 }
         const start = Math.max(shownAt(link.from), shownAt(link.to)) + LINE_AFTER
         return (
@@ -189,9 +199,9 @@ function Timeline({ layout, className }: { layout: Layout; className: string }) 
             />
             <text
               className="sg-fact sg-fade"
-              x={down ? mid.x + 14 : falling ? mid.x + 10 : mid.x}
+              x={down ? mid.x + 14 : falling ? mid.x + (leftward ? -10 : 10) : mid.x}
               y={down ? mid.y + 4 : falling ? mid.y - 4 : mid.y - 8}
-              textAnchor={down || falling ? 'start' : 'middle'}
+              textAnchor={leftward ? 'end' : down || falling ? 'start' : 'middle'}
               style={{ animationDelay: ms(start + LINE_DRAW / 2) }}
             >
               {link.label}
@@ -229,7 +239,7 @@ function Timeline({ layout, className }: { layout: Layout; className: string }) 
             ) : (
               <text
                 x={part.side === 'right' ? part.x + R + 12 : part.x}
-                y={part.side === 'right' ? part.y + 4.5 : part.y + R + 20}
+                y={part.side === 'right' ? part.y + 4.5 : part.side === 'above' ? part.y - R - 6 : part.y + R + nameGap}
                 textAnchor={part.side === 'right' ? 'start' : 'middle'}
                 className="sg-name is-beside"
               >
