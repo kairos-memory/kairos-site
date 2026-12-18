@@ -167,7 +167,7 @@ function Timeline({ layout, className }: { layout: Layout; className: string }) 
     <svg
       ref={svg}
       viewBox={`0 0 ${layout.width} ${layout.height}`}
-      preserveAspectRatio="xMidYMin meet"
+      preserveAspectRatio="xMidYMid meet"
       className={className}
       onPointerEnter={play}
       onPointerDown={play}

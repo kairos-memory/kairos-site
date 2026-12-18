@@ -85,8 +85,7 @@ export const caseStudy: Page = {
   id: 'case-study',
   nav: 'Case Study',
   paged: true,
-  summary:
-    'Why AI applications forget, how memory systems try to fix it, and how we built Kairos on a bi-temporal knowledge graph: its architecture, benchmarks, the decisions behind it, and what comes next.',
+  summary: 'Why AI forgets, and how we built Kairos to fix it.',
   /** Lowercase, like the logo's wordmark. */
   title: 'kairos',
   sections: [
@@ -110,8 +109,7 @@ export const caseStudy: Page = {
 export const quickStart: Page = {
   id: 'guides',
   nav: 'Quick Start',
-  summary:
-    'Run Kairos on your own host with Docker Compose, sign in to the dashboard and invite developers, then connect an application through the Python SDK or an agent through the MCP server, and save your first memory.',
+  summary: 'Run Kairos and save your first memory.',
   title: 'Quick Start Guide',
   sections: [
     { id: 'self-host', title: 'Self-host', blocks: md(selfHost) },
@@ -185,7 +183,7 @@ export const team: Page = {
   id: 'team',
   nav: 'Team',
   title: 'Our Team',
-  summary: 'The team of four who designed and built Kairos, and how to reach each of us.',
+  summary: 'The four of us who built Kairos.',
   layout: 'team',
   sections: [{ id: 'members', title: 'Members', blocks: [{ type: 'team', members: TEAM }] }],
 }
@@ -209,8 +207,7 @@ export const navItems: NavItem[] = [
   {
     id: 'docs',
     label: 'Docs',
-    summary:
-      'The reference for building on Kairos: the HTTP API route by route, the async Python SDK, and the MCP server that gives coding agents shared memory.',
+    summary: 'Reference for the API, Python SDK and MCP server.',
     pages: [api, sdk, mcp],
   },
   { id: team.id, label: team.nav, summary: team.summary!, pages: [team] },
