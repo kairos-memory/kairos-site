@@ -687,7 +687,7 @@ export function TableScene({
 
 /**
  * Two sessions of the pipeline, one above the other, with a memory database between them: the first session's context
- * is extracted into it, and the second session's context is retrieved from it. On hover a dot runs the whole way down.
+ * is extracted into it, and the second session's context is retrieved from it.
  */
 export function MemoryFlowScene({
   extract,
@@ -712,7 +712,6 @@ export function MemoryFlowScene({
   const rowY = [52, 282]
   const dbTop = 146
   const dbH = 46
-  const down = `M${midX} ${rowY[0] + 12} L${midX} ${rowY[1] - 12}`
   const columns = [
     { x: userX, name: 'end user', tone: 'blue' },
     { x: appX, name: 'chatbot', tone: 'purple' },
@@ -720,8 +719,7 @@ export function MemoryFlowScene({
   ]
   return (
     <svg viewBox={`0 0 ${width} 312`} className="v-svg" role="img">
-      <path d={down} className="v-link" />
-      <circle r={4} className="v-flow t-yellow" style={{ offsetPath: `path('${down}')` }} />
+      <path d={`M${midX} ${rowY[0] + 12} L${midX} ${rowY[1] - 12}`} className="v-link" />
       <text x={midX + 12} y={(rowY[0] + dbTop) / 2 + 8} className="v-label v-stamp">
         extract ({extract})
       </text>

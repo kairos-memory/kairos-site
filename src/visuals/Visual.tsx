@@ -5,8 +5,6 @@
  */
 import { useState, type ReactNode } from 'react'
 
-import demoFull from '../assets/demo/demo-full.mp4'
-import demoFullPoster from '../assets/demo/demo-full.jpg'
 import demoIntro from '../assets/demo/demo-intro.mp4'
 import demoIntroPoster from '../assets/demo/demo-intro.jpg'
 import { BarsScene, ScatterScene } from './bench'
@@ -99,6 +97,7 @@ export const SCENES: SceneEntry[] = [
   {
     match: 'full-context memory saving everything',
     caption: 'Full-context memory: everything from one session is saved, and all of it comes back in the next.',
+    still: true,
     render: () => (
       <MemoryFlowScene extract="everything" retrieve="everything" before="session 1 context" after="entire history of the universe" />
     ),
@@ -106,6 +105,7 @@ export const SCENES: SceneEntry[] = [
   {
     match: 'vector-based memory retrieving similar chunks',
     caption: 'Vector-based memory: everything is saved, but only the chunks similar to the query come back.',
+    still: true,
     render: () => (
       <MemoryFlowScene
         extract="everything"
@@ -212,26 +212,14 @@ export const SCENES: SceneEntry[] = [
     render: () => <ArchScene />,
   },
   {
-    match: 'short dashboard demo',
-    caption: 'One teammate’s decision becomes every agent’s knowledge. The records come from our own Kairos graph, with the name changed; a model wrote the agents’ answers from Kairos’s search results.',
+    match: 'screen recording',
+    caption: 'Mark works in Claude and Ivy in Codex, sharing one Kairos graph. When Mark changes the database, Ivy’s agent knows what changed and when.',
     still: true,
     render: () => (
       <DemoClip
         src={demoIntro}
         poster={demoIntroPoster}
-        label="Ivy’s agent saves her decision that the dashboard’s Create user dialog closes with a short message. Kairos adds it to the team’s graph, and Alex’s agent answers with it."
-      />
-    ),
-  },
-  {
-    match: 'full dashboard demo',
-    caption: 'A decision is saved, recalled, then replaced. The records come from our own Kairos graph, with the name changed; a model wrote the agents’ answers from Kairos’s search results.',
-    still: true,
-    render: () => (
-      <DemoClip
-        src={demoFull}
-        poster={demoFullPoster}
-        label="Ivy’s agent saves her decision that the dashboard’s Create user dialog closes with a short message, and Alex’s agent recalls it. 24 minutes later Ivy replaces the message with a notification that stays open: the old fact is marked no longer current in the graph, and Mark’s agent answers with the new decision."
+        label="Ivy asks her agent in Codex what the StudySync front end uses, and it finds Mark’s plan in their shared Kairos graph: React. Mark’s agent in Claude can see that Ivy is planning the front end. Mark then switches the database to SQLite and later drops MongoDB; Ivy’s agent answers with the current choice, what it replaced and when it changed."
       />
     ),
   },
