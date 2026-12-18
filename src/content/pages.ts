@@ -7,7 +7,6 @@ import futureWork from './case-study/future-work.md?raw'
 import introducingKairos from './case-study/introducing-kairos.md?raw'
 import introduction from './case-study/introduction.md?raw'
 import references from './case-study/references.md?raw'
-import walkthrough from './case-study/walkthrough.md?raw'
 import firstMemory from './guides/first-memory.md?raw'
 import apiKey from './guides/api-key.md?raw'
 import mcpSetup from './guides/mcp-setup.md?raw'
@@ -29,6 +28,9 @@ import mcpAccess from './mcp/access.md?raw'
 import mcpConnect from './mcp/connect.md?raw'
 import mcpGraphSetup from './mcp/graph-setup.md?raw'
 import mcpTools from './mcp/tools.md?raw'
+import walkthroughAccess from './walkthrough/access.md?raw'
+import walkthroughIngestion from './walkthrough/ingestion.md?raw'
+import walkthroughRetrieval from './walkthrough/retrieval.md?raw'
 
 /**
  * The site's pages and their sections, as data. Written sections are Markdown files in content/case-study/,
@@ -84,7 +86,7 @@ export const caseStudy: Page = {
   nav: 'Case Study',
   paged: true,
   summary:
-    'Why AI applications forget, how memory systems try to fix it, and how we built Kairos on a bi-temporal knowledge graph: its architecture, a walkthrough, benchmarks, the decisions behind it, and what comes next.',
+    'Why AI applications forget, how memory systems try to fix it, and how we built Kairos on a bi-temporal knowledge graph: its architecture, benchmarks, the decisions behind it, and what comes next.',
   /** Lowercase, like the logo's wordmark. */
   title: 'kairos',
   sections: [
@@ -93,10 +95,9 @@ export const caseStudy: Page = {
     { id: 'designing-a-memory-system', n: '2', title: 'Designing a Memory System', blocks: md(designingMemory) },
     { id: 'existing-solutions', n: '3', title: 'Existing Solutions', blocks: md(existingSolutions) },
     { id: 'introducing-kairos', n: '4', title: 'Introducing Kairos', blocks: md(introducingKairos) },
-    { id: 'walkthrough', n: '5', title: 'Walkthrough', blocks: md(walkthrough) },
-    { id: 'benchmarking', n: '6', title: 'Benchmarking', blocks: md(benchmarking) },
-    { id: 'design-decisions', n: '7', title: 'Engineering Challenges and Design Decisions', blocks: md(designDecisions) },
-    { id: 'future-work', n: '8', title: 'Future Work', blocks: md(futureWork) },
+    { id: 'benchmarking', n: '5', title: 'Benchmarking', blocks: md(benchmarking) },
+    { id: 'design-decisions', n: '6', title: 'Engineering Challenges and Design Decisions', blocks: md(designDecisions) },
+    { id: 'future-work', n: '7', title: 'Future Work', blocks: md(futureWork) },
     { id: 'references', title: 'References', blocks: md(references) },
     {
       id: 'our-team',
@@ -118,6 +119,19 @@ export const quickStart: Page = {
     { id: 'sdk-setup', title: 'SDK Setup', blocks: md(sdkSetup) },
     { id: 'mcp-setup', title: 'MCP Setup', blocks: md(mcpSetup) },
     { id: 'first-memory', title: 'Your First Memory', blocks: md(firstMemory) },
+  ],
+}
+
+export const walkthrough: Page = {
+  id: 'walkthrough',
+  nav: 'Walkthrough',
+  summary:
+    'One team from a fresh Kairos deployment to an agent that remembers: setting up access, saving a memory, and searching it from code and from an MCP client.',
+  title: 'Walkthrough',
+  sections: [
+    { id: 'access', n: '1', title: 'Set Up Access', blocks: md(walkthroughAccess) },
+    { id: 'ingestion', n: '2', title: 'Inspect Ingestion', blocks: md(walkthroughIngestion) },
+    { id: 'retrieval', n: '3', title: 'Search and Inspect Retrieval', blocks: md(walkthroughRetrieval) },
   ],
 }
 
@@ -177,10 +191,10 @@ export const team: Page = {
 }
 
 /** Every page with its own address. */
-export const pages: Page[] = [caseStudy, quickStart, api, sdk, mcp, team]
+export const pages: Page[] = [caseStudy, quickStart, walkthrough, api, sdk, mcp, team]
 
-/** The API, SDK and MCP pages, grouped under Docs in the top bar. */
-export const docsPages: Page[] = [api, sdk, mcp]
+/** The walkthrough, then the API, SDK and MCP pages, grouped under Docs in the top bar. */
+export const docsPages: Page[] = [walkthrough, api, sdk, mcp]
 
 /** One entry in the top bar: a page, or a group of pages that opens on its first. */
 export interface NavItem {
@@ -199,7 +213,7 @@ export const navItems: NavItem[] = [
     id: 'docs',
     label: 'Docs',
     summary:
-      'The reference for building on Kairos: the HTTP API route by route, the async Python SDK, and the MCP server that gives coding agents shared memory.',
+      'A walkthrough from a fresh deployment to an agent that remembers, then the reference for building on Kairos: the HTTP API route by route, the async Python SDK, and the MCP server that gives coding agents shared memory.',
     pages: docsPages,
   },
   { id: team.id, label: team.nav, summary: team.summary!, pages: [team] },

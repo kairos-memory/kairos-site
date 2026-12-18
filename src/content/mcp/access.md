@@ -1,4 +1,4 @@
-Over MCP, a developer reaches only the graphs an operator granted them. Operators set this in the dashboard under **Developers**, when inviting a developer or later under **Manage access**:
+Over MCP, a developer reaches only the graphs an admin granted them. Admins set this in the dashboard under **Developers**, when inviting a developer or later under **Manage access**:
 
 | Graph | Read | Write |
 |---|---|---|
@@ -6,7 +6,7 @@ Over MCP, a developer reaches only the graphs an operator granted them. Operator
 | A shared graph | with a read grant | with a write grant |
 | A teammate's user graph | with a read grant | never |
 
-A write grant includes read, and a change applies on the developer's next tool call. A key made with **Create API key** is refused by the MCP server until an operator binds it to a developer under **Manage access**.
+A write grant includes read, and a change applies on the developer's next tool call. A key made with **Create API key** is refused by the MCP server until an admin binds it to a developer under **Manage access**.
 
 Grants limit MCP only. The same key used with the HTTP API or the SDK reaches every graph its application owns, so give a developer's key only to that developer's MCP client.
 

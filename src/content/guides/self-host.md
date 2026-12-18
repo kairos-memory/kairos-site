@@ -56,6 +56,5 @@ These optional variables in `.env` change how Kairos behaves. Restart the API af
 | `KAIROS_PROMPT_CACHE` | on | Lays out extraction prompts so the model provider can cache them; `0` turns it off |
 | `KAIROS_AUTO_CONFIG` | off | `1` runs [auto-config](#/api/post-v1-graphs-graph-id-ingestion-config-auto) in the background after a graph's 5th and 10th succeeded memories |
 | `KAIROS_ANSWER_MODEL` | `gpt-6-luna` | The model the dashboard uses to preview answers |
-| `KAIROS_DEV` | `0` | `1` turns on the developer UI |
 
 No variable chooses the extraction model: Kairos uses Graphiti's default, `gpt-6-luna`, through your `OPENAI_API_KEY`. Embeddings always come from the local `embeddings` service with `BAAI/bge-base-en-v1.5`: Compose sets the API's `EMBEDDING_BASE_URL` itself, and the model is fixed in code.

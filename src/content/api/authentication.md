@@ -1,7 +1,7 @@
 Kairos has two kinds of credential, and each route accepts only one of them.
 
 - **Application API keys** start with `kairos_` and authenticate the graph, memory, and search routes. A key reaches every graph its application owns, so your backend is responsible for end users' permissions.
-- **Admin tokens** start with `kairos_admin_` and authenticate the management routes for applications, API keys, and admin tokens. They grant full access to every application, so each operator should have their own.
+- **Admin tokens** start with `kairos_admin_` and authenticate the management routes for applications, API keys, and admin tokens. They grant full access to every application, so each admin should have their own.
 
 Send either one as a Bearer token:
 

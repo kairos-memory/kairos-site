@@ -182,7 +182,7 @@ revoked = await admin.api_keys.revoke(
 
 ### Admin tokens
 
-The first admin token comes from the host CLI (`uv run kairos admin-tokens bootstrap --name first-admin`). These routes make and revoke more, one per operator.
+The first admin token comes from the host CLI (`uv run kairos admin-tokens bootstrap --name first-admin`). These routes make and revoke more, one per admin.
 
 <endpoint: POST /v1/admin-tokens — Create an admin token>
 
@@ -192,7 +192,7 @@ Returns the token itself once, in `token`, and records which admin token created
 
 | Field | Type | Required | Default | Notes |
 |---|---|---|---|---|
-| `name` | string | yes | | A label, such as the operator's name; 1–255 characters |
+| `name` | string | yes | | A label, such as the admin's name; 1–255 characters |
 
 #### Responses
 
@@ -207,17 +207,17 @@ Returns the token itself once, in `token`, and records which admin token created
 curl -i http://localhost:8000/v1/admin-tokens \
   -H "Authorization: Bearer $KAIROS_ADMIN_TOKEN" \
   -H "Content-Type: application/json" \
-  -d '{"name": "second-operator"}'
+  -d '{"name": "second-admin"}'
 ```
 
 ```python tab=Python
-created = await admin.admin_tokens.create(name="second-operator")
+created = await admin.admin_tokens.create(name="second-admin")
 ```
 
 ```json title=Response · 201 Created
 {
   "id": "7c1e4b92-3a58-4f0d-b6e2-9d8a5c1f4e27",
-  "name": "second-operator",
+  "name": "second-admin",
   "created_by": "0e9b6d3a-4c71-48f2-a5e8-2b7d1c9f6a40",
   "created_at": "2026-12-10T16:10:05.318842Z",
   "revoked_at": null,

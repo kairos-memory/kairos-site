@@ -1,4 +1,4 @@
-An operator manages applications and their API keys from the dashboard, signed in with an admin token. Create the first admin token and a sign-in link from the `kairos` folder on the host:
+An admin manages applications and their API keys from the dashboard, signed in with an admin token. Create the first admin token and a sign-in link from the `kairos` folder on the host:
 
 ```bash
 uv run kairos admin-tokens bootstrap --name first-admin

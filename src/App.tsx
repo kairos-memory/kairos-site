@@ -83,7 +83,7 @@ function useActiveSection(ids: string[]): string {
 }
 
 /** The pages that open with the full-width KAIROS masthead; the others open with a plain title. */
-const MASTHEAD_PAGES = new Set([caseStudy.id, 'guides', 'api', 'sdk', 'mcp'])
+const MASTHEAD_PAGES = new Set([caseStudy.id, 'guides', 'walkthrough', 'api', 'sdk', 'mcp'])
 
 /**
  * KAIROS set across the whole width of the page and stretched tall, as on an editorial masthead. The letters are SVG
@@ -138,11 +138,10 @@ function PhoneMenuGroup({ item, page, onPick }: { item: NavItem; page: Page; onP
   )
 }
 
-/** The entry of the top bar that holds this page: Docs for the API, SDK and MCP pages. */
+/** The entry of the top bar that holds this page: Docs for the walkthrough, API, SDK and MCP pages. */
 const navItemOf = (page: Page) => navItems.find((item) => item.pages.includes(page))
 
-/** On a Docs page: the API, SDK and MCP pages as tabs, the open one marked. */
-/** The API, SDK and MCP pages as tabs: where the breadcrumb sits on other pages, or above the graph in graph view. */
+/** The walkthrough, API, SDK and MCP pages as tabs: where the breadcrumb sits on other pages, or above the graph in graph view. */
 function DocsTabs({ page, inline }: { page: Page; inline?: boolean }) {
   return (
     <nav className={inline ? 'docs-tabs is-inline' : 'docs-tabs'} aria-label="Docs">
