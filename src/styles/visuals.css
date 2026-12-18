@@ -194,10 +194,22 @@
   stroke: var(--hair);
 }
 
-.v-dot {
-  fill: var(--fill);
-  stroke: var(--stroke);
-  stroke-width: 1.5;
+/* One fact in an embedding plot (FailureScene): faint, unless it is one the figure names. */
+.v-embedding {
+  fill: var(--stroke);
+  opacity: 0.35;
+}
+
+.v-embedding.is-named {
+  opacity: 1;
+}
+
+/* A paper-coloured halo, for text set over a plot. */
+.v-halo {
+  paint-order: stroke;
+  stroke: var(--paper);
+  stroke-width: 5px;
+  stroke-linejoin: round;
 }
 
 .v-query {

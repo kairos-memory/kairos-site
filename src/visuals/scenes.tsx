@@ -230,10 +230,63 @@ function Typed({ text, start, ...props }: { text: string; start: number } & Reac
 
 /* ---------- Vector search failures ---------- */
 
+/** The three axes of an embedding plot, as the screen offset of each one's tip from the origin. */
+const AXES = { left: [-130, 65], right: [130, 65], up: [0, -118] } as const
+
+/** The faces between the axes, each with the colour of the facts that gather there. */
+const FACES = [
+  { a: AXES.left, b: AXES.up, tone: 'blue' },
+  { a: AXES.right, b: AXES.up, tone: 'yellow' },
+  { a: AXES.left, b: AXES.right, tone: 'green' },
+] as const
+
+/** The other facts in the store: fixed, scattered points on each face, with a stray here and there. */
+const SCATTER = (() => {
+  let seed = 11
+  const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647
+  return FACES.flatMap(({ a, b, tone }) =>
+    Array.from({ length: 26 }, (_, i) => {
+      const [u, v] = [0.06 + random() * 0.9, 0.06 + random() * 0.9]
+      return { x: a[0] * u + b[0] * v, y: a[1] * u + b[1] * v, r: 1.6 + random() * 2.2, tone: i % 6 === 5 ? 'purple' : tone }
+    }),
+  )
+})()
+
+/** A 3D plot of embeddings, with its origin at (x, y): axes, a faint grid on each face, and the store's other facts. */
+function EmbeddingPlot({ x, y }: { x: number; y: number }) {
+  return (
+    <g transform={`translate(${x} ${y})`}>
+      {FACES.flatMap(({ a, b, tone }) =>
+        [1 / 3, 2 / 3, 1].flatMap((t) => [
+          <line key={`${tone}-a${t}`} x1={a[0] * t} y1={a[1] * t} x2={a[0] * t + b[0]} y2={a[1] * t + b[1]} className="v-rule" />,
+          <line key={`${tone}-b${t}`} x1={b[0] * t} y1={b[1] * t} x2={b[0] * t + a[0]} y2={b[1] * t + a[1]} className="v-rule" />,
+        ]),
+      )}
+      {SCATTER.map((p, i) => (
+        <circle key={i} cx={p.x} cy={p.y} r={p.r} className={`v-embedding t-${p.tone}`} />
+      ))}
+      {Object.entries(AXES).map(([name, [dx, dy]]) => {
+        const size = Math.hypot(dx, dy)
+        const [ux, uy] = [dx / size, dy / size]
+        return (
+          <g key={name}>
+            <line x1={0} y1={0} x2={dx} y2={dy} className="v-link" />
+            <path
+              d={`M${dx + ux * 7} ${dy + uy * 7} L${dx - uy * 3.5} ${dy + ux * 3.5} L${dx + uy * 3.5} ${dy - ux * 3.5} Z`}
+              className="v-arrow-head"
+            />
+          </g>
+        )
+      })}
+    </g>
+  )
+}
+
 /**
- * The two ways vector search alone goes wrong, side by side. The facts are always drawn. Left first: the question is
- * typed and lines reach two equally similar facts. Two seconds in, the right side: the question is typed, the
- * similar fact is found, and the line to the linked fact flashes up and goes as "never retrieved" blinks.
+ * The two ways vector search alone goes wrong, side by side, each in a plot of the stored facts' embeddings. The facts
+ * are always drawn; the question is the square in the plot, with its words below. Left first: the question is typed and lines reach two equally similar facts. Two seconds in, the
+ * right side: the question is typed, the similar fact is found, and the line to the linked fact, far off in the plot,
+ * flashes up and goes as "never retrieved" blinks.
  */
 export function FailureScene() {
   const leftQ = '“Where does Ivy work?”'
@@ -243,53 +296,56 @@ export function FailureScene() {
   const rightLines = typedEnd(rightQ, right + 0.15) + 0.1
   const missedAt = rightLines + 0.5
   return (
-    <svg viewBox="0 0 640 280" className="v-svg" role="img">
-      <line x1={320} y1={20} x2={320} y2={260} className="v-rule" />
+    <svg viewBox="0 0 640 366" className="v-svg" role="img">
+      <line x1={320} y1={20} x2={320} y2={350} className="v-rule" />
       <text x={20} y={30} className="v-label v-heading">
         TEMPORAL BLINDNESS
       </text>
       <text x={340} y={30} className="v-label v-heading">
         RELATIONAL BLINDNESS
       </text>
+      <EmbeddingPlot x={160} y={176} />
+      <EmbeddingPlot x={480} y={176} />
 
       {/* Left: two equally similar facts; nothing says which is current. */}
       {[
-        { x: 85, y: 85, text: 'Ivy works at Google' },
-        { x: 235, y: 85, text: 'Ivy works at Shopify' },
+        { x: 70, y: 112, labelX: 20, labelY: 98, text: 'Ivy works at Google' },
+        { x: 138, y: 118, labelX: 149, labelY: 123, text: 'Ivy works at Shopify' },
       ].map((p, i) => (
         <g key={p.text}>
-          <line x1={160} y1={190} x2={p.x} y2={p.y} pathLength={1} className="v-link v-draw" style={at(leftLines + i * 0.2)} />
-          <circle cx={p.x} cy={p.y} r={8} className="v-dot t-blue" />
-          <text x={p.x} y={p.y - 16} textAnchor="middle" className="v-text v-small">
+          <line x1={100} y1={162} x2={p.x} y2={p.y} pathLength={1} className="v-edge v-draw" style={at(leftLines + i * 0.2)} />
+          <circle cx={p.x} cy={p.y} r={6} className="v-embedding is-named t-blue" />
+          <text x={p.labelX} y={p.labelY} className="v-text v-small v-halo">
             {p.text}
           </text>
         </g>
       ))}
       <g className="v-pop" style={at(0)}>
-        <rect x={153} y={183} width={14} height={14} rx={3} className="v-query" />
+        <rect x={94} y={156} width={12} height={12} rx={3} className="v-query" />
+        <rect x={74} y={319} width={12} height={12} rx={3} className="v-query" />
       </g>
-      <Typed text={leftQ} start={0.15} x={160} y={222} textAnchor="middle" className="v-text v-small v-query-text" />
-      <text x={160} y={252} textAnchor="middle" className="v-label t-pink v-stamp v-fade" style={at(leftLines + 0.7)}>
+      <Typed text={leftQ} start={0.15} x={94} y={330} className="v-text v-small v-query-text" />
+      <text x={160} y={354} textAnchor="middle" className="v-label t-pink v-stamp v-fade" style={at(leftLines + 0.7)}>
         equally similar · which is current?
       </text>
 
       {/* Right: the linked fact is not similar to the query, so it is never found. */}
-      <line x1={420} y1={190} x2={395} y2={85} pathLength={1} className="v-link v-draw" style={at(rightLines)} />
-      <circle cx={395} cy={85} r={8} className="v-dot t-blue" />
-      <text x={395} y={69} textAnchor="middle" className="v-text v-small">
+      <line x1={425} y1={162} x2={398} y2={112} pathLength={1} className="v-edge v-draw" style={at(rightLines)} />
+      <circle cx={398} cy={112} r={6} className="v-embedding is-named t-blue" />
+      <text x={398} y={98} textAnchor="middle" className="v-text v-small v-halo">
         Ivy reports to Bob
       </text>
-      <line x1={420} y1={190} x2={575} y2={110} className="v-link is-missed v-flash" style={at(missedAt)} />
-      <circle cx={575} cy={110} r={8} className="v-dot t-purple" />
-      <text x={630} y={94} textAnchor="end" className="v-text v-small">
+      <line x1={425} y1={162} x2={575} y2={126} className="v-link is-missed v-flash" style={at(missedAt)} />
+      <circle cx={575} cy={126} r={6} className="v-embedding is-named t-yellow" />
+      <text x={632} y={112} textAnchor="end" className="v-text v-small v-halo">
         Bob lives in Vancouver
       </text>
       <g className="v-pop" style={at(right)}>
-        <rect x={413} y={183} width={14} height={14} rx={3} className="v-query" />
+        <rect x={419} y={156} width={12} height={12} rx={3} className="v-query" />
+        <rect x={366} y={319} width={12} height={12} rx={3} className="v-query" />
       </g>
-      {/* Set 10% of the width right of the query, clear of the divider. */}
-      <Typed text={rightQ} start={right + 0.15} x={484} y={222} textAnchor="middle" className="v-text v-small v-query-text" />
-      <text x={555} y={172} textAnchor="middle" className="v-label t-pink v-stamp v-blink" style={at(missedAt + 0.4)}>
+      <Typed text={rightQ} start={right + 0.15} x={386} y={330} className="v-text v-small v-query-text" />
+      <text x={572} y={150} textAnchor="middle" className="v-label t-pink v-stamp v-blink" style={at(missedAt + 0.4)}>
         ✕ never retrieved
       </text>
     </svg>
