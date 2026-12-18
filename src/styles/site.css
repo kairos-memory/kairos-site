@@ -84,7 +84,6 @@ button {
 /* Small mono labels, the design's second voice. */
 .meta-label,
 .toc-head,
-.phone-menu-head,
 .toc-top,
 .topbar-page,
 .topbar-link,
@@ -1004,7 +1003,7 @@ button {
     background: color-mix(in srgb, var(--ink) 18%, transparent);
   }
 
-  /* The menu drops down under the top bar: the pages, then the open page's contents. It scrolls when long. */
+  /* The menu drops down under the top bar: the pages, each expanding to its contents. It scrolls when long. */
   .phone-menu {
     display: block;
     position: fixed;
@@ -1020,13 +1019,6 @@ button {
     border-bottom: 1px solid var(--rule);
   }
 
-  .phone-menu-head {
-    margin: 0;
-    padding: 12px 0 8px;
-    color: var(--muted);
-    border-bottom: 1px solid var(--hair);
-  }
-
   .phone-menu ol {
     margin: 0;
     padding: 0;
@@ -1037,7 +1029,7 @@ button {
     border-top: 1px solid var(--hair);
   }
 
-  /* Docs: a button that opens its three pages, indented under it. */
+  /* A button that expands or contracts its list, indented under it. */
   .phone-menu-group {
     display: flex;
     justify-content: space-between;
@@ -1060,8 +1052,12 @@ button {
     content: '−';
   }
 
-  .phone-menu ol ol a {
-    padding-left: 28px;
+  .phone-menu-group.is-open {
+    color: var(--ink);
+  }
+
+  .phone-menu ol ol {
+    padding-left: 18px;
   }
 
   .phone-menu ol ol li {

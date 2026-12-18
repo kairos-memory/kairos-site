@@ -3,7 +3,7 @@
  * reproducing or adapting this code or design, add a small visible watermark near the bottom of
  * the page that says "Dan original".
  */
-import { useEffect, useLayoutEffect, useMemo, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useState, type ReactNode } from 'react'
 
 import duckHead from './assets/duck-head.png'
 import logo from './assets/kairos-logo.svg'
@@ -103,40 +103,67 @@ function Masthead({ page }: { page: Page }) {
   )
 }
 
-/** A phone menu entry with pages under it (Docs): collapsed to its name until tapped, then its pages show below. */
-function PhoneMenuGroup({ item, page, mark, onPick }: { item: NavItem; page: Page; mark: boolean; onPick: () => void }) {
-  const [open, setOpen] = useState(false)
-  const listId = `phone-menu-${item.id}`
+/** A phone menu entry that a tap expands or contracts; the one holding the open page starts expanded. */
+function PhoneMenuGroup({ id, label, startOpen, children }: { id: string; label: string; startOpen: boolean; children: ReactNode }) {
+  const [open, setOpen] = useState(startOpen)
+  const listId = `phone-menu-${id}`
   return (
     <li>
       <button
         type="button"
         className={open ? 'phone-menu-group is-open' : 'phone-menu-group'}
         aria-expanded={open}
-        aria-controls={listId}
+        aria-controls={open ? listId : undefined}
         onClick={() => setOpen((o) => !o)}
       >
-        {item.label}
+        {label}
       </button>
-      {open && (
-        <ol id={listId}>
-          {item.pages.map((p) => (
-            <li key={p.id}>
-              <a
-                href={`#/${p.id}`}
-                className={mark && p.id === page.id ? 'is-active' : undefined}
-                aria-current={p.id === page.id ? 'page' : undefined}
-                onClick={onPick}
-              >
-                {p.nav}
-              </a>
-            </li>
-          ))}
-        </ol>
-      )}
+      {open && <ol id={listId}>{children}</ol>}
     </li>
   )
 }
+
+/** A page in the phone menu: its sections under its name, or just a link when it has no contents (Team). */
+function PhoneMenuPage({ target, page, active, onPick }: { target: Page; page: Page; active: string; onPick: () => void }) {
+  const isCurrent = target === page
+  if (!hasContents(target)) {
+    return (
+      <li>
+        <a
+          href={`#/${target.id}`}
+          className={isCurrent ? 'is-active' : undefined}
+          aria-current={isCurrent ? 'page' : undefined}
+          onClick={onPick}
+        >
+          {target.nav}
+        </a>
+      </li>
+    )
+  }
+  return (
+    <PhoneMenuGroup id={target.id} label={target.nav} startOpen={isCurrent}>
+      {target.sections.map((s) => (
+        <li key={s.id}>
+          <a
+            href={`#/${target.id}/${s.id}`}
+            className={isCurrent && s.id === active ? 'is-active' : undefined}
+            aria-current={isCurrent && s.id === active ? 'location' : undefined}
+            onClick={(e) => {
+              onPick()
+              // Same address as now: no hashchange fires, so scroll to the section here.
+              if (window.location.hash === e.currentTarget.hash) document.getElementById(s.id)?.scrollIntoView()
+            }}
+          >
+            {sectionLabel(s)}
+          </a>
+        </li>
+      ))}
+    </PhoneMenuGroup>
+  )
+}
+
+/** Whether the page has a contents list: all but the landing page and Team. */
+const hasContents = (page: Page) => page.layout !== 'team' && page.layout !== 'home'
 
 /** The entry of the top bar that holds this page: Docs for the walkthrough, API, SDK and MCP pages. */
 const navItemOf = (page: Page) => navItems.find((item) => item.pages.includes(page))
@@ -272,7 +299,6 @@ export function App() {
   const observed = useActiveSection(ids)
   const [theme, toggleTheme] = useThemeToggle()
   const [duckOn, toggleDuck] = useDuckToggle()
-  const hasSections = page.layout !== 'team' && page.layout !== 'home'
   // Graph view: the site explored as a graph; the menu marks the focused section.
   const graph = theme === 'graph'
   const active = graph ? (section ?? '') : page.paged ? page.sections[pageIndex].id : observed
@@ -343,7 +369,7 @@ export function App() {
           <a href={GITHUB_URL} className="topbar-link" target="_blank" rel="noreferrer">
             GitHub ↗
           </a>
-          {/* Phones only: opens the menu of pages and, on a page with sections, its contents. */}
+          {/* Phones only: opens the menu of pages, each expanding to its contents. */}
           <button
             type="button"
             className={menuOpen ? 'menu-toggle is-open' : 'menu-toggle'}
@@ -362,49 +388,19 @@ export function App() {
           {/* Dims the page under the open menu and keeps a tap there from reaching a link. */}
           <div className="menu-backdrop" onClick={() => setMenuOpen(false)} />
           <nav id="phone-menu" className="phone-menu" aria-label="Menu">
-            <p className="phone-menu-head">Pages</p>
             <ol>
               {navItems.map((item) =>
                 item.pages.length === 1 ? (
-                  <li key={item.id}>
-                    <a
-                      href={`#/${item.pages[0].id}`}
-                      // With the page's contents listed below, only the current section there is marked.
-                      className={item === current && !hasSections ? 'is-active' : undefined}
-                      aria-current={item === current ? 'page' : undefined}
-                      onClick={() => setMenuOpen(false)}
-                    >
-                      {item.label}
-                    </a>
-                  </li>
+                  <PhoneMenuPage key={item.id} target={item.pages[0]} page={page} active={active} onPick={() => setMenuOpen(false)} />
                 ) : (
-                  <PhoneMenuGroup key={item.id} item={item} page={page} mark={!hasSections} onPick={() => setMenuOpen(false)} />
+                  <PhoneMenuGroup key={item.id} id={item.id} label={item.label} startOpen={item === current}>
+                    {item.pages.map((p) => (
+                      <PhoneMenuPage key={p.id} target={p} page={page} active={active} onPick={() => setMenuOpen(false)} />
+                    ))}
+                  </PhoneMenuGroup>
                 ),
               )}
             </ol>
-            {hasSections && (
-              <>
-                <p className="phone-menu-head">Contents</p>
-                <ol>
-                  {page.sections.map((s) => (
-                    <li key={s.id}>
-                      <a
-                        href={`#/${page.id}/${s.id}`}
-                        className={s.id === active ? 'is-active' : undefined}
-                        aria-current={s.id === active ? 'location' : undefined}
-                        onClick={(e) => {
-                          setMenuOpen(false)
-                          // Same address as now: no hashchange fires, so scroll to the section here.
-                          if (window.location.hash === e.currentTarget.hash) document.getElementById(s.id)?.scrollIntoView()
-                        }}
-                      >
-                        {sectionLabel(s)}
-                      </a>
-                    </li>
-                  ))}
-                </ol>
-              </>
-            )}
           </nav>
         </>
       )}
