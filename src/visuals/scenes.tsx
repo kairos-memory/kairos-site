@@ -67,6 +67,8 @@ export interface GNode {
   y: number
   tone: Tone
   at?: number
+  /** Drawn faintly: part of the graph, but not of what the figure shows. */
+  quiet?: boolean
 }
 
 export interface GEdge {
@@ -80,6 +82,8 @@ export interface GEdge {
   stamps?: { text: string; at: number; tone?: Tone }[]
   /** When the fact is struck through as no longer true. */
   invalidAt?: number
+  /** Drawn faintly, like a quiet node. */
+  quiet?: boolean
 }
 
 function nodeWidth(label: string) {
@@ -98,6 +102,7 @@ export function GraphScene({
   height = 280,
   viewBox = `0 0 640 ${height}`,
   stampOffset = 26,
+  children,
 }: {
   nodes: GNode[]
   edges: GEdge[]
@@ -108,6 +113,8 @@ export function GraphScene({
   viewBox?: string
   /** How far below an edge's label its first time tag sits. */
   stampOffset?: number
+  /** Drawn over the graph. */
+  children?: ReactNode
 }) {
   const byId = new Map(nodes.map((n) => [n.id, n]))
   return (
@@ -129,7 +136,7 @@ export function GraphScene({
         const start = e.at ?? 0.8 + i * 0.5
         const labelWidth = e.label.length * 7 + 16
         return (
-          <g key={i}>
+          <g key={i} className={e.quiet ? 'v-quiet' : undefined}>
             <path
               d={`M${a.x} ${a.y} Q${cx} ${cy} ${b.x} ${b.y}`}
               pathLength={1}
@@ -139,7 +146,7 @@ export function GraphScene({
             <g className="v-fade" style={at(start + 0.35)}>
               <rect x={lx - labelWidth / 2} y={ly - 11} width={labelWidth} height={20} rx={4} className="v-edge-tag" />
               <text x={lx} y={ly + 4} textAnchor="middle" className="v-label">
-                {e.label} →
+                {e.label} {b.y - a.y > Math.abs(b.x - a.x) ? '↓' : '→'}
               </text>
             </g>
             {e.invalidAt !== undefined && (
@@ -172,13 +179,18 @@ export function GraphScene({
         const w = nodeWidth(n.label)
         return (
           <g key={n.id} className={stillNodes ? `t-${n.tone}` : `v-pop t-${n.tone}`} style={at(n.at ?? i * 0.25)}>
-            <rect x={n.x - w / 2} y={n.y - 18} width={w} height={36} rx={18} className="v-shape" />
-            <text x={n.x} y={n.y + 5} textAnchor="middle" className="v-text">
-              {n.label}
-            </text>
+            {/* Keeps the edges from showing through a faint node. */}
+            {n.quiet && <rect x={n.x - w / 2} y={n.y - 18} width={w} height={36} rx={18} className="v-backing" />}
+            <g className={n.quiet ? 'v-quiet' : undefined}>
+              <rect x={n.x - w / 2} y={n.y - 18} width={w} height={36} rx={18} className="v-shape" />
+              <text x={n.x} y={n.y + 5} textAnchor="middle" className="v-text">
+                {n.label}
+              </text>
+            </g>
           </g>
         )
       })}
+      {children}
     </svg>
   )
 }
@@ -349,6 +361,67 @@ export function FailureScene() {
         ✕ never retrieved
       </text>
     </svg>
+  )
+}
+
+/* ---------- The same two questions, answered by a graph ---------- */
+
+/**
+ * FailureScene's two examples again, each on the same small graph. Left first: the new fact is typed, reaches Ivy's
+ * node, and strikes out the job it contradicts. Then the right: the question is typed, and the edges from Ivy to Bob to
+ * Vancouver are followed to the answer.
+ */
+export function GraphAnswersScene() {
+  const newFact = '“Ivy retired from her job”'
+  const question = '“Where does Ivy’s manager live?”'
+  const struck = typedEnd(newFact, 0.15) + 0.4
+  const right = struck + 1.2
+  const hop = typedEnd(question, right + 0.15) + 0.3
+  const graph = (id: string, x: number, quiet: string[]): GNode[] =>
+    (
+      [
+        { id: 'ivy', label: 'Ivy', x: 62, y: 104, tone: 'blue' },
+        { id: 'google', label: 'Google', x: 262, y: 104, tone: 'green' },
+        { id: 'bob', label: 'Bob', x: 62, y: 204, tone: 'purple' },
+        { id: 'vancouver', label: 'Vancouver', x: 254, y: 204, tone: 'yellow' },
+      ] as const
+    ).map((n) => ({ ...n, id: `${id}-${n.id}`, x: x + n.x, quiet: quiet.includes(n.id) }))
+  return (
+    <GraphScene
+      stillNodes
+      height={310}
+      stampOffset={23}
+      nodes={[...graph('l', 0, ['bob', 'vancouver']), ...graph('r', 320, ['google'])]}
+      edges={[
+        { from: 'l-ivy', to: 'l-google', label: 'WORKS_AT', at: 0, invalidAt: struck, stamps: [{ text: 'invalidated', at: struck + 0.4, tone: 'pink' }] },
+        { from: 'l-ivy', to: 'l-bob', label: 'REPORTS_TO', at: 0, quiet: true },
+        { from: 'l-bob', to: 'l-vancouver', label: 'LIVES_IN', at: 0, quiet: true },
+        { from: 'r-ivy', to: 'r-google', label: 'WORKS_AT', at: 0, quiet: true },
+        { from: 'r-ivy', to: 'r-bob', label: 'REPORTS_TO', at: hop },
+        { from: 'r-bob', to: 'r-vancouver', label: 'LIVES_IN', at: hop + 0.8 },
+      ]}
+    >
+      <line x1={320} y1={20} x2={320} y2={294} className="v-rule" />
+      {[
+        { x: 0, title: 'TEMPORAL REASONING', text: newFact, textX: 64, start: 0, note: 'the old fact is found and invalidated', tone: 'pink', noteAt: struck + 0.6 },
+        { x: 320, title: 'RELATIONAL REASONING', text: question, textX: 46, start: right, note: 'two edges to the answer · Vancouver', tone: 'green', noteAt: hop + 1.6 },
+      ].map((p) => (
+        <g key={p.title}>
+          <text x={p.x + 20} y={30} className="v-label v-heading">
+            {p.title}
+          </text>
+          <line x1={p.x + 62} y1={60} x2={p.x + 62} y2={86} pathLength={1} className="v-edge v-draw" style={at(p.start + 0.2)} />
+          <g className="v-pop" style={at(p.start)}>
+            <rect x={p.x + 56} y={48} width={12} height={12} rx={3} className="v-query" />
+            <rect x={p.x + p.textX} y={255} width={12} height={12} rx={3} className="v-query" />
+          </g>
+          <Typed text={p.text} start={p.start + 0.15} x={p.x + p.textX + 20} y={266} className="v-text v-small v-query-text" />
+          <text x={p.x + 160} y={290} textAnchor="middle" className={`v-label t-${p.tone} v-stamp v-fade`} style={at(p.noteAt)}>
+            {p.note}
+          </text>
+        </g>
+      ))}
+    </GraphScene>
   )
 }
 
@@ -696,6 +769,19 @@ export function ConfigScene({ rows }: { rows: { key: string; value: string }[] }
   )
 }
 
+/** How good each level in a comparison is, as a class that colours it. */
+const LEVELS: Record<string, string> = { None: 'is-best', Low: 'is-good', Medium: 'is-fair', High: 'is-bad' }
+
+/** One answer in a comparison table: a tick, a cross, a coloured level, or plain words. */
+function Answer({ cell }: { cell: string }) {
+  if (cell !== 'yes' && cell !== 'no') return <span className={`v-table-words ${LEVELS[cell] ?? ''}`}>{cell}</span>
+  return (
+    <svg viewBox="0 0 20 20" className={cell === 'yes' ? 'v-table-icon is-best' : 'v-table-icon is-bad'} role="img" aria-label={cell === 'yes' ? 'Yes' : 'No'}>
+      <path d={cell === 'yes' ? 'M4 10.5l4 4 8-9' : 'M5.5 5.5l9 9M14.5 5.5l-9 9'} />
+    </svg>
+  )
+}
+
 /** A comparison table: the products as columns, then one row of answers at a time. `ours` is the highlighted column. */
 export function TableScene({
   columns,
@@ -706,13 +792,14 @@ export function TableScene({
   rows: { label: string; cells: string[] }[]
   ours?: string
 }) {
-  const mark = (cell: string) => (cell === 'yes' ? '✓' : cell === 'no' ? '✕' : cell)
   return (
     <div className="v-table" style={{ '--cols': columns.length } as CSSProperties} role="table">
-      <span />
+      <span className="v-table-head" />
       {columns.map((c, i) => (
-        <span key={c} className={c === ours ? 'v-table-head v-pop is-ours' : 'v-table-head v-pop'} style={at(i * 0.12)}>
-          {c}
+        <span key={c} className={c === ours ? 'v-table-head is-ours' : 'v-table-head'}>
+          <span className="v-table-name v-pop" style={at(i * 0.12)}>
+            {c}
+          </span>
         </span>
       ))}
       {rows.map((r, ri) => (
@@ -723,14 +810,10 @@ export function TableScene({
           {r.cells.map((cell, ci) => (
             <span
               key={columns[ci]}
-              className={[
-                'v-table-cell v-pop',
-                cell === 'no' ? 'is-no' : cell === 'yes' ? 'is-yes' : 'is-note',
-                columns[ci] === ours ? 'is-ours' : '',
-              ].join(' ')}
+              className={columns[ci] === ours ? 'v-table-cell v-pop is-ours' : 'v-table-cell v-pop'}
               style={at(0.8 + ri * 0.35 + ci * 0.06)}
             >
-              {mark(cell)}
+              <Answer cell={cell} />
             </span>
           ))}
         </div>

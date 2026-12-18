@@ -733,6 +733,16 @@ button {
   font-size: clamp(10.5px, 1.6vh, 13px);
 }
 
+/* A subsection under the pointer, or the one picked: gold text, with no bar on its left. */
+.toc .toc-sub a:is(:hover, .is-picked) {
+  color: #b58500;
+  border-left-color: transparent;
+}
+
+:root[data-theme='dark'] .toc .toc-sub a:is(:hover, .is-picked) {
+  color: #fddc71;
+}
+
 /* ---------- Article ---------- */
 
 /* The text column: wide, and centred in the space beside the menu. */

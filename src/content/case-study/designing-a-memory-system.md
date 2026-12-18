@@ -97,8 +97,7 @@ By tracking two dimensions, we can reconstruct both what was true at a given poi
 
 Let’s revisit our earlier examples using a temporal knowledge graph:
 
-- **Temporal Reasoning:** When Ivy retires, the system compares the new fact against the existing facts connected to Ivy’s node, finds `Ivy--WORKS_AT-->Google`, and invalidates it.
-- **Relational Reasoning:** When asked where Ivy’s manager lives, the system searches for facts connected to Ivy’s node, finds `Ivy--REPORTS_TO-->Bob`, then follows the edges on Bob’s node to find `Bob--LIVES_IN-->Vancouver`.
+<visual: the two earlier examples answered by the graph: Ivy retires, and Ivy’s manager lives in Vancouver>
 
 In both scenarios, the graph provides the explicit connections between facts that would otherwise need to be inferred during retrieval.
 

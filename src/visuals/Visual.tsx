@@ -17,6 +17,7 @@ import {
   EpisodeScene,
   FactScene,
   FailureScene,
+  GraphAnswersScene,
   GraphScene,
   MemoryFlowScene,
   TableScene,
@@ -273,6 +274,12 @@ export const SCENES: SceneEntry[] = [
     match: 'two main failure modes',
     caption: 'Vector search alone cannot tell which fact is current, or follow one fact to a related one.',
     render: () => <FailureScene />,
+  },
+  {
+    match: 'two earlier examples',
+    caption:
+      'When Ivy retires, the system compares the new fact with the facts on Ivy’s node and invalidates the one it contradicts. To find where Ivy’s manager lives, it follows the edges from Ivy to Bob to Vancouver.',
+    render: () => <GraphAnswersScene />,
   },
   {
     match: 'search latency',

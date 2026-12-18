@@ -292,8 +292,16 @@ export function App() {
   const graph = theme === 'graph'
   const active = graph ? (section ?? '') : page.paged ? page.sections[pageIndex].id : observed
   const [menuOpen, setMenuOpen] = useState(false)
-  // The section whose subsections are listed under it in the menu: clicking the current section opens or closes them.
+  // The section whose subsections are listed under it in the menu: opening a section lists them, and clicking the
+  // current section closes or reopens them.
   const [expanded, setExpanded] = useState<string | null>(null)
+  // The subsection last picked from that list.
+  const [picked, setPicked] = useState<string | null>(null)
+  const openSection = page.paged ? page.sections[pageIndex].id : null
+  useEffect(() => {
+    setExpanded(openSection)
+    setPicked(null)
+  }, [page, openSection])
   // The phone menu closes on another page, on Escape, and on a tap anywhere outside it (the top bar included).
   useEffect(() => setMenuOpen(false), [page])
   useEffect(() => {
@@ -433,7 +441,8 @@ export function App() {
                               aria-current={s.id === active ? 'location' : undefined}
                               aria-expanded={s.id === active && subsections.length > 0 ? open : undefined}
                               onClick={(e) => {
-                                if (s.id === active) setExpanded(open ? null : s.id)
+                                setExpanded(open ? null : s.id)
+                                setPicked(null)
                                 // Same address as now: no hashchange fires, so scroll to the section here.
                                 if (window.location.hash === e.currentTarget.hash)
                                   document.getElementById(s.id)?.scrollIntoView()
@@ -448,7 +457,10 @@ export function App() {
                                   <li key={title}>
                                     <a
                                       href={`#/${page.id}/${s.id}`}
+                                      className={title === picked ? 'is-picked' : undefined}
+                                      aria-current={title === picked ? 'true' : undefined}
                                       onClick={(e) => {
+                                        setPicked(title)
                                         // A paged page shows one section at its own address: stay there and scroll to
                                         // the heading.
                                         e.preventDefault()
