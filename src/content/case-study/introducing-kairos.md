@@ -131,3 +131,11 @@ The retrieved knowledge is returned to the application in one of two formats:
 - **Context block** returns results as a pre-formatted text block. Best for agentic workflows where the returned knowledge is passed directly into a LLM’s context window.
 
 Lastly, the application can then supply the retrieved knowledge to the LLM for a final response to the end user!
+
+### 4.4 Kairos in Action
+
+Here is how it all comes together for Ivy’s team. Ivy tells her agent that checkout must verify inventory before accepting an order, and Alex’s agent can recall that rule right away.
+
+A week later, the team changes the rule: checkout should verify inventory after accepting an order. Kairos marks the old fact as no longer current instead of deleting it, so Mark’s agent answers with the new rule while the history stays in the graph.
+
+<visual: the full dashboard demo: a rule is saved, recalled, then replaced>

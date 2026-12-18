@@ -5,7 +5,12 @@
  */
 import { useState, type ReactNode } from 'react'
 
+import demoFull from '../assets/demo/demo-full.mp4'
+import demoFullPoster from '../assets/demo/demo-full.jpg'
+import demoIntro from '../assets/demo/demo-intro.mp4'
+import demoIntroPoster from '../assets/demo/demo-intro.jpg'
 import { BarsScene, ScatterScene } from './bench'
+import { DemoClip } from './DemoClip'
 
 import {
   ArchScene,
@@ -204,6 +209,30 @@ export const SCENES: SceneEntry[] = [
     match: 'Kairos architecture',
     caption: 'Kairos ingests episodes from where the team works and gives each agent the context it needs.',
     render: () => <ArchScene />,
+  },
+  {
+    match: 'short dashboard demo',
+    caption: 'One teammate’s decision becomes every agent’s knowledge. The facts and answers come from a real Kairos run on a sample team.',
+    still: true,
+    render: () => (
+      <DemoClip
+        src={demoIntro}
+        poster={demoIntroPoster}
+        label="Ivy tells her agent that checkout must verify inventory before accepting an order. Kairos adds the rule to the team’s graph, and Alex’s agent answers with it."
+      />
+    ),
+  },
+  {
+    match: 'full dashboard demo',
+    caption: 'A team rule is saved, recalled, then replaced. The facts and answers come from a real Kairos run on a sample team.',
+    still: true,
+    render: () => (
+      <DemoClip
+        src={demoFull}
+        poster={demoFullPoster}
+        label="Ivy saves a rule that checkout must verify inventory before accepting an order, and Alex’s agent recalls it. A week later Ivy changes the rule to verify after accepting an order: the old fact is marked no longer current in the graph, and Mark’s agent answers with the new rule."
+      />
+    ),
   },
   {
     match: 'application architecture',

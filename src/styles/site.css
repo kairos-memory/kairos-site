@@ -1213,7 +1213,8 @@ button {
 }
 
 /* The introduction opens with a larger lead paragraph. */
-#introduction .md > .prose:first-child {
+#introduction .md > .prose:first-child,
+#introduction .md > figure:first-child + .prose {
   font-family: var(--serif);
   font-size: clamp(24px, 2.6vw, 30px);
   line-height: 1.3;
