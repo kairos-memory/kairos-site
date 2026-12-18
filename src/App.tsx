@@ -80,9 +80,6 @@ function useActiveSection(ids: string[]): string {
   return active
 }
 
-/** The pages that open with the full-width KAIROS masthead; the others open with a plain title. */
-const MASTHEAD_PAGES = new Set([caseStudy.id, 'guides', 'walkthrough', 'api', 'sdk', 'mcp'])
-
 /**
  * KAIROS set across the whole width of the page and stretched tall, as on an editorial masthead. The letters are SVG
  * text fitted to the box: textLength spreads them edge to edge, and the unscaled viewBox stretches them to its height.
@@ -184,15 +181,6 @@ function GroupTabs({ item, page, inline }: { item: NavItem; page: Page; inline?:
         </a>
       ))}
     </nav>
-  )
-}
-
-function PageHead({ page }: { page: Page }) {
-  return (
-    <header className="page-head" id="top">
-      <p className="meta-label">Kairos</p>
-      <h1 className="page-title">{page.title}</h1>
-    </header>
   )
 }
 
@@ -416,10 +404,11 @@ export function App() {
         <Home />
       ) : (
         <>
-          {graph ? null : MASTHEAD_PAGES.has(page.id) ? <Masthead page={page} /> : <PageHead page={page} />}
+          {!graph && <Masthead page={page} />}
           {graph && grouped && <GroupTabs item={grouped} page={page} />}
           {page.layout === 'team' && !graph ? (
             <main className="team-page" key={page.id}>
+              <h2 className="section-title">{page.title}</h2>
               {page.sections
                 .flatMap((s) => s.blocks)
                 .map((b, j) => (
