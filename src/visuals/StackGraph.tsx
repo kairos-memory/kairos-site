@@ -157,14 +157,17 @@ function Timeline({ layout, className }: { layout: Layout; className: string }) 
   const routes = ROUTES.map((ids) => {
     const points = ids.map((id) => byId.get(id)!)
     const length = points.slice(1).reduce((sum, p, i) => sum + Math.hypot(p.x - points[i].x, p.y - points[i].y), 0)
-    return { key: ids.join('-'), path: 'M' + points.map((p) => `${p.x},${p.y}`).join(' L'), travel: length / BALL_SPEED }
+    // The path is relative to Kairos, where the ball sits (out of sight) until its run starts.
+    const [from] = points
+    const path = 'M' + points.map((p) => `${p.x - from.x},${p.y - from.y}`).join(' L')
+    return { key: ids.join('-'), from, path, travel: length / BALL_SPEED }
   })
   const round = Math.max(...routes.map((r) => r.travel)) + BALL_REST
   return (
     <svg
       ref={svg}
       viewBox={`0 0 ${layout.width} ${layout.height}`}
-      preserveAspectRatio="xMinYMin meet"
+      preserveAspectRatio="xMidYMin meet"
       className={className}
       onPointerEnter={play}
       onPointerDown={play}
@@ -211,7 +214,7 @@ function Timeline({ layout, className }: { layout: Layout; className: string }) 
       })}
       {/* Under the nodes, so a ball passes behind each one and rests out of sight inside the last. */}
       {routes.map((route) => (
-        <circle key={route.key} r={5} className="sg-ball">
+        <circle key={route.key} cx={route.from.x} cy={route.from.y} r={5} className="sg-ball">
           <animateMotion
             path={route.path}
             dur={`${round}s`}

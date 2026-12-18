@@ -201,7 +201,7 @@ function Home() {
               Read case study <span aria-hidden>→</span>
             </a>
             <a className="home-cta-button" href="#/guides">
-              Quick start <span aria-hidden>↗</span>
+              Quick start <span aria-hidden>→</span>
             </a>
           </div>
           <section className="home-how" aria-labelledby="home-how-title">

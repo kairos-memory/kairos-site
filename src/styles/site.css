@@ -266,12 +266,19 @@ button {
 
 .home {
   /* Wider margins than the top bar's, so the body sits in from the page edges. */
-  padding: 0 clamp(20px, 8vw, 140px);
+  padding: 0 clamp(20px, 8vw, 140px) clamp(28px, 5svh, 64px);
   /* Takes the rest of the screen; below this height the page scrolls instead of squeezing the graph away. */
   flex: 1 0 0;
-  min-height: 370px;
+  min-height: 420px;
   display: flex;
   flex-direction: column;
+}
+
+/* The graph across the page needs this much to stay readable; shorter windows scroll. */
+@media (min-width: 901px) {
+  .home {
+    min-height: 535px;
+  }
 }
 
 /* The landing page is one screen tall: the graph takes whatever height the rest leaves. */
@@ -292,7 +299,6 @@ button {
 /* The headline: one sentence across the page under the masthead (its type is set further down). */
 .home-head {
   margin: 0;
-  max-width: 980px;
 }
 
 /* The two calls to action under the headline: the case study in Kairos yellow, Quick Start outlined. */
@@ -361,6 +367,7 @@ button {
   width: 100%;
   flex: 1 1 0;
   min-height: 0;
+  margin: 0 auto;
   overflow: visible;
 }
 
@@ -540,8 +547,10 @@ button {
 }
 
 .home-index-name {
-  font-size: clamp(16px, 2.2svh, 20px);
+  font-family: var(--serif);
+  font-size: clamp(21px, 3svh, 28px);
   line-height: 1.1;
+  letter-spacing: -0.015em;
 }
 
 .home-index-summary {
@@ -617,14 +626,13 @@ button {
 
 /* ---------- Sections layout and menu ---------- */
 
-/* A centred column, as on the write-up: the menu at 236px, then the text at up to 756px. */
+/* The menu and the text sit side by side as one centred block, so the menu stays close to the text on wide screens. */
 .layout {
   display: grid;
-  grid-template-columns: 236px minmax(0, 1fr);
-  justify-content: start;
-  gap: 64px;
-  /* The menu's left edge lines up with the duck in the logo above it (the top bar's gutter). */
-  padding: 0 clamp(var(--gutter), 5vw, 72px) 0 var(--gutter);
+  grid-template-columns: 236px minmax(0, 960px);
+  justify-content: center;
+  gap: 40px;
+  padding: 0 var(--gutter);
 }
 
 /* The menu starts level with the text and stays near the top of the window as the text scrolls. */
@@ -745,7 +753,7 @@ button {
 
 /* ---------- Article ---------- */
 
-/* The text column: wide, and centred in the space beside the menu. */
+/* The text column, beside the menu. */
 .content {
   width: 100%;
   max-width: 960px;
@@ -1140,7 +1148,7 @@ button {
   }
 
   .home {
-    min-height: 430px;
+    min-height: 470px;
   }
 
   /* Both buttons on one row. */
@@ -1170,7 +1178,7 @@ button {
   }
 
   .home-index-name {
-    font-size: 16px;
+    font-size: 21px;
   }
 
   .team-card + .team-card {
@@ -1185,7 +1193,6 @@ button {
 
 /* Other titles in the mono; everything else reads in the sans. */
 .md-h3,
-.home-index-name,
 .team-name-text {
   font-family: var(--mono);
 }
@@ -1264,18 +1271,18 @@ button {
   line-height: 1.45;
 }
 
-/* The landing headline, sized so the sentence runs across the page in two or three lines. */
+/* The landing headline, in the case study's section-title type, sized to run across the page in two or three lines. */
 .home-head {
-  font-family: var(--mono);
-  font-weight: 500;
-  font-size: clamp(17px, min(2.1vw, 2.9svh), 30px);
-  line-height: 1.25;
-  letter-spacing: -0.02em;
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(22px, min(2.8vw, 4svh), 42px);
+  line-height: 1.12;
+  letter-spacing: -0.015em;
 }
 
 @media (max-width: 860px) {
   .home-head {
-    font-size: clamp(16px, min(4.6vw, 2.8svh), 28px);
+    font-size: clamp(21px, min(6vw, 3.6svh), 36px);
   }
 }
 
