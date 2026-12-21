@@ -214,13 +214,13 @@ export const SCENES: SceneEntry[] = [
   },
   {
     match: 'screen recording',
-    caption: 'Mark works in Claude and Ivy in Codex, sharing one Kairos graph. When Mark changes the database, Ivy’s agent knows what changed and when.',
+    caption: 'Mark, Ivy and Alex work in Claude Code, Codex and Gemini CLI, sharing one Kairos graph. When Alex switches the payment provider, Ivy’s agent knows what changed and when.',
     still: true,
     render: () => (
       <DemoClip
         src={demoIntro}
         poster={demoIntroPoster}
-        label="Ivy asks her agent in Codex what the StudySync front end uses, and it finds Mark’s plan in their shared Kairos graph: React. Mark’s agent in Claude can see that Ivy is planning the front end. Mark then switches the database to SQLite and later drops MongoDB; Ivy’s agent answers with the current choice, what it replaced and when it changed."
+        label="Three developers, three coding agents, one shared Kairos graph. Mark tells Claude Code the team chose Stripe for checkout; Ivy tells Codex she prefers small PRs with tests; Alex tells Gemini CLI the team switched from Stripe to Adyen. The graph keeps the old Stripe connection as no longer current, replaced on Nov 19. Later Ivy asks Codex whether checkout still uses Stripe and how to split her PR; it searches the shared graph and her own and answers that Adyen replaced Stripe on Nov 19, and to split the work into small PRs with tests."
       />
     ),
   },
