@@ -48,6 +48,8 @@ export interface TeamMember {
   email: string
 }
 
+export const GITHUB_URL = 'https://github.com/kairos-memory/kairos'
+
 export interface Section {
   id: string
   /** The chapter number, for the case study's numbered chapters. */
@@ -64,8 +66,6 @@ export interface Page {
   title: string
   /** One section at a time, each at its own address, with a breadcrumb and links to the previous and next. */
   paged?: boolean
-  /** A short summary for this page's card on the home page. */
-  summary?: string
   /** 'team': a short intro and member cards, without the sections menu. 'home': the landing page's overview. */
   layout?: 'sections' | 'team' | 'home'
   sections: Section[]
@@ -85,7 +85,6 @@ export const caseStudy: Page = {
   id: 'case-study',
   nav: 'Case Study',
   paged: true,
-  summary: 'Why AI forgets, and how we built Kairos to fix it.',
   /** Lowercase, like the logo's wordmark. */
   title: 'kairos',
   sections: [
@@ -109,7 +108,6 @@ export const caseStudy: Page = {
 export const quickStart: Page = {
   id: 'guides',
   nav: 'Quick Start',
-  summary: 'Run Kairos and save your first memory.',
   title: 'Quick Start Guide',
   sections: [
     { id: 'self-host', title: 'Self-host', blocks: md(selfHost) },
@@ -123,8 +121,6 @@ export const quickStart: Page = {
 export const walkthrough: Page = {
   id: 'walkthrough',
   nav: 'Walkthrough',
-  summary:
-    'One team from a fresh Kairos deployment to an agent that remembers: setting up access, writing and reading memory through the HTTP API, the Python SDK or MCP, and exploring it in the dashboard.',
   title: 'Walkthrough',
   sections: [
     { id: 'access', n: '1', title: 'Set Up Access', blocks: md(walkthroughAccess) },
@@ -136,8 +132,6 @@ export const walkthrough: Page = {
 export const api: Page = {
   id: 'api',
   nav: 'API',
-  summary:
-    'The HTTP API behind the SDK and the MCP server, route by route with cURL and Python examples: users, graphs, ingestion configs, episodes, search, management, and error codes.',
   title: 'API',
   sections: [
     { id: 'overview', title: 'Overview', blocks: md(apiOverview) },
@@ -155,8 +149,6 @@ export const api: Page = {
 export const sdk: Page = {
   id: 'sdk',
   nav: 'SDK',
-  summary:
-    'The async Python client for the Kairos API: client options, every method, ingestion configs written as Python classes, and the errors it raises.',
   title: 'SDK',
   sections: [
     { id: 'client', title: 'Client', blocks: md(sdkClient) },
@@ -168,8 +160,6 @@ export const sdk: Page = {
 export const mcp: Page = {
   id: 'mcp',
   nav: 'MCP',
-  summary:
-    'The MCP server that gives coding agents shared memory: connecting a client, server settings, the three tools and what they return, grants, and setting up graphs and projects.',
   title: 'MCP',
   sections: [
     { id: 'connect', title: 'Connect', blocks: md(mcpConnect) },
@@ -183,7 +173,6 @@ export const team: Page = {
   id: 'team',
   nav: 'Team',
   title: 'Our Team',
-  summary: 'The four of us who built Kairos.',
   layout: 'team',
   sections: [{ id: 'members', title: 'Members', blocks: [{ type: 'team', members: TEAM }] }],
 }
@@ -195,25 +184,22 @@ export const pages: Page[] = [caseStudy, quickStart, walkthrough, api, sdk, mcp,
 export interface NavItem {
   id: string
   label: string
-  /** A short summary for this entry's card on the home page. */
-  summary: string
   pages: Page[]
 }
 
 /** The top bar, in order. */
 export const navItems: NavItem[] = [
-  { id: caseStudy.id, label: caseStudy.nav, summary: caseStudy.summary!, pages: [caseStudy] },
-  { id: quickStart.id, label: quickStart.nav, summary: quickStart.summary!, pages: [quickStart, walkthrough] },
+  { id: caseStudy.id, label: caseStudy.nav, pages: [caseStudy] },
+  { id: quickStart.id, label: quickStart.nav, pages: [quickStart, walkthrough] },
   {
     id: 'docs',
     label: 'Docs',
-    summary: 'Reference for the API, Python SDK and MCP server.',
     pages: [api, sdk, mcp],
   },
-  { id: team.id, label: team.nav, summary: team.summary!, pages: [team] },
+  { id: team.id, label: team.nav, pages: [team] },
 ]
 
-/** The landing page (#/): what Kairos is, and a card for each page above. Not in the top bar; the logo links here. */
+/** The landing page (#/): what Kairos is and how it works. Not in the top bar; the logo links here. */
 export const home: Page = {
   id: 'home',
   nav: 'Home',

@@ -9,6 +9,7 @@ import duckHead from './assets/duck-head.png'
 import logo from './assets/kairos-logo.svg'
 import logoLight from './assets/kairos-logo-light.svg'
 import { BlockView } from './components/Blocks'
+import { HomeFeatures } from './components/HomeFeatures'
 import { headingId } from './components/Markdown'
 import { NEXT_THEME, useThemeToggle } from './components/useThemeToggle'
 import { RoamingDuck } from './duck/RoamingDuck'
@@ -16,23 +17,22 @@ import { useDuckToggle } from './duck/useDuckToggle'
 import { GraphView } from './graph/GraphView'
 import {
   caseStudy,
+  GITHUB_URL,
   home,
   navItems,
   pages,
+  quickStart,
   type NavItem,
   type Page,
   type Section,
 } from './content/pages'
 import { StackGraph } from './visuals/StackGraph'
 
-/** The Kairos repository. */
-const GITHUB_URL = 'https://github.com/kairos-memory/kairos'
-
-/** The address is #/<page>/<section>; both parts are optional (the home page is the default). */
-function parseHash(hash: string): { page: Page; section: string | null } {
-  const [pageId, section] = hash.replace(/^#\/?/, '').split('/')
+/** Routes can link to a page, section or heading: #/<page>/<section>/<heading>. */
+function parseHash(hash: string) {
+  const [pageId, section, heading] = hash.replace(/^#\/?/, '').split('/')
   const page = pages.find((p) => p.id === pageId)
-  return { page: page ?? home, section: page ? (section ?? null) : null }
+  return { page: page ?? home, section: page ? (section ?? null) : null, heading }
 }
 
 function useRoute() {
@@ -46,7 +46,9 @@ function useRoute() {
   // section at a time under the same header, so it only scrolls when the reader is already below the section's start.
   useEffect(() => {
     const target = route.section && document.getElementById(route.section)
-    if (!target) window.scrollTo({ top: 0, behavior: 'instant' })
+    const heading = route.heading && document.getElementById(route.heading)
+    if (heading && target && target.contains(heading)) heading.scrollIntoView({ behavior: 'instant' })
+    else if (!target) window.scrollTo({ top: 0, behavior: 'instant' })
     else if (!route.page.paged) target.scrollIntoView()
     else {
       // Bring the breadcrumb back into view, just under the top bar, when the reader is below it.
@@ -184,50 +186,27 @@ function GroupTabs({ item, page, inline }: { item: NavItem; page: Page; inline?:
   )
 }
 
-/** The landing page: what Kairos is and where to go, on one screen. */
+/** The landing page: what Kairos is and where to go. */
 function Home() {
-  // The last page hovered in the index keeps its lines drawn until another is hovered.
-  const [lit, setLit] = useState<string | null>(null)
   return (
     <>
       <Masthead page={home} />
       <main className="home">
-        <div className="home-main">
-          <p className="home-head">
-            Kairos is an open-source, self-hosted memory system built around bi-temporal knowledge graphs.
-          </p>
-          <div className="home-cta">
-            <a className="home-cta-button is-primary" href={`#/${caseStudy.id}`}>
-              Read case study <span aria-hidden>→</span>
-            </a>
-            <a className="home-cta-button" href="#/guides">
-              Quick start <span aria-hidden>→</span>
-            </a>
-          </div>
-          <section className="home-how" aria-labelledby="home-how-title">
-            <h2 className="home-how-title" id="home-how-title">
-              How Kairos works
-            </h2>
-            {/* The path a memory takes through Kairos, as a timeline revealed like the dashboard's graph explorer. */}
-            <StackGraph />
-          </section>
-        </div>
-      <nav className="home-index" aria-label="Pages">
-        {navItems.map((item) => (
-          <a
-            key={item.id}
-            href={`#/${item.pages[0].id}`}
-            className={item.id === lit ? 'home-index-item is-lit' : 'home-index-item'}
-            onMouseEnter={() => setLit(item.id)}
-          >
-            <span className="home-index-name">{item.label}</span>
-            <span className="home-index-summary">{item.summary}</span>
-            <span className="home-index-arrow" aria-hidden>
-              →
-            </span>
+        <p className="home-head">
+          Kairos is open-source, self-hosted memory for AI&nbsp;agents. It connects knowledge across sources and tracks how it changes over time.
+        </p>
+        <div className="home-actions">
+          <a className="home-cta is-primary" href={`#/${caseStudy.id}`}>
+            Read the case study <span aria-hidden>→</span>
           </a>
-        ))}
-      </nav>
+          <a className="home-cta" href={`#/${quickStart.id}`}>
+            Quick start <span aria-hidden>→</span>
+          </a>
+        </div>
+        <section className="home-how" aria-label="How Kairos works">
+          <StackGraph />
+        </section>
+        <HomeFeatures />
       </main>
     </>
   )
@@ -365,8 +344,8 @@ export function App() {
           >
             {NEXT_THEME[theme]}
           </button>
-          <a href={GITHUB_URL} className="topbar-link" target="_blank" rel="noreferrer">
-            GitHub ↗
+          <a href={GITHUB_URL} className="github-link" target="_blank" rel="noreferrer" aria-label="GitHub">
+            <span>GitHub ↗</span>
           </a>
           {/* Phones only: opens the menu of pages, each expanding to its contents. */}
           <button
@@ -512,9 +491,12 @@ export function App() {
           )}
 
           <footer className="footer">
-            <span className="brand">Kairos</span>
-            <span className="meta-label">Self-hosted memory for AI applications</span>
-            <a href={GITHUB_URL} target="_blank" rel="noreferrer" className="meta-link">
+            <div className="footer-brand">
+              <a href="#/" aria-label="Kairos home">Kairos</a>
+              <small>© {new Date().getFullYear()}</small>
+            </div>
+            <span className="footer-description">Self-hosted memory for AI agents</span>
+            <a href={GITHUB_URL} target="_blank" rel="noreferrer" className="github-link">
               GitHub ↗
             </a>
           </footer>

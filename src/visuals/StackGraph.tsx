@@ -6,98 +6,88 @@
  * parts fade in one after another, and each line draws from the part before once both its ends are shown, its label
  * fading in as the line reaches it. It plays once, when the page opens.
  */
-import { useEffect, useRef, type CSSProperties } from 'react'
+import { useEffect, useId, useState } from 'react'
 
-import type { Tone } from './scenes'
+import { GITHUB_URL } from '../content/pages'
 
-/** A new part starts fading in this often (ms). */
-const STEP = 300
+/** Overlap the dashboard fades so the full path is readable within two seconds. */
+const STEP = 90
 /** How long one part takes to fade in (ms). */
 const FADE = 300
+/** Match the dashboard explorer’s hover trace before highlighting the neighborhood. */
+const HOVER_WAIT = 2000
+const HEXAGON = '0,-1.155 1,-0.577 1,0.577 0,1.155 -1,0.577 -1,-0.577'
 /** A line starts this long after both its ends are shown (ms). */
 const LINE_AFTER = 150
 /** How long one line takes to draw (ms). */
 const LINE_DRAW = 500
 
-interface Part {
-  id: string
-  name: string
-  tone: Tone
-}
-
-/**
- * The focus first, then the parts in the order they appear. Colour by role: yellow is Kairos and what it is, blue takes
- * episodes in, green is the graph and its facts, purple finds them, pink is each way to talk to Kairos, grey is outside it.
- */
-const PARTS: Part[] = [
-  { id: 'kairos', name: 'Kairos', tone: 'yellow' },
-  { id: 'open-source', name: 'Open source', tone: 'yellow' },
-  { id: 'self-hosted', name: 'Self-hosted', tone: 'yellow' },
-  { id: 'episodes', name: 'Episodes', tone: 'blue' },
-  { id: 'graphiti', name: 'Graphiti', tone: 'blue' },
-  { id: 'graph', name: 'Bi-temporal graph', tone: 'green' },
-  { id: 'facts', name: 'Facts', tone: 'green' },
-  { id: 'search', name: 'Search', tone: 'purple' },
-  { id: 'api', name: 'HTTP API', tone: 'pink' },
-  { id: 'sdk', name: 'Python SDK', tone: 'pink' },
-  { id: 'mcp', name: 'MCP server', tone: 'pink' },
-  { id: 'agents', name: 'AI agents', tone: 'grey' },
+/** The focus first, then the other nodes in reveal order. */
+const PARTS = [
+  { id: 'kairos', name: 'Kairos', href: '#/case-study/introduction' },
+  { id: 'open-source', name: 'Open source', href: GITHUB_URL },
+  { id: 'self-hosted', name: 'Self-hosted', href: '#/guides/self-host' },
+  { id: 'episodes', name: 'Episodes', href: '#/api/episodes' },
+  { id: 'graphiti', name: 'Graphiti', href: '#/case-study/introducing-kairos/4-2-system-architecture' },
+  { id: 'graph', name: 'Bi-temporal graph', href: '#/case-study/designing-a-memory-system/2-5-adding-explicit-structure-temporal-knowledge-graphs' },
+  { id: 'facts', name: 'Facts', href: '#/case-study/introducing-kairos/4-1-terminology' },
+  { id: 'search', name: 'Search', href: '#/api/search' },
+  { id: 'api', name: 'HTTP API', href: '#/api/overview' },
+  { id: 'sdk', name: 'Python SDK', href: '#/sdk/client' },
+  { id: 'mcp', name: 'MCP server', href: '#/mcp/connect' },
+  { id: 'agents', name: 'AI agents', href: '#/walkthrough/interact' },
 ]
 
-/** The size of the drawing and its nodes, where each part sits, and where its name goes. */
 interface Layout {
   width: number
   height: number
   focusR: number
   r: number
-  /** From a node's edge to the baseline of a name under it. */
-  nameGap: number
-  at: Record<string, { x: number; y: number; side: 'right' | 'below' | 'above' }>
+  labelSize: number
+  at: Record<string, { x: number; y: number }>
 }
 
-/** Wide screens: the path runs left to right, Kairos's traits and the SDK branching off below it. */
 const ACROSS: Layout = {
-  width: 1180,
-  height: 210,
-  focusR: 34,
-  r: 16,
-  nameGap: 20,
+  width: 1510,
+  height: 366,
+  focusR: 60,
+  r: 50,
+  labelSize: 14,
   at: {
-    kairos: { x: 60, y: 50, side: 'below' },
-    'open-source': { x: 60, y: 150, side: 'right' },
-    'self-hosted': { x: 240, y: 180, side: 'right' },
-    episodes: { x: 200, y: 50, side: 'below' },
-    graphiti: { x: 330, y: 50, side: 'below' },
-    graph: { x: 460, y: 50, side: 'below' },
-    facts: { x: 590, y: 50, side: 'below' },
-    search: { x: 720, y: 50, side: 'below' },
-    api: { x: 850, y: 50, side: 'below' },
-    sdk: { x: 1040, y: 170, side: 'right' },
-    mcp: { x: 980, y: 50, side: 'below' },
-    agents: { x: 1110, y: 50, side: 'below' },
+    kairos: { x: 164, y: 183 },
+    'open-source': { x: 52, y: 54 },
+    'self-hosted': { x: 52, y: 312 },
+    episodes: { x: 350, y: 112 },
+    graphiti: { x: 550, y: 240 },
+    graph: { x: 710, y: 118 },
+    facts: { x: 860, y: 238 },
+    search: { x: 1015, y: 108 },
+    api: { x: 1170, y: 240 },
+    sdk: { x: 1360, y: 312 },
+    mcp: { x: 1300, y: 68 },
+    agents: { x: 1455, y: 186 },
   },
 }
 
-/** Narrow screens: the path winds down in short rows, so it fits a phone's screen with the rest of the page. */
 const DOWN: Layout = {
-  width: 360,
-  height: 214,
-  focusR: 23,
-  r: 11,
-  nameGap: 12,
+  width: 380,
+  height: 772,
+  focusR: 48,
+  r: 41,
+  labelSize: 12,
   at: {
-    'open-source': { x: 40, y: 24, side: 'below' },
-    kairos: { x: 134, y: 24, side: 'below' },
-    'self-hosted': { x: 228, y: 24, side: 'below' },
-    episodes: { x: 40, y: 92, side: 'below' },
-    graphiti: { x: 134, y: 92, side: 'below' },
-    graph: { x: 228, y: 92, side: 'below' },
-    facts: { x: 320, y: 92, side: 'above' },
-    search: { x: 320, y: 160, side: 'below' },
-    api: { x: 228, y: 160, side: 'above' },
-    sdk: { x: 228, y: 202, side: 'right' },
-    mcp: { x: 134, y: 160, side: 'below' },
-    agents: { x: 40, y: 160, side: 'below' },
+    kairos: { x: 190, y: 50 },
+    'open-source': { x: 44, y: 50 },
+    'self-hosted': { x: 336, y: 50 },
+    episodes: { x: 48, y: 178 },
+    graphiti: { x: 332, y: 178 },
+    graph: { x: 190, y: 289 },
+    facts: { x: 48, y: 390 },
+    search: { x: 332, y: 390 },
+    api: { x: 190, y: 508 },
+    sdk: { x: 332, y: 626 },
+    mcp: { x: 48, y: 626 },
+    agents: { x: 190, y: 728 },
   },
 }
 
@@ -116,17 +106,6 @@ const LINKS: { from: string; to: string; label: string }[] = [
   { from: 'mcp', to: 'agents', label: 'used by' },
 ]
 
-/** The routes a glowing ball takes out of Kairos: one ball, splitting where the lines do. */
-const ROUTES = [
-  ['kairos', 'open-source'],
-  ['kairos', 'self-hosted'],
-  ['kairos', 'episodes', 'graphiti', 'graph', 'facts', 'search', 'api', 'sdk'],
-  ['kairos', 'episodes', 'graphiti', 'graph', 'facts', 'search', 'api', 'mcp', 'agents'],
-]
-/** How fast the balls travel (viewBox units a second), and how long they rest at the ends before setting off again. */
-const BALL_SPEED = 150
-const BALL_REST = 0.8
-
 /** When each part starts fading in; the focus is shown from the start. */
 const fadeStart = new Map(PARTS.map((p, i) => [p.id, i * STEP]))
 const shownAt = (id: string) => (id === 'kairos' ? 0 : fadeStart.get(id)! + FADE)
@@ -144,112 +123,156 @@ export function StackGraph() {
 }
 
 function Timeline({ layout, className }: { layout: Layout; className: string }) {
+  const glow = useId()
+  const [active, setActive] = useState<string | null>(null)
+  const [held, setHeld] = useState<string | null>(null)
+  useEffect(() => {
+    const timer = window.setTimeout(() => setHeld(active), active ? HOVER_WAIT : 200)
+    return () => window.clearTimeout(timer)
+  }, [active])
+  const bright = new Set([held])
+  for (const { from, to } of LINKS) {
+    if (from === held) bright.add(to)
+    if (to === held) bright.add(from)
+  }
   const placed = PARTS.map((p) => ({ ...p, ...layout.at[p.id] }))
   const byId = new Map(placed.map((p) => [p.id, p]))
-  const { r: R, nameGap } = layout
-  const radius = (id: string) => (id === 'kairos' ? layout.focusR : R)
-  // The balls wait until the pointer first comes over the graph (or a tap, on touch screens), then make one run, like
-  // every other animation on the site.
-  const svg = useRef<SVGSVGElement>(null)
-  useEffect(() => svg.current?.pauseAnimations(), [])
-  const play = () => svg.current?.unpauseAnimations()
-  // Every ball takes the same time round, so they set off together; each runs at one speed and waits at its end.
-  const routes = ROUTES.map((ids) => {
-    const points = ids.map((id) => byId.get(id)!)
-    const length = points.slice(1).reduce((sum, p, i) => sum + Math.hypot(p.x - points[i].x, p.y - points[i].y), 0)
-    // The path is relative to Kairos, where the ball sits (out of sight) until its run starts.
-    const [from] = points
-    const path = 'M' + points.map((p) => `${p.x - from.x},${p.y - from.y}`).join(' L')
-    return { key: ids.join('-'), from, path, travel: length / BALL_SPEED }
-  })
-  const round = Math.max(...routes.map((r) => r.travel)) + BALL_REST
+  const { labelSize } = layout
+  // Give the long first line of “Bi-temporal graph” the same inset as the shorter names.
+  const radius = (id: string) => (id === 'kairos' || id === 'graph' ? layout.focusR : layout.r)
   return (
     <svg
-      ref={svg}
       viewBox={`0 0 ${layout.width} ${layout.height}`}
       preserveAspectRatio="xMidYMid meet"
       className={className}
-      onPointerEnter={play}
-      onPointerDown={play}
-      role="img"
+      role="group"
       aria-label="Kairos is open source and self-hosted. Kairos ingests episodes; Graphiti extracts them into a bi-temporal graph that holds facts. Search finds those facts and is served by the HTTP API, which is called by the Python SDK and the MCP server; AI agents use the MCP server."
     >
+      <defs>
+        {['#20bfff', '#ffbe22'].map((color, i) => (
+          <radialGradient id={`${glow}-${i}`} key={color}>
+            <stop offset="45%" stopColor={color} stopOpacity="0.19" />
+            <stop offset="70%" stopColor={color} stopOpacity="0.055" />
+            <stop offset="100%" stopColor={color} stopOpacity="0" />
+          </radialGradient>
+        ))}
+      </defs>
       {LINKS.map((link) => {
         const a = byId.get(link.from)!
         const b = byId.get(link.to)!
-        const len = Math.hypot(b.x - a.x, b.y - a.y)
-        const ux = (b.x - a.x) / len
-        const uy = (b.y - a.y) / len
-        // From edge to edge; the label sits beside an upright line, above a level one, and on the side of a slanting
-        // line clear of the names it passes (above one rising to its branch, just above one falling to it, on its outer side).
-        const s = { x: a.x + ux * radius(a.id), y: a.y + uy * radius(a.id) }
-        const e = { x: b.x - ux * radius(b.id), y: b.y - uy * radius(b.id) }
-        const down = a.x === b.x
-        const falling = !down && a.y !== b.y && b.y > a.y
-        const leftward = falling && b.x < a.x
-        const mid = { x: (s.x + e.x) / 2, y: (s.y + e.y) / 2 }
-        const start = Math.max(shownAt(link.from), shownAt(link.to)) + LINE_AFTER
+        const dx = b.x - a.x
+        const dy = b.y - a.y
+        const length = Math.hypot(dx, dy)
+        const angle = Math.atan2(dy, dx) * 180 / Math.PI
+        const start = radius(a.id)
+        const end = length - radius(b.id)
+        const mid = (start + end) / 2
+        // IBM Plex Mono advances 0.6em per character. Leave 5 units clear at each end.
+        const halfGap = link.label.length * labelSize * 0.3 + 5
+        const delay = Math.max(shownAt(link.from), shownAt(link.to)) + LINE_AFTER
+        const tracing = active === a.id || active === b.id
+        const lit = held === a.id || held === b.id
+        // Trace from the active end, leaving the fact label clear.
+        const piece = mid - halfGap - start
+        const duration = HOVER_WAIT * piece / (end - start)
         return (
-          <g key={`${link.from}-${link.to}`}>
-            <line
+          <g opacity={held && !lit ? 0.2 : 1} key={`${link.from}-${link.to}`} transform={`translate(${a.x} ${a.y}) rotate(${angle})`}>
+            <path
               className="sg-line sg-draw"
-              x1={s.x}
-              y1={s.y}
-              x2={e.x}
-              y2={e.y}
+              d={`M${start} 0 H${mid - halfGap} M${mid + halfGap} 0 H${end}`}
               pathLength={1}
-              style={{ animationDelay: ms(start), animationDuration: ms(LINE_DRAW) } as CSSProperties}
+              style={{ animationDelay: ms(delay), animationDuration: ms(LINE_DRAW) }}
             />
+            {(tracing || lit) && (
+              <g
+                key={tracing ? active : 'held'}
+                className="sg-cue"
+                transform={active === b.id ? `translate(${2 * mid} 0) scale(-1 1)` : undefined}
+              >
+                <path
+                  d={`M${start} 0 h${piece}`}
+                  pathLength={1}
+                  className={lit ? undefined : 'sg-draw'}
+                  style={{ animationDuration: ms(duration) }}
+                />
+                <path
+                  d={`M${mid + halfGap} 0 H${end}`}
+                  pathLength={1}
+                  className={lit ? undefined : 'sg-draw'}
+                  style={{ animationDuration: ms(duration), animationDelay: ms(HOVER_WAIT - duration) }}
+                />
+              </g>
+            )}
             <text
               className="sg-fact sg-fade"
-              x={down ? mid.x + 14 : falling ? mid.x + (leftward ? -10 : 10) : mid.x}
-              y={down ? mid.y + 4 : falling ? mid.y - 4 : mid.y - 8}
-              textAnchor={leftward ? 'end' : down || falling ? 'start' : 'middle'}
-              style={{ animationDelay: ms(start + LINE_DRAW / 2) }}
+              transform={`translate(${mid} 0) rotate(${dx < 0 ? 180 : 0})`}
+              textAnchor="middle"
+              dy="0.35em"
+              fontSize={labelSize}
+              style={{ animationDelay: ms(delay + LINE_DRAW / 2) }}
             >
               {link.label}
             </text>
           </g>
         )
       })}
-      {/* Under the nodes, so a ball passes behind each one and rests out of sight inside the last. */}
-      {routes.map((route) => (
-        <circle key={route.key} cx={route.from.x} cy={route.from.y} r={5} className="sg-ball">
-          <animateMotion
-            path={route.path}
-            dur={`${round}s`}
-            repeatCount="1"
-            fill="freeze"
-            calcMode="linear"
-            keyPoints="0;1;1"
-            keyTimes={`0;${(route.travel / round).toFixed(4)};1`}
-          />
-        </circle>
-      ))}
       {placed.map((part) => {
         const focus = part.id === 'kairos'
+        const episode = part.id === 'episodes'
+        const lines = part.id === 'self-hosted' ? ['Self-', 'hosted'] : part.name.split(' ')
+        const r = radius(part.id)
+        const tracing = active === part.id && !bright.has(part.id)
+        const ring = tracing ? 'sg-ring sg-draw' : 'sg-ring'
         return (
-          <g
+          <a
             key={part.id}
-            className={focus ? `t-${part.tone}` : `t-${part.tone} sg-fade`}
-            style={{ animationDelay: ms(fadeStart.get(part.id)!) }}
+            href={part.href}
+            onPointerEnter={(event) => { if (event.pointerType !== 'touch') setActive(part.id) }}
+            onPointerLeave={() => setActive(null)}
+            onFocus={(event) => { if (event.currentTarget.matches(':focus-visible')) setActive(part.id) }}
+            onBlur={() => setActive(null)}
+            target={part.href === GITHUB_URL ? '_blank' : undefined}
+            rel={part.href === GITHUB_URL ? 'noreferrer' : undefined}
+            aria-label={part.name}
+            className={focus ? 'sg-focus' : 'sg-fade'}
+            style={{ animationDelay: ms(fadeStart.get(part.id)!), opacity: held && !bright.has(part.id) ? 0.5 : 1 }}
           >
-            <circle cx={part.x} cy={part.y} r={radius(part.id)} className="sg-node" />
-            {focus ? (
-              <text x={part.x} y={part.y + 4.5} textAnchor="middle" className="sg-name is-focus">
-                {part.name}
-              </text>
+            <circle
+              className="sg-halo"
+              cx={part.x}
+              cy={part.y}
+              r={2 * r}
+              fill={`url(#${glow}-${episode ? 1 : 0})`}
+            />
+            {episode ? (
+              <polygon
+                className="sg-node sg-episode"
+                transform={`translate(${part.x} ${part.y}) scale(${r})`}
+                points={HEXAGON}
+              />
             ) : (
-              <text
-                x={part.side === 'right' ? part.x + R + 12 : part.x}
-                y={part.side === 'right' ? part.y + 4.5 : part.side === 'above' ? part.y - R - 6 : part.y + R + nameGap}
-                textAnchor={part.side === 'right' ? 'start' : 'middle'}
-                className="sg-name is-beside"
-              >
-                {part.name}
-              </text>
+              <circle cx={part.x} cy={part.y} r={r} className="sg-node" />
             )}
-          </g>
+            <g
+              className="sg-cue"
+              opacity={tracing || bright.has(part.id) ? 1 : 0}
+              transform={`translate(${part.x} ${part.y})`}
+              style={{ animationDuration: ms(HOVER_WAIT) }}
+            >
+              {episode ? (
+                <polygon className={ring} pathLength={1} transform={`scale(${r * 1.24})`} points={HEXAGON} />
+              ) : (
+                <circle className={ring} pathLength={1} r={r + 5} transform="rotate(-90)" />
+              )}
+            </g>
+            <text className="sg-name" textAnchor="middle" y={part.y}>
+              {lines.map((line, i) => (
+                <tspan key={line} x={part.x} dy={i ? '1.15em' : lines.length === 1 ? '0.35em' : '-0.22em'}>
+                  {line}
+                </tspan>
+              ))}
+            </text>
+          </a>
         )
       })}
     </svg>
