@@ -1,0 +1,1322 @@
+/*
+ * V3: an editorial design. Instrument Serif for section names, Geist Mono for other titles, labels and code, Geist for
+ * reading, ink on
+ * paper, and thin rules instead of boxes. Light by default; dark swaps paper and ink (<html data-theme>).
+ */
+:root {
+  --paper: #fbfaf7;
+  --ink: #141412;
+  --muted: #6a6862;
+  --rule: #141412;
+  --hair: #d9d6cf;
+  --code-bg: #f2f0ea;
+  /* The write-up site's fonts, from Google Fonts (index.html): Geist for reading, Geist Mono for the rest. */
+  --sans: Geist, Manrope, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --mono: 'Geist Mono', ui-monospace, Menlo, monospace;
+  /* The large section names only; from Fontsource (main.tsx). */
+  --serif: 'Instrument Serif', 'Times New Roman', Times, serif;
+  --bar-h: 52px;
+  --gutter: clamp(16px, 3vw, 40px);
+  color-scheme: light;
+}
+
+/* Each page's colour (App sets <html data-page>), used for the sections menu's highlight. */
+:root {
+  --accent: #f6bd16;
+}
+
+:root[data-page='guides'] {
+  --accent: #2a9d8f;
+}
+
+:root[data-page='api'] {
+  --accent: #e4572e;
+}
+
+:root[data-page='sdk'] {
+  --accent: #4ea8de;
+}
+
+:root[data-page='mcp'] {
+  --accent: #b08cf0;
+}
+
+:root[data-theme='dark'] {
+  --paper: #131311;
+  --ink: #ecebe6;
+  --muted: #a19f98;
+  --rule: #ecebe6;
+  --hair: #3a3935;
+  --code-bg: #1d1d1a;
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  /* The masthead runs past both edges; clip it without making the page scroll sideways. */
+  overflow-x: clip;
+  scroll-behavior: smooth;
+  scroll-padding-top: calc(var(--bar-h) + 16px);
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 17px;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: inherit;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+/* Small mono labels, the design's second voice. */
+.meta-label,
+.toc-top,
+.topbar-page,
+.topbar-link,
+.theme-toggle,
+.menu-toggle,
+.meta-link {
+  font-family: var(--mono);
+  font-size: 11.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.meta-label {
+  margin: 0;
+  color: var(--muted);
+}
+
+.meta-link {
+  color: var(--ink);
+  text-decoration: none;
+  border-bottom: 1px solid var(--rule);
+  padding-bottom: 2px;
+  white-space: nowrap;
+}
+
+.meta-link:hover {
+  color: var(--muted);
+}
+
+/* ---------- Top bar ---------- */
+
+.topbar {
+  /* The header keeps its own label font. */
+  --mono: 'IBM Plex Mono', ui-monospace, Menlo, monospace;
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  height: var(--bar-h);
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 16px;
+  padding: 0 var(--gutter);
+  background: var(--paper);
+}
+
+.brand {
+  font-family: var(--mono);
+  font-size: 24px;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+}
+
+.brand-logo {
+  display: block;
+  height: 30px;
+  width: auto;
+}
+
+.topbar-pages {
+  display: flex;
+  gap: 28px;
+}
+
+.topbar-page,
+.topbar-link {
+  text-decoration: none;
+  color: var(--muted);
+  padding: 4px 0;
+  border-bottom: 1px solid transparent;
+  white-space: nowrap;
+}
+
+.topbar-page:hover,
+.topbar-link:hover {
+  color: var(--ink);
+}
+
+.topbar-page.is-current {
+  color: var(--ink);
+  border-bottom-color: var(--rule);
+}
+
+.topbar-tools {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 20px;
+}
+
+/*
+ * Wide screens: 100vw - 100% is the width a scroll bar takes. Taking it off the right padding keeps the links in the
+ * same place whether or not a page has one, and the tools sit far enough in to stay clear of it.
+ */
+@media (min-width: 861px) {
+  .topbar {
+    padding-right: calc(var(--gutter) - (100vw - 100%));
+  }
+
+  .topbar-tools {
+    margin-right: 20px;
+  }
+}
+
+.theme-toggle,
+.menu-toggle {
+  background: none;
+  border: 0;
+  padding: 4px 0;
+  cursor: pointer;
+  color: var(--muted);
+}
+
+.theme-toggle:hover,
+.menu-toggle:hover {
+  color: var(--ink);
+}
+
+.menu-toggle {
+  display: none;
+}
+
+/* The phone menu and its backdrop; shown only on narrow screens. */
+.phone-menu,
+.menu-backdrop {
+  display: none;
+}
+
+/* ---------- Masthead: KAIROS fills the first screen and runs off both edges ---------- */
+
+.masthead {
+  --spill: 2.5vw;
+  padding: 0 var(--gutter);
+  /* Clip the letters here too: iOS Safari ignores html's clip and would widen the page on phones. */
+  overflow-x: clip;
+}
+
+/* Browsers without overflow: clip (iOS Safari before 16) would let the masthead widen the page: hide the spill instead. */
+@supports not (overflow: clip) {
+  html,
+  body,
+  .masthead {
+    overflow-x: hidden;
+  }
+
+  .masthead {
+    overflow-y: hidden;
+  }
+}
+
+.masthead-title {
+  margin: 0;
+  line-height: 0;
+}
+
+.masthead-word {
+  display: block;
+  /* Wider than the window by --spill on each side; the masthead clips the overflow, so the K and S are cut by the edges. */
+  width: calc(100vw + 2 * var(--spill));
+  margin-left: calc(-1 * var(--gutter) - var(--spill));
+  /* A strip of paper between the top bar and the letters, so they never touch it. */
+  margin-top: 18px;
+  /* Three eighths of the screen under the top bar (less that strip). */
+  height: max(97.5px, calc((100svh - var(--bar-h) - 122px) * 0.375));
+  overflow: visible;
+}
+
+.masthead-word text {
+  /* A wide, heavy display face, only for the masthead. */
+  font-family: Unbounded, 'Arial Black', sans-serif;
+  font-weight: 900;
+  /* Unbounded's capitals run from 0.77em above the baseline to 0.02em below (the O and S): at this size, with the
+     baseline at y=137, they fill the 140-unit viewBox. */
+  font-size: 178px;
+  fill: var(--ink);
+}
+
+/* ---------- Landing page: the KAIROS masthead, the headline, how Kairos works as a timeline, then the pages ---------- */
+
+.home {
+  /* Wider margins than the top bar's, so the body sits in from the page edges. */
+  padding: 0 clamp(20px, 8vw, 140px) clamp(28px, 5svh, 64px);
+  /* Takes the rest of the screen; below this height the page scrolls instead of squeezing the graph away. */
+  flex: 1 0 0;
+  min-height: 420px;
+  display: flex;
+  flex-direction: column;
+}
+
+/* The landing page fills the screen. On narrow screens the graph takes whatever height the rest leaves. */
+#root:has(> .home) {
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+}
+
+.home-main {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: clamp(10px, 2.2svh, 36px) 0 clamp(8px, 1.6svh, 32px);
+}
+
+/* The headline: one sentence across the page under the masthead (its type is set further down). */
+.home-head {
+  margin: 0;
+}
+
+/* The two calls to action under the headline: the case study in Kairos yellow, Quick Start outlined. */
+.home-cta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: clamp(8px, 1.6svh, 24px);
+}
+
+.home-cta-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: clamp(4px, 1svh, 13px) clamp(16px, 2.8svh, 28px);
+  border: 1.5px solid var(--ink);
+  border-radius: 8px;
+  font-family: var(--sans);
+  font-size: clamp(14px, 1.9svh, 17px);
+  font-weight: 600;
+  color: var(--ink);
+  text-decoration: none;
+  transition:
+    background 0.15s,
+    color 0.15s;
+}
+
+.home-cta-button:hover {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.home-cta-button.is-primary {
+  border-color: #f6bd16;
+  background: #f6bd16;
+  color: #141412;
+}
+
+.home-cta-button.is-primary:hover {
+  border-color: #e0a800;
+  background: #e0a800;
+}
+
+.home-how {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  margin-top: clamp(10px, 2.2svh, 40px);
+}
+
+.home-how-title {
+  margin: 0 0 clamp(4px, 1.2svh, 20px);
+  font-family: var(--mono);
+  font-size: clamp(11px, 1.6svh, 13px);
+  line-height: 1.3;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* ---------- The landing page's graph (visuals/StackGraph.tsx), revealed like the dashboard's graph explorer ---------- */
+
+.stack-graph {
+  display: block;
+  width: 100%;
+  flex: 1 1 0;
+  min-height: 0;
+  margin: 0 auto;
+  overflow: visible;
+}
+
+/* Across the page where there is room for it; down it where there is not. */
+.stack-graph.is-across {
+  max-width: 1300px;
+  aspect-ratio: 1180 / 210;
+}
+
+.stack-graph.is-down {
+  display: none;
+  max-width: 640px;
+  max-height: 400px;
+}
+
+@media (max-width: 900px) {
+  .stack-graph.is-across {
+    display: none;
+  }
+
+  .stack-graph.is-down {
+    display: block;
+  }
+}
+
+/* Across the page, the graph keeps a readable size with space around it; shorter windows scroll. */
+@media (min-width: 901px) {
+  .home {
+    min-height: auto;
+  }
+
+  .home-main,
+  .home-how {
+    flex: 1 0 auto;
+  }
+
+  .home-how {
+    margin-top: clamp(28px, 4.5svh, 56px);
+  }
+
+  .stack-graph.is-across {
+    flex: none;
+    width: min(100%, max(1082px, 68vw));
+    margin: auto;
+    padding: clamp(16px, 2.5svh, 32px) 0 clamp(20px, 3svh, 40px);
+    box-sizing: content-box;
+  }
+}
+
+.sg-node {
+  fill: var(--fill);
+  stroke: var(--stroke);
+  stroke-width: 1.5;
+}
+
+.sg-name {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.02em;
+  fill: var(--ink);
+}
+
+.sg-name.is-focus {
+  font-weight: 700;
+}
+
+/* A name beside its node on the timeline, set like the site's other small labels. */
+.sg-name.is-beside {
+  font-size: 12.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* Smaller type on the narrow layout, where four parts share the width of a phone. */
+.is-down .sg-name.is-beside {
+  font-size: 9px;
+  letter-spacing: 0.02em;
+}
+
+.is-down .sg-fact {
+  font-size: 8.5px;
+}
+
+/* The glowing ball that travels the lines while the graph is hovered. */
+.sg-ball {
+  fill: #f6bd16;
+  filter: drop-shadow(0 0 3px #f6bd16) drop-shadow(0 0 8px rgb(246 189 22 / 0.7));
+}
+
+.sg-line {
+  stroke: var(--muted);
+  stroke-width: 1.25;
+}
+
+.sg-fact {
+  font-family: var(--mono);
+  font-size: 10px;
+  fill: var(--muted);
+}
+
+@keyframes sg-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes sg-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.sg-fade {
+  animation: sg-fade 300ms ease-out backwards;
+}
+
+.sg-draw {
+  stroke-dasharray: 1 1;
+  animation-name: sg-draw;
+  animation-timing-function: linear;
+  animation-fill-mode: backwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stack-graph * {
+    animation: none !important;
+  }
+
+  .sg-ball {
+    display: none;
+  }
+}
+
+.home-index {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+}
+
+/* The lines between the pages are dim; each item carries its own top line and the line on its left. */
+.home-index-item {
+  position: relative;
+  display: grid;
+  grid-template: auto 1fr / 1fr auto;
+  align-items: baseline;
+  gap: 4px;
+  padding: clamp(7px, 1.2svh, 18px) 14px;
+  text-decoration: none;
+  border-top: 1px solid var(--hair);
+}
+
+.home-index-item + .home-index-item {
+  border-left: 1px solid var(--hair);
+}
+
+/*
+ * On hover the lines around an item are drawn over in ink (and stay drawn until another item is hovered: Home sets
+ * .is-lit), like a progress bar: the top line from both corners
+ * towards its middle, the side lines from the top down. Four gradients in one layer, each grown by background-size.
+ * The layer reaches 1px past the item on the top, left and right, onto the lines it sits between.
+ */
+.home-index-item::before {
+  content: '';
+  position: absolute;
+  inset: -1px -1px 0 -1px;
+  pointer-events: none;
+  background:
+    linear-gradient(var(--ink), var(--ink)) left top / 0 1px no-repeat,
+    linear-gradient(var(--ink), var(--ink)) right top / 0 1px no-repeat,
+    linear-gradient(var(--ink), var(--ink)) left top / 1px 0 no-repeat,
+    linear-gradient(var(--ink), var(--ink)) right top / 1px 0 no-repeat;
+  transition: background-size 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* The first item draws its left line on its own edge; the last has no line at the page's right edge. */
+.home-index-item:first-child::before {
+  left: 0;
+}
+
+.home-index-item:last-child::before {
+  right: 0;
+}
+
+.home-index-item.is-lit::before,
+.home-index-item:focus-visible::before {
+  background-size:
+    50.5% 1px,
+    50.5% 1px,
+    1px 100%,
+    1px 100%;
+}
+
+.home-index-item:last-child:is(.is-lit, :focus-visible)::before {
+  background-size:
+    50.5% 1px,
+    50.5% 1px,
+    1px 100%,
+    0 100%;
+}
+
+.home-index-name {
+  font-family: var(--serif);
+  font-size: clamp(21px, 3svh, 28px);
+  line-height: 1.1;
+  letter-spacing: -0.015em;
+}
+
+.home-index-summary {
+  /* Under the name and its arrow. */
+  grid-area: 2 / 1 / 3 / 3;
+  font-size: 15px;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+.home-index-arrow {
+  grid-area: 1 / 2;
+  font-family: var(--mono);
+  font-size: 14px;
+  transition: transform 0.2s ease;
+}
+
+.home-index-item:hover .home-index-arrow {
+  transform: translateX(6px);
+}
+
+/* ---------- Docs: the API, SDK and MCP pages as tabs under the masthead ---------- */
+
+.docs-tabs {
+  display: flex;
+  gap: 28px;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 14px clamp(var(--gutter), 5vw, 72px) 0;
+}
+
+.docs-tab {
+  padding: 4px 0;
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  text-decoration: none;
+  border-bottom: 2px solid transparent;
+}
+
+.docs-tab:hover {
+  color: var(--ink);
+}
+
+.docs-tab.is-current {
+  color: var(--ink);
+  font-weight: 600;
+  border-bottom-color: var(--accent);
+}
+
+/* In the text column, in the breadcrumb's place and type, so its line runs level with the menu's. */
+.docs-tabs.is-inline {
+  gap: 20px;
+  max-width: none;
+  margin: 0 0 22px;
+  padding: 0;
+}
+
+.docs-tabs.is-inline .docs-tab {
+  padding: 0;
+  font-size: 11.5px;
+  line-height: 19px;
+  border-bottom: 0;
+  text-decoration: underline 2px transparent;
+  text-underline-offset: 5px;
+}
+
+.docs-tabs.is-inline .docs-tab.is-current {
+  text-decoration-color: var(--accent);
+}
+
+/* ---------- Sections layout and menu ---------- */
+
+/* The menu and the text sit side by side as one centred block, so the menu stays close to the text on wide screens. */
+.layout {
+  display: grid;
+  grid-template-columns: 236px minmax(0, 960px);
+  justify-content: center;
+  gap: 46px;
+  padding: 0 var(--gutter);
+}
+
+/* The menu starts level with the text and stays near the top of the window as the text scrolls. */
+.toc-sticky {
+  position: sticky;
+  top: calc(var(--bar-h) + 28px);
+  margin-top: 40px;
+}
+
+/* As tall as its entries, and no taller than the view. */
+.toc {
+  width: 100%;
+  max-height: calc(100svh - var(--bar-h) - 56px);
+  display: flex;
+  flex-direction: column;
+}
+
+/* Starts as far down as the breadcrumb and the gap under it, so its line runs level with the section's title. */
+.toc > ol {
+  margin-top: 41px;
+  border-top: 1px solid var(--rule);
+}
+
+/* Every entry fits without scrolling: on short windows the rows share the height, and the text shrinks. */
+.toc ol {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.toc li {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  min-height: 0;
+}
+
+.toc li + li {
+  border-top: 1px solid var(--hair);
+}
+
+/* The number hangs to the left: wrapped lines start under the title, not under the number. */
+.toc a {
+  display: flex;
+  align-items: baseline;
+  width: 100%;
+  padding: clamp(2px, 0.6vh, 7px) 6px clamp(2px, 0.6vh, 7px) 10px;
+  font-size: clamp(11px, 1.75vh, 14.5px);
+  line-height: 1.25;
+  color: color-mix(in srgb, var(--muted) 75%, var(--paper));
+  text-decoration: none;
+  border-left: 3px solid transparent;
+  transition:
+    color 0.15s ease,
+    border-color 0.2s ease;
+}
+
+.toc a:hover {
+  color: var(--ink);
+  border-left-color: color-mix(in srgb, var(--accent) 45%, transparent);
+}
+
+/* The current section: bold, in the ink colour, with a bar of the page's colour on its left. */
+.toc a.is-active,
+.phone-menu a.is-active {
+  color: var(--ink);
+  font-weight: 600;
+  border-left-color: var(--accent);
+}
+
+.toc-top {
+  align-self: flex-start;
+  padding: clamp(5px, 1.2vh, 10px) 0;
+  background: none;
+  border: 0;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.toc-top:hover {
+  color: var(--ink);
+}
+
+/* The current section, opened: its subsections listed under it, indented. */
+.toc li.is-expanded {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.toc .toc-sub {
+  flex: none;
+  padding: 0 0 4px 22px;
+}
+
+.toc .toc-sub li + li {
+  border-top: 0;
+}
+
+.toc .toc-sub a {
+  padding-top: 3px;
+  padding-bottom: 3px;
+  font-size: clamp(10.5px, 1.6vh, 13px);
+}
+
+/* A subsection under the pointer, or the one picked: gold text, with no bar on its left. */
+.toc .toc-sub a:is(:hover, .is-picked) {
+  color: #b58500;
+  border-left-color: transparent;
+}
+
+:root[data-theme='dark'] .toc .toc-sub a:is(:hover, .is-picked) {
+  color: #fddc71;
+}
+
+/* ---------- Article ---------- */
+
+/* The text column, beside the menu. */
+.content {
+  width: 100%;
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 40px 0 96px;
+  counter-reset: figure;
+}
+
+.section {
+  padding-top: 28px;
+  margin-bottom: 64px;
+}
+
+.section:first-child {
+  padding-top: 0;
+}
+
+.section-title {
+  margin: 0 0 22px;
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(32px, 4vw, 44px);
+  line-height: 1.08;
+  letter-spacing: -0.015em;
+}
+
+/* Chapter numbers, in gold as on the write-up site: before the chapter title and in the contents menu. */
+.section-title:has(.section-n) {
+  display: flex;
+  gap: 16px;
+  align-items: baseline;
+}
+
+.section-n,
+.toc-n {
+  color: #b58500;
+  font-variant-numeric: tabular-nums;
+}
+
+:root[data-theme='dark'] :is(.section-n, .toc-n) {
+  color: #fddc71;
+}
+
+.section-n {
+  font-family: var(--sans);
+  font-weight: 800;
+}
+
+.toc-n {
+  display: inline-block;
+  flex: none;
+  min-width: 1.2em;
+  margin-right: 6px;
+}
+
+.prose {
+  margin: 0 0 18px;
+}
+
+/* Subsections stand well apart; the first sits close under its chapter's title. */
+.md-h3 {
+  margin: 64px 0 14px;
+  font-weight: 700;
+  font-size: 19px;
+  line-height: 1.3;
+}
+
+.md > .md-h3:first-child {
+  margin-top: 8px;
+}
+
+.md-h4 {
+  margin: 36px 0 12px;
+  font-family: var(--mono);
+  font-weight: 400;
+  font-size: 11.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.md a {
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+.md a:hover {
+  color: var(--muted);
+}
+
+.md code {
+  overflow-wrap: anywhere;
+  font-family: var(--mono);
+  font-size: 0.78em;
+  padding: 1px 4px;
+  background: var(--code-bg);
+}
+
+.code {
+  margin: 0 0 22px;
+  padding: 16px 18px;
+  overflow-x: auto;
+  background: var(--code-bg);
+  border-left: 2px solid var(--rule);
+  font-family: var(--mono);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.code code {
+  padding: 0;
+  background: none;
+  font-size: inherit;
+  white-space: pre;
+}
+
+.bullets {
+  margin: 0 0 20px;
+  padding-left: 1.4em;
+}
+
+.bullets li {
+  margin-bottom: 8px;
+}
+
+.bullets li::marker {
+  font-family: var(--mono);
+  font-size: 0.7em;
+  color: var(--muted);
+}
+
+.bullets .bullets {
+  margin: 8px 0 0;
+}
+
+.md-item-line {
+  display: block;
+}
+
+.md-item-line + .md-item-line {
+  margin-top: 4px;
+  color: var(--muted);
+}
+
+.md-divider {
+  border: 0;
+  border-top: 1px solid var(--hair);
+  margin: 36px 0;
+}
+
+/* Figures: numbered like a paper's, with no rules round them. */
+.figure {
+  margin: 30px 0 32px;
+  padding: 0 0 12px;
+}
+
+.figure figcaption {
+  margin-top: 10px;
+  font-size: 15.5px;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+.content .figure figcaption::before {
+  counter-increment: figure;
+  content: 'Figure ' counter(figure) '. ';
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+/* ---------- Team ---------- */
+
+.team-page {
+  padding: 48px var(--gutter) 96px;
+}
+
+.team {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--rule);
+}
+
+.team-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 20px 20px 24px 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.team-card + .team-card {
+  padding-left: 20px;
+  border-left: 1px solid var(--rule);
+}
+
+.team-name-text {
+  font-size: 18px;
+  line-height: 1.15;
+}
+
+.team-link {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--rule);
+  color: var(--ink);
+}
+
+.team-link svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+}
+
+.team-link:hover {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+/* ---------- Footer ---------- */
+
+.footer {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 22px var(--gutter) 28px;
+  border-top: 1px solid var(--rule);
+}
+
+/* ---------- Narrow screens ---------- */
+
+@media (max-width: 860px) {
+  /* One row: the logo, then Dark, GitHub and the menu button. The page tabs move into the menu. */
+  .topbar {
+    grid-template-columns: auto 1fr;
+    gap: 12px;
+  }
+
+  .topbar-pages {
+    display: none;
+  }
+
+  /* As wide as "Close", so Dark and GitHub don't move when the menu opens. */
+  .menu-toggle {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: flex-end;
+    width: 48px;
+    min-height: 24px;
+  }
+
+  /* Three lines: the middle one is the span, the outer two its ::before and ::after. */
+  .burger,
+  .burger::before,
+  .burger::after {
+    display: block;
+    width: 20px;
+    height: 1.5px;
+    background: currentColor;
+  }
+
+  .burger {
+    position: relative;
+  }
+
+  .burger::before,
+  .burger::after {
+    content: '';
+    position: absolute;
+    left: 0;
+  }
+
+  .burger::before {
+    top: -6px;
+  }
+
+  .burger::after {
+    top: 6px;
+  }
+
+  .menu-toggle.is-open {
+    color: var(--ink);
+  }
+
+  /* Covers the page under the top bar while the menu is open; tapping it closes the menu. */
+  .menu-backdrop {
+    display: block;
+    position: fixed;
+    z-index: 14;
+    inset: var(--bar-h) 0 0;
+    background: color-mix(in srgb, var(--ink) 18%, transparent);
+  }
+
+  /* The menu drops down under the top bar: the pages, each expanding to its contents. It scrolls when long. */
+  .phone-menu {
+    display: block;
+    position: fixed;
+    z-index: 15;
+    top: var(--bar-h);
+    left: 0;
+    right: 0;
+    max-height: calc(100svh - var(--bar-h) - 48px);
+    overflow-y: auto;
+    padding: 0 var(--gutter) 12px;
+    background: var(--paper);
+    border-top: 1px solid var(--rule);
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .phone-menu ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .phone-menu li + li {
+    border-top: 1px solid var(--hair);
+  }
+
+  /* A button that expands or contracts its list, indented under it. */
+  .phone-menu-group {
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+    padding: 9px 0 9px 13px;
+    font-size: 15px;
+    text-align: left;
+    background: none;
+    border: 0;
+    cursor: pointer;
+    color: color-mix(in srgb, var(--muted) 75%, var(--paper));
+  }
+
+  .phone-menu-group::after {
+    content: '+';
+    font-family: var(--mono);
+  }
+
+  .phone-menu-group.is-open::after {
+    content: '−';
+  }
+
+  .phone-menu-group.is-open {
+    color: var(--ink);
+  }
+
+  .phone-menu ol ol {
+    padding-left: 18px;
+  }
+
+  .phone-menu ol ol li {
+    border-top: 1px solid var(--hair);
+  }
+
+  .phone-menu a {
+    display: block;
+    padding: 9px 0 9px 10px;
+    font-size: 15px;
+    color: color-mix(in srgb, var(--muted) 75%, var(--paper));
+    text-decoration: none;
+    border-left: 3px solid transparent;
+  }
+
+  .masthead-word {
+    height: clamp(52.5px, 11.25vh, 97.5px);
+  }
+
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 0 var(--gutter);
+  }
+
+  /* The sections menu lives in the phone menu. */
+  .toc-col {
+    display: none;
+  }
+
+  .content {
+    padding-top: 24px;
+  }
+
+  .home {
+    min-height: 470px;
+  }
+
+  /* Both buttons on one row. */
+  .home-cta {
+    gap: 10px;
+  }
+
+  .home-cta-button {
+    gap: 8px;
+    padding: 9px 14px;
+    font-size: 15px;
+  }
+
+  .home-index {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .home-index-item,
+  .home-index-item + .home-index-item {
+    padding: 12px 12px 12px 0;
+    border-left: 0;
+  }
+
+  .home-index-item:nth-child(even) {
+    padding-left: 12px;
+    border-left: 1px solid var(--hair);
+  }
+
+  .home-index-name {
+    font-size: 21px;
+  }
+
+  .team-card + .team-card {
+    padding-left: 0;
+    border-left: 0;
+  }
+
+  .footer {
+    flex-wrap: wrap;
+  }
+}
+
+/* Other titles in the mono; everything else reads in the sans. */
+.md-h3,
+.team-name-text {
+  font-family: var(--mono);
+}
+
+/* ---------- One section per page: breadcrumb and previous/next ---------- */
+
+.breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 22px;
+  line-height: 19px;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.breadcrumb a {
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.breadcrumb a:hover {
+  color: var(--ink);
+}
+
+.breadcrumb [aria-current] {
+  color: var(--ink);
+}
+
+.pager {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  padding-top: 20px;
+}
+
+.pager-link {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  text-decoration: none;
+}
+
+.pager-link.is-next {
+  grid-column: 2;
+  text-align: right;
+}
+
+.pager-label {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.pager-title {
+  font-family: var(--mono);
+  font-size: 17px;
+  line-height: 1.3;
+}
+
+.pager-link:hover .pager-title {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+
+/* The introduction opens with a larger lead paragraph. */
+#introduction .md > .prose:first-child,
+#introduction .md > figure:first-child + .prose {
+  font-size: clamp(20px, 2.2vw, 25px);
+  line-height: 1.45;
+}
+
+/* The landing headline, in the case study's section-title type, sized to run across the page in two or three lines. */
+.home-head {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(22px, min(2.8vw, 4svh), 42px);
+  line-height: 1.12;
+  letter-spacing: -0.015em;
+}
+
+@media (max-width: 860px) {
+  .home-head {
+    font-size: clamp(21px, min(6vw, 3.6svh), 36px);
+  }
+}
+
+/* The smallest phones: still both buttons on one row. */
+@media (max-width: 380px) {
+  .home-cta {
+    gap: 8px;
+  }
+
+  .home-cta-button {
+    padding: 9px 11px;
+  }
+}
+
+/* Phones: only the names, as there is no room for the summaries on one screen. */
+@media (max-width: 600px) {
+  .home-index-summary {
+    display: none;
+  }
+}

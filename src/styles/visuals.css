@@ -1,0 +1,973 @@
+/*
+ * The case study's diagrams (visuals/scenes.tsx), after samwho.dev: pastel fills with darker outlines. At rest each
+ * scene is drawn complete; the first hover, focus or tap on its figure plays the build once (.is-playing, set by
+ * VisualFigure). Every animated element starts at its own --d.
+ */
+.viz {
+  --v-ink: var(--ink);
+  cursor: default;
+  outline: none;
+}
+
+.viz:focus-visible {
+  outline: 1px dashed var(--rule);
+  outline-offset: 4px;
+}
+
+.viz-stage {
+  padding-top: 16px;
+}
+
+.t-blue {
+  --fill: #d6e6ff;
+  --stroke: #3466c9;
+}
+.t-pink {
+  --fill: #ffdbe8;
+  --stroke: #c63f73;
+}
+.t-yellow {
+  --fill: #fff0bf;
+  --stroke: #b88a00;
+}
+.t-green {
+  --fill: #d5f3dd;
+  --stroke: #2b8c4f;
+}
+.t-purple {
+  --fill: #e7ddff;
+  --stroke: #6c4fcf;
+}
+.t-grey {
+  --fill: #ecebe6;
+  --stroke: #85827a;
+}
+
+:root[data-theme='dark'] .t-blue {
+  --fill: #1f3150;
+  --stroke: #8db4ff;
+}
+:root[data-theme='dark'] .t-pink {
+  --fill: #4a2232;
+  --stroke: #ff9cc0;
+}
+:root[data-theme='dark'] .t-yellow {
+  --fill: #463a12;
+  --stroke: #ffd65c;
+}
+:root[data-theme='dark'] .t-green {
+  --fill: #183b26;
+  --stroke: #79dc9d;
+}
+:root[data-theme='dark'] .t-purple {
+  --fill: #2f2452;
+  --stroke: #b9a3ff;
+}
+:root[data-theme='dark'] .t-grey {
+  --fill: #2a2926;
+  --stroke: #a19f98;
+}
+
+/* ---------- SVG parts ---------- */
+
+.v-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.v-svg g,
+.v-svg circle,
+.v-svg rect {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.v-shape {
+  fill: var(--fill);
+  stroke: var(--stroke);
+  stroke-width: 1.5;
+}
+
+.v-text {
+  font-family: var(--sans);
+  font-size: 16px;
+  fill: var(--ink);
+}
+
+.v-small {
+  font-size: 14px;
+}
+
+.v-label {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.04em;
+  fill: var(--ink);
+}
+
+.v-heading {
+  fill: var(--muted);
+  letter-spacing: 0.08em;
+}
+
+.v-stamp {
+  fill: var(--stroke, var(--muted));
+  /* A paper-coloured halo keeps tags readable where they cross a line. */
+  paint-order: stroke;
+  stroke: var(--paper);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+
+.v-step {
+  fill: var(--ink);
+  font-size: 11.5px;
+}
+
+.v-edge {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+
+.v-edge.is-invalid {
+  stroke: var(--muted);
+  stroke-dasharray: 5 4;
+}
+
+.v-edge-tag {
+  fill: var(--paper);
+  stroke: var(--hair);
+}
+
+.v-strike {
+  stroke: #c63f73;
+  stroke-width: 2;
+}
+
+.v-link {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1.25;
+}
+
+.v-link.is-dashed {
+  stroke-dasharray: 4 4;
+}
+
+.v-arrow-head {
+  fill: var(--muted);
+}
+
+/* An outline that groups boxes, such as a cloud account. */
+.v-frame {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1.25;
+  stroke-dasharray: 5 5;
+}
+
+/* A tinted container behind other boxes. */
+.v-shape.is-frame {
+  fill: color-mix(in srgb, var(--fill) 45%, transparent);
+}
+
+.v-link.is-missed {
+  stroke: #c63f73;
+  stroke-dasharray: 4 4;
+}
+
+/* A line that flashes up while it plays and is gone once it has (FailureScene's missed link). */
+.v-flash {
+  opacity: 0;
+}
+
+/* The part of typed text (Typed in scenes.tsx) not typed yet: holds its place, unseen. */
+.v-type-rest {
+  fill: transparent;
+  stroke: none;
+}
+
+.v-rule {
+  stroke: var(--hair);
+}
+
+/* One fact in an embedding plot (FailureScene): faint, unless it is one the figure names. */
+.v-embedding {
+  fill: var(--stroke);
+  opacity: 0.35;
+}
+
+.v-embedding.is-named {
+  opacity: 1;
+}
+
+/* Part of a graph that the figure is not about. */
+.v-quiet {
+  opacity: 0.35;
+}
+
+.v-backing {
+  fill: var(--paper);
+}
+
+/* A paper-coloured halo, for text set over a plot. */
+.v-halo {
+  paint-order: stroke;
+  stroke: var(--paper);
+  stroke-width: 5px;
+  stroke-linejoin: round;
+}
+
+.v-query {
+  fill: var(--ink);
+}
+
+.v-query-text {
+  font-style: italic;
+}
+
+.v-cross {
+  fill: var(--paper);
+  stroke: #c63f73;
+}
+
+/* One dash of a broken link (TeamScene). */
+.v-dash {
+  stroke: #c63f73;
+  stroke-width: 1.5;
+}
+
+/* A meter that fills from its left end instead of its middle. */
+.v-svg rect.is-from-left {
+  transform-origin: left center;
+}
+
+.v-bar {
+  fill: var(--fill);
+  stroke: var(--stroke);
+  stroke-width: 1;
+}
+
+/* Dots that travel along a path while the figure is played; hidden at rest. */
+.v-flow {
+  fill: var(--stroke);
+  opacity: 0;
+  offset-rotate: 0deg;
+}
+
+/* ---------- HTML scenes ---------- */
+
+.v-chat {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 8px 0;
+}
+
+.v-bubble {
+  max-width: 78%;
+  padding: 10px 14px;
+  border: 1.5px solid var(--stroke);
+  border-radius: 14px;
+  background: var(--fill);
+  font-size: 17px;
+  line-height: 1.35;
+}
+
+.v-bubble.is-user {
+  --fill: #d6e6ff;
+  --stroke: #3466c9;
+  align-self: flex-end;
+  border-bottom-right-radius: 4px;
+}
+
+.v-bubble.is-ai {
+  --fill: #ecebe6;
+  --stroke: #85827a;
+  align-self: flex-start;
+  border-bottom-left-radius: 4px;
+}
+
+:root[data-theme='dark'] .v-bubble.is-user {
+  --fill: #1f3150;
+  --stroke: #8db4ff;
+}
+
+:root[data-theme='dark'] .v-bubble.is-ai {
+  --fill: #2a2926;
+  --stroke: #a19f98;
+}
+
+.v-bubble.is-ghost {
+  opacity: 0.5;
+  border-style: dashed;
+}
+
+.v-bubble-who {
+  display: block;
+  margin-bottom: 2px;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--stroke);
+}
+
+.v-chat-divider {
+  margin: 4px 0;
+  text-align: center;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #c63f73;
+}
+
+.v-chat-divider::before,
+.v-chat-divider::after {
+  content: ' — ';
+  color: var(--hair);
+}
+
+.v-chip {
+  --fill: #d5f3dd;
+  --stroke: #2b8c4f;
+  align-self: flex-end;
+  margin: 0;
+  padding: 4px 12px;
+  border: 1.5px solid var(--stroke);
+  border-radius: 999px;
+  background: var(--fill);
+  font-family: var(--mono);
+  font-size: 11px;
+}
+
+:root[data-theme='dark'] .v-chip {
+  --fill: #183b26;
+  --stroke: #79dc9d;
+}
+
+.v-card {
+  max-width: 560px;
+  margin: 0 auto 12px;
+  padding: 16px 20px;
+  border: 1.5px solid var(--hair);
+  border-radius: 10px;
+  background: var(--paper);
+}
+
+.v-card-meta {
+  margin: 0 0 6px;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.v-card-text {
+  margin: 0;
+  font-size: 20px;
+  line-height: 1.4;
+}
+
+.v-mark {
+  color: inherit;
+  padding: 0 2px;
+  border-radius: 3px;
+  background: linear-gradient(var(--fill), var(--fill)) no-repeat left / 100% 100%;
+  box-shadow: inset 0 -1.5px 0 var(--stroke);
+}
+
+.v-config {
+  display: grid;
+  gap: 0;
+  margin-bottom: 0;
+}
+
+.v-config-row {
+  display: grid;
+  grid-template-columns: 120px 1fr;
+  gap: 12px;
+  padding: 8px 0;
+}
+
+.v-config-row + .v-config-row {
+  border-top: 1px solid var(--hair);
+}
+
+.v-config dt {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+  padding-top: 3px;
+}
+
+.v-config dd {
+  margin: 0;
+  font-size: 17px;
+}
+
+.v-table {
+  --best: #1a7f37;
+  --good: #4a9d3f;
+  --fair: #b58500;
+  --bad: #cf222e;
+  --ours: #b58500;
+  display: grid;
+  grid-template-columns: 30% repeat(var(--cols), minmax(0, 1fr));
+  font: 500 11.5px/1.35 var(--mono);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+:root[data-theme='dark'] .v-table {
+  --best: #3fb950;
+  --good: #8fd18a;
+  --fair: #fddc71;
+  --bad: #f85149;
+  --ours: #fddc71;
+}
+
+.v-table-row {
+  display: contents;
+}
+
+.v-table-head,
+.v-table-label,
+.v-table-cell {
+  padding: 12px 8px;
+  /* Words, ticks and wrapped labels line up across a row. */
+  align-content: center;
+  text-align: center;
+  border-bottom: 1.5px solid var(--hair);
+}
+
+.v-table-head {
+  padding-bottom: 14px;
+  border-bottom-color: var(--rule);
+}
+
+/* A product's name, boxed. */
+.v-table-name {
+  display: inline-block;
+  padding: 3px 10px;
+  border: 1.2px solid var(--ink);
+  border-radius: 4px;
+  line-height: 1.3;
+}
+
+.v-table-label {
+  padding-left: 0;
+  text-align: left;
+  line-height: 1.4;
+}
+
+.v-table-row:last-child > * {
+  border-bottom: 0;
+}
+
+.v-table-words {
+  display: inline-block;
+  max-width: 9em;
+}
+
+.v-table-words[class*='is-'] {
+  font-weight: 700;
+}
+
+.v-table-icon {
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  vertical-align: middle;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.v-table .is-best {
+  color: var(--best);
+}
+
+.v-table .is-good {
+  color: var(--good);
+}
+
+.v-table .is-fair {
+  color: var(--fair);
+}
+
+.v-table .is-bad {
+  color: var(--bad);
+}
+
+/* The highlighted column (Kairos): its name outlined, its answers tinted. */
+.v-table-head.is-ours .v-table-name {
+  border-color: var(--ours);
+}
+
+.v-table-cell.is-ours {
+  background: color-mix(in srgb, var(--ours) 7%, transparent);
+}
+
+/* ---------- Architecture (StackScene): the diagram with a compact numbered legend under it ---------- */
+
+.v-legend {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px 16px;
+  font-size: 11px;
+  line-height: 1.3;
+  color: var(--muted);
+}
+
+.v-legend strong {
+  color: var(--ink);
+}
+
+/* The diagram shrinks on short screens so it and its legend fit in the window together. */
+.v-stack-scroll .v-svg {
+  max-height: calc(100vh - 320px);
+  min-height: 300px;
+}
+
+/* Narrower screens: two legend columns. */
+@media (max-width: 860px) {
+  .v-legend {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.v-legend li {
+  display: flex;
+  gap: 6px;
+  align-items: flex-start;
+}
+
+.v-legend-num {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--fill);
+  border: 1.25px solid var(--stroke);
+  font-family: var(--mono);
+  font-size: 8.5px;
+  line-height: 11.5px;
+  text-align: center;
+  color: var(--stroke);
+}
+
+.v-stack-hint {
+  display: none;
+}
+
+/* The legend on phones: a sheet along the bottom of the screen over a faint backdrop. */
+.v-toast-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  background: color-mix(in srgb, var(--ink) 18%, transparent);
+}
+
+.v-toast {
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  bottom: 12px;
+  z-index: 31;
+  max-height: 70vh;
+  overflow-y: auto;
+  padding: 16px 16px 18px;
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--hair);
+  border-radius: 12px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.22);
+  animation: v-toast-in 0.2s ease-out;
+}
+
+.v-toast .v-legend {
+  margin: 0;
+  grid-template-columns: minmax(0, 1fr);
+  font-size: 14px;
+  gap: 10px;
+  padding-right: 28px;
+  color: var(--ink);
+}
+
+.v-toast-close {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+@keyframes v-toast-in {
+  from {
+    transform: translateY(16px);
+    opacity: 0;
+  }
+}
+
+/* Phones: the diagram alone, at a readable size that scrolls sideways; a tap opens the legend. */
+@media (max-width: 560px) {
+  .v-stack > .v-legend {
+    display: none;
+  }
+
+  .v-stack-scroll {
+    overflow-x: auto;
+    cursor: pointer;
+  }
+
+  .v-stack-scroll .v-svg {
+    min-width: 560px;
+    max-height: none;
+  }
+
+  .v-stack-hint {
+    display: block;
+    margin: 8px 0 0;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+  }
+}
+
+/* ---------- Dashboard recordings (visuals/DemoClip.tsx) ---------- */
+
+.demo-clip {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  border-radius: 10px;
+  background: #02070a;
+}
+
+/* ---------- Benchmark charts (visuals/bench.tsx) ---------- */
+
+.v-bars {
+  display: grid;
+  gap: 10px;
+}
+
+.v-bars-row {
+  display: grid;
+  grid-template-columns: minmax(120px, 190px) minmax(0, 1fr) 6.5em;
+  align-items: center;
+  gap: 14px;
+}
+
+.v-bars-label,
+.v-bars-value {
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--v-ink);
+}
+
+.v-bars-value {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.v-bars-row.is-ours :is(.v-bars-label, .v-bars-value) {
+  font-weight: 700;
+}
+
+.v-bars-row.is-dim :is(.v-bars-label, .v-bars-value) {
+  color: var(--muted);
+}
+
+.v-bars-track {
+  position: relative;
+  height: 14px;
+}
+
+.v-bars-bar {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  background: var(--fill);
+  border: 1.5px solid var(--stroke);
+  border-left: 0;
+  border-radius: 0 4px 4px 0;
+  transform-origin: left center;
+}
+
+.v-scatter-grid {
+  stroke: var(--hair);
+}
+
+.v-scatter-tick,
+.v-scatter-axis,
+.v-scatter-value {
+  font-family: var(--mono);
+  font-size: 11px;
+  fill: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.v-scatter-axis {
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.v-scatter-name {
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  fill: var(--v-ink);
+}
+
+.v-scatter-model {
+  text-transform: none;
+}
+
+.is-ours :is(.v-scatter-name, .v-scatter-value) {
+  font-weight: 700;
+  fill: var(--v-ink);
+}
+
+.v-scatter-dot {
+  fill: var(--fill);
+  stroke: var(--stroke);
+  stroke-width: 1.5;
+}
+
+@media (max-width: 560px) {
+  /* Bars: the label above its bar. Scatters keep their size and scroll sideways. */
+  .v-bars-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 4px 10px;
+  }
+
+  .v-bars-label {
+    grid-column: 1 / -1;
+  }
+
+  .v-scatter {
+    overflow-x: auto;
+  }
+
+  .v-scatter .v-svg {
+    min-width: 560px;
+  }
+
+  .v-table {
+    grid-template-columns: 26% repeat(var(--cols), minmax(0, 1fr));
+    font-size: 10px;
+    letter-spacing: 0.02em;
+  }
+
+  .v-table-head,
+  .v-table-label,
+  .v-table-cell {
+    padding: 10px 2px;
+  }
+
+  .v-table-label {
+    padding: 10px 6px 10px 0;
+  }
+
+  .v-table-name {
+    padding: 2px 3px;
+    font-size: 9px;
+    letter-spacing: 0;
+  }
+
+  .v-table-icon {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+/* ---------- Motion: only while the figure is hovered, focused or tapped ---------- */
+
+@keyframes v-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes v-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes v-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes v-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes v-grow {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes v-mark {
+  from {
+    background-size: 0% 100%;
+    box-shadow: inset 0 0 0 var(--stroke);
+  }
+  to {
+    background-size: 100% 100%;
+    box-shadow: inset 0 -1.5px 0 var(--stroke);
+  }
+}
+
+@keyframes v-blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
+}
+
+@keyframes v-flash {
+  0% {
+    opacity: 0;
+  }
+  10%,
+  85% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes v-flow {
+  0% {
+    offset-distance: 0%;
+    opacity: 0;
+  }
+  10%,
+  90% {
+    opacity: 1;
+  }
+  100% {
+    offset-distance: 100%;
+    opacity: 0;
+  }
+}
+
+.viz.is-playing .v-pop {
+  animation: v-pop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) var(--d, 0s) both;
+}
+
+.viz.is-playing .v-fade {
+  animation: v-fade 0.5s ease var(--d, 0s) both;
+}
+
+.viz.is-playing .v-rise {
+  animation: v-rise 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) var(--d, 0s) both;
+}
+
+.viz.is-playing .v-draw {
+  stroke-dasharray: 1;
+  animation: v-draw 0.6s ease-in-out var(--d, 0s) both;
+}
+
+/* A dashed edge keeps its dashes: it fades in instead of drawing. */
+.viz.is-playing .v-draw.is-invalid,
+.viz.is-playing .v-draw.is-missed,
+.viz.is-playing .v-draw.is-dashed {
+  stroke-dasharray: 5 4;
+  animation-name: v-fade;
+}
+
+/* Fades in, then blinks three times. */
+.viz.is-playing .v-blink {
+  animation:
+    v-fade 0.2s ease var(--d, 0s) both,
+    v-blink 0.45s steps(1) calc(var(--d, 0s) + 0.2s) 3;
+}
+
+.viz.is-playing .v-flash {
+  animation: v-flash 2.2s ease var(--d, 0s) both;
+}
+
+.viz.is-playing .v-grow {
+  animation: v-grow 2.4s cubic-bezier(0.5, 0, 0.6, 1) var(--d, 0s) both;
+}
+
+.viz.is-playing .v-mark {
+  animation: v-mark 0.5s ease var(--d, 0s) both;
+}
+
+/*
+ * The flow dots wait out of sight, then make one run along their paths when the figure plays, like every other
+ * animation here.
+ */
+.viz .v-flow {
+  opacity: 0;
+}
+
+.viz.is-playing .v-flow {
+  animation: v-flow 1.8s linear var(--d, 0s) 1 both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .viz .viz-stage *,
+  .v-toast {
+    animation: none !important;
+  }
+}
