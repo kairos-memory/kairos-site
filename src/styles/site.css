@@ -810,9 +810,10 @@ button {
 }
 
 :root[data-page='case-study'] .md-h3 {
-  font-size: clamp(16px, 1.4vw, 19px);
-  font-weight: 400;
-  letter-spacing: 0.06em;
+  font-family: 'Geist Mono', var(--mono);
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
   line-height: 1.45;
   text-transform: uppercase;
   text-wrap: balance;
