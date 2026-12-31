@@ -11,6 +11,7 @@ import { BarsScene, ScatterScene } from './bench'
 import { DemoClip } from './DemoClip'
 
 import {
+  AgentRequestScene,
   ArchScene,
   ChatScene,
   ConfigScene,
@@ -53,47 +54,28 @@ export const SCENES: SceneEntry[] = [
   },
   {
     match: 'common payment methods',
-    caption: 'The application passes Mark’s question to the LLM and returns its answer.',
-    render: () => (
-      <ChatScene
-        still
-        lines={[
-          { who: 'Mark', side: 'user', text: 'What are some common payment methods for an e-commerce application?', at: 0 },
-          { who: 'LLM', side: 'ai', text: 'Common options include credit cards, digital wallets and bank transfers.', at: 1.1 },
-        ]}
-      />
-    ),
+    caption: 'Mark asks Claude a question. The app sends it to the LLM, then displays the model’s response to Mark.',
+    render: () => <AgentRequestScene />,
   },
   {
     match: 'repeated over 2',
-    caption: 'Each request starts from nothing: the LLM keeps no memory between turns.',
+    caption: 'The LLM doesn’t retain Mark’s first message. On the second request, it sees only his question.',
     render: () => (
       <ChatScene
-        still
         lines={[
-          { who: 'Mark', side: 'user', text: 'Our application only accepts credit cards.', at: 0 },
-          { who: 'LLM', side: 'ai', text: 'OK.', at: 0.8 },
-          { divider: 'new request · no history', at: 1.5 },
-          { who: 'Mark', side: 'user', text: 'What payment methods do we support?', at: 2 },
-          { who: 'LLM', side: 'ai', text: 'I don’t know.', at: 2.8 },
+          { who: 'Mark · Request 1', side: 'user', text: 'Our application only accepts credit cards.', at: 0 },
+          { who: 'LLM', side: 'ai', text: 'Got it. Credit cards only.', at: 0.6 },
+          { divider: 'No chat history sent', at: 1.3 },
+          { who: 'Mark · Request 2', side: 'user', text: 'What payment methods do we support?', at: 2 },
+          { who: 'LLM', side: 'ai', text: 'I don’t know. Which methods have you enabled?', at: 2.6 },
         ]}
       />
     ),
   },
   {
     match: 'history appended',
-    caption: 'With the history sent along with each request, the LLM can answer.',
-    render: () => (
-      <ChatScene
-        still
-        lines={[
-          { who: 'Mark · history', side: 'user', text: 'Our application only accepts credit cards.', at: 0, ghost: true },
-          { who: 'LLM · history', side: 'ai', text: 'OK.', at: 0.4, ghost: true },
-          { who: 'Mark', side: 'user', text: 'What payment methods do we support?', at: 1 },
-          { who: 'LLM', side: 'ai', text: 'Your application only accepts credit cards.', at: 1.8 },
-        ]}
-      />
-    ),
+    caption: 'Claude sends the earlier exchange with Mark’s new question. The LLM can answer because the credit card requirement is in its context window.',
+    render: () => <AgentRequestScene withHistory />,
   },
   {
     match: 'full-context memory saving everything',
