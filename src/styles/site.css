@@ -778,27 +778,10 @@ button {
 }
 
 #background .md-quote {
-  position: relative;
-  width: fit-content;
-  margin: 20px 0;
-  padding-block: 0.9em;
+  margin: calc(20px + 0.7em) 0;
+  padding: 0.2em 0 0.2em 0.6em;
+  border-left: 4px solid var(--chapter-number);
   font: italic 400 clamp(24px, 3vw, 32px)/1.15 var(--serif);
-}
-
-#background .md-quote::after {
-  content: '”' / '';
-  position: absolute;
-  top: 0;
-  right: -14px;
-  color: var(--chapter-number);
-  font: 400 4em/0.8 var(--serif);
-  pointer-events: none;
-}
-
-@media (min-width: 600px) {
-  #background .md-quote {
-    padding-inline-end: 1em;
-  }
 }
 
 /* Subsections stand well apart; the first sits close under its chapter's title. */
