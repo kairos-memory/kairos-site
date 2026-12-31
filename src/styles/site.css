@@ -1252,13 +1252,6 @@ button {
   text-underline-offset: 4px;
 }
 
-/* The introduction opens with a larger lead paragraph. */
-#introduction .md > .prose:first-child,
-#introduction .md > figure:first-child + .prose {
-  font-size: clamp(20px, 2.2vw, 25px);
-  line-height: 1.45;
-}
-
 @media (max-width: 600px) {
   .home-actions {
     gap: 10px;

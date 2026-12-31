@@ -214,7 +214,7 @@ export const SCENES: SceneEntry[] = [
   },
   {
     match: 'screen recording',
-    caption: 'Mark, Ivy and Alex work in Claude Code, Codex and Gemini CLI, sharing one Kairos graph. When Alex switches the payment provider, Ivy’s agent knows what changed and when.',
+    caption: 'Three AI coding agents share memory through Kairos.',
     still: true,
     render: () => (
       <DemoClip
