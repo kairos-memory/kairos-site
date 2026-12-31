@@ -48,7 +48,7 @@ const aliceShopify = (stamps: GEdge['stamps'] = []): { nodes: GNode[]; edges: GE
 export const SCENES: SceneEntry[] = [
   {
     match: 'the 3 people',
-    caption: 'Mark, Ivy and Alex each work with their own agent, and the project’s knowledge is split between them.',
+    caption: 'Mark, Ivy, and Alex share meeting notes, Linear issues, and GitHub pull requests, but each agent has its own private chat history.',
     render: () => <TeamScene />,
   },
   {
