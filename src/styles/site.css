@@ -787,17 +787,18 @@ button {
 /* Subsections stand well apart; the first sits close under its chapter's title. */
 .md-h3 {
   margin: 64px 0 14px;
+  font-family: Manrope, system-ui, sans-serif;
   font-weight: 700;
   font-size: 19px;
   line-height: 1.3;
 }
 
 :root[data-page='case-study'] .md-h3 {
-  font-family: 'Geist Mono', var(--mono);
+  font-family: Manrope, system-ui, sans-serif;
   font-size: 20px;
-  font-weight: 600;
-  letter-spacing: 0.03em;
-  line-height: 1.45;
+  font-weight: 700;
+  letter-spacing: 0.025em;
+  line-height: 1.35;
   text-transform: uppercase;
   text-wrap: balance;
 }
@@ -1177,8 +1178,7 @@ button {
   }
 }
 
-/* Other titles in the mono; everything else reads in the sans. */
-.md-h3,
+/* Team names stay in the mono. */
 .team-name-text {
   font-family: var(--mono);
 }

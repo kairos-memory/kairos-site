@@ -18,6 +18,43 @@
   padding-top: 16px;
 }
 
+.viz-controls {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: -10px;
+}
+
+.viz-replay {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  padding: 6px;
+  place-items: center;
+  border: 1px solid var(--hair);
+  border-radius: 50%;
+  background: var(--paper);
+  color: var(--muted);
+  cursor: pointer;
+  transition: color 160ms ease, border-color 160ms ease, transform 200ms ease;
+}
+
+.viz-replay:hover {
+  border-color: var(--ink);
+  color: var(--ink);
+  transform: rotate(-35deg);
+}
+
+.viz-replay:focus-visible {
+  outline: 2px solid var(--chapter-number);
+  outline-offset: 3px;
+}
+
+.viz-replay svg {
+  width: 100%;
+  height: 100%;
+  fill: currentColor;
+}
+
 .t-blue {
   --fill: #d6e6ff;
   --stroke: #3466c9;

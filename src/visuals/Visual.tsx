@@ -339,10 +339,29 @@ export const SCENES: SceneEntry[] = [
  */
 export function VisualFigure({ caption, still, children }: { caption?: string; still?: boolean; children: ReactNode }) {
   const [played, setPlayed] = useState(false)
+  const [replayRun, setReplayRun] = useState(0)
   const play = () => setPlayed(!still)
   return (
     <figure className={played ? 'figure viz is-playing' : 'figure viz'} tabIndex={0} onPointerEnter={play} onFocus={play}>
-      <div className="viz-stage">
+      {!still && (
+        <div className="viz-controls">
+          <button
+            className="viz-replay"
+            type="button"
+            aria-label="Replay animation"
+            title="Replay animation"
+            onClick={() => {
+              setPlayed(true)
+              setReplayRun((run) => run + 1)
+            }}
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M8 5.5a1 1 0 0 0-1.5.87v11.26a1 1 0 0 0 1.5.87l9.75-5.63a1 1 0 0 0 0-1.74L8 5.5Z" />
+            </svg>
+          </button>
+        </div>
+      )}
+      <div className="viz-stage" key={replayRun}>
         <PlayingContext.Provider value={played}>{children}</PlayingContext.Provider>
       </div>
       {caption && <figcaption>{caption}</figcaption>}
