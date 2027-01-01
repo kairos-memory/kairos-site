@@ -67,6 +67,46 @@ function RequestArrows({ sendAt, returnAt }: { sendAt: number; returnAt: number 
   )
 }
 
+function RequestFlow({ forwardAt = 0.75, answerAt }: { forwardAt?: number; answerAt: number }) {
+  return (
+    <div className="v-request-flow" role="img" aria-label="Mark sends a query to the Claude app. Claude forwards it to the LLM. The LLM generates an answer and Claude returns it to Mark.">
+      <div className="v-request-node t-blue">
+        <svg viewBox="0 0 32 32" aria-hidden="true">
+          <circle cx="16" cy="10" r="5" />
+          <path d="M6 27v-2a10 7 0 0 1 20 0v2Z" />
+        </svg>
+        Mark
+      </div>
+      <RequestArrows sendAt={0} returnAt={answerAt + 0.75} />
+      <div className="v-request-node">
+        <img src={claudeLogo} alt="" />
+        Claude
+      </div>
+      <RequestArrows sendAt={forwardAt} returnAt={answerAt} />
+      <div className="v-request-node t-green">
+        <svg viewBox="0 0 32 32" aria-hidden="true">
+          <path d="M16 7a4 4 0 0 0-8 0 5 5 0 0 0-3 8 6 6 0 0 0 2 10 4.5 4.5 0 0 0 9 0V7Z" />
+          <path d="M8 7q0 3 3 4M5 15q2 2 5 1m-3 9q0-4 4-4M16 14q-3 0-3-3" />
+          <path d="M16 8h5l2-3M16 16h9M16 24h5l2 3" />
+          <circle cx="24" cy="4" r="2" />
+          <circle cx="27" cy="16" r="2" />
+          <circle cx="24" cy="28" r="2" />
+        </svg>
+        LLM
+      </div>
+    </div>
+  )
+}
+
+function ZoomIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="10" cy="10" r="7" />
+      <path d="m15 15 6 6M7 10h6m-3-3v6" />
+    </svg>
+  )
+}
+
 export function AgentRequestScene({ withHistory = false }: { withHistory?: boolean }) {
   const answerAt = withHistory ? 2.85 : 1.6
   const question = withHistory
@@ -75,39 +115,11 @@ export function AgentRequestScene({ withHistory = false }: { withHistory?: boole
   return (
     <div className="v-request">
       <div className="v-bubble t-blue">{question}</div>
-      <div className="v-request-flow" role="img" aria-label="Mark sends a query to the Claude app. Claude forwards it to the LLM. The LLM generates an answer and Claude returns it to Mark.">
-        <div className="v-request-node t-blue">
-          <svg viewBox="0 0 32 32" aria-hidden="true">
-            <circle cx="16" cy="10" r="5" />
-            <path d="M6 27v-2a10 7 0 0 1 20 0v2Z" />
-          </svg>
-          Mark
-        </div>
-        <RequestArrows sendAt={0} returnAt={answerAt + 0.75} />
-        <div className="v-request-node">
-          <img src={claudeLogo} alt="" />
-          Claude
-        </div>
-        <RequestArrows sendAt={0.75} returnAt={answerAt} />
-        <div className="v-request-node t-green">
-          <svg viewBox="0 0 32 32" aria-hidden="true">
-            <path d="M16 7a4 4 0 0 0-8 0 5 5 0 0 0-3 8 6 6 0 0 0 2 10 4.5 4.5 0 0 0 9 0V7Z" />
-            <path d="M8 7q0 3 3 4M5 15q2 2 5 1m-3 9q0-4 4-4M16 14q-3 0-3-3" />
-            <path d="M16 8h5l2-3M16 16h9M16 24h5l2 3" />
-            <circle cx="24" cy="4" r="2" />
-            <circle cx="27" cy="16" r="2" />
-            <circle cx="24" cy="28" r="2" />
-          </svg>
-          LLM
-        </div>
-      </div>
+      <RequestFlow answerAt={answerAt} />
       {withHistory && (
-        <div className="v-context-window t-green" style={at(1.25)}>
+        <div className="v-context-window t-green v-context-zoom" style={at(1.25)}>
           <strong>
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <circle cx="10" cy="10" r="7" />
-              <path d="m15 15 6 6M7 10h6m-3-3v6" />
-            </svg>
+            <ZoomIcon />
             LLM context window
           </strong>
           <div className="v-context-history v-fade" style={at(1.6)}>
@@ -130,7 +142,111 @@ export function AgentRequestScene({ withHistory = false }: { withHistory?: boole
   )
 }
 
+const turns = [
+  { question: 'Which two cards should we test?', answer: 'Visa and Mastercard.' },
+  { question: 'Which should we test first?', answer: 'Start with Visa.' },
+  { question: 'And after that?', answer: 'Test Mastercard.' },
+]
+
+export function PersistentMemoryScene() {
+  return (
+    <div className="v-request v-conversation">
+      <div className="v-store t-pink">
+        <strong>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <ellipse cx="12" cy="5" rx="9" ry="3.5" />
+            <path d="M3 5v14a9 3.5 0 0 0 18 0V5M3 12a9 3.5 0 0 0 18 0" />
+          </svg>
+          Memory database
+        </strong>
+        <div className="v-store-links">
+          <div style={at(3)}>Save turn</div>
+          <div style={at(0.75)}>Load history</div>
+        </div>
+      </div>
+      <RequestFlow forwardAt={1.5} answerAt={2.25} />
+    </div>
+  )
+}
+
+export function FullContextScene() {
+  const interval = 3.4
+  return (
+    <div className="v-request v-conversation v-multi-turn" style={{ '--turn': `${interval}s` } as CSSProperties}>
+      <RequestFlow forwardAt={1.1} answerAt={1.9} />
+      <div className="v-turn-headings">
+        <strong>Chat with Claude</strong>
+        <strong>What the LLM receives</strong>
+      </div>
+      {turns.map(({ question, answer }, i) => {
+        const start = i * interval
+        return (
+          <div className="v-turn" key={question}>
+            <div className="v-turn-question v-rise" style={at(start)}>
+              <b>Mark</b>
+              <div className="v-bubble t-blue">{question}</div>
+            </div>
+            <div className="v-turn-context t-green v-fade" style={at(start + 1.35)}>
+              <div className="v-turn-count">
+                <span>LLM context window</span>
+                {i === 0 ? '1 message' : `${2 * i + 1} messages`}
+              </div>
+              {turns.slice(0, i).map((previous) => (
+                <div key={previous.question} className="v-turn-history">
+                  <div className="v-context-message"><b>Mark</b> {previous.question}</div>
+                  <div className="v-context-message"><b>Claude</b> {previous.answer}</div>
+                </div>
+              ))}
+              <div className="v-context-message t-blue"><b>Mark</b> {question}</div>
+            </div>
+            <div className="v-turn-answer v-rise" style={at(start + 2.65)}>
+              <b><img src={claudeLogo} alt="" /> Claude</b>
+              <div className="v-bubble t-green">{answer}</div>
+            </div>
+          </div>
+        )
+      })}
+    </div>
+  )
+}
+
 /* ---------- Graph ---------- */
+
+export function RelationshipScene({ mode }: { mode: 'basic' | 'temporal' | 'bitemporal' }) {
+  return (
+    <div className="v-relationship">
+      <div className="v-relation-graph" role="img" aria-label="Alice works at Shopify">
+        <span className="v-entity t-blue">Alice</span>
+        <div className={mode === 'basic' ? 'v-relation-edge' : 'v-relation-edge is-selected'}>WORKS_AT</div>
+        <span className="v-entity t-green">Shopify</span>
+      </div>
+      {mode !== 'basic' && (
+        <div className="v-relation-detail t-yellow v-context-zoom" style={at(0)}>
+          <div className="v-relation-heading">
+            <strong><ZoomIcon />WORKS_AT</strong>
+            <span>Fact · no longer current</span>
+          </div>
+          <h4>Fact</h4>
+          <p>Alice works at Shopify.</p>
+          <h4>Event time</h4>
+          <dl>
+            <div><dt>valid_at</dt><dd>Sep 14, 2024</dd></div>
+            <div><dt>invalid_at</dt><dd>May 13, 2025</dd></div>
+          </dl>
+          {mode === 'bitemporal' && (
+            <>
+              <h4>System time</h4>
+              <dl>
+                <div><dt>created_at</dt><dd>Sep 15, 2024</dd></div>
+                <div><dt>expired_at</dt><dd>May 14, 2025</dd></div>
+              </dl>
+            </>
+          )}
+        </div>
+      )}
+    </div>
+  )
+}
 
 export interface GNode {
   id: string
@@ -312,7 +428,7 @@ function Typed({ text, start, ...props }: { text: string; start: number } & Reac
   )
 }
 
-/* ---------- Vector search failures ---------- */
+/* ---------- Vector embeddings and search ---------- */
 
 /** The three axes of an embedding plot, as the screen offset of each one's tip from the origin. */
 const AXES = { left: [-130, 65], right: [130, 65], up: [0, -118] } as const
@@ -363,6 +479,50 @@ function EmbeddingPlot({ x, y }: { x: number; y: number }) {
         )
       })}
     </g>
+  )
+}
+
+// Illustrative three-dimensional embeddings, projected along the same axes as the plot.
+const embeddings = [
+  { message: 'Ivy works at Google.', vector: [0.78, 0.12, 0.92], tone: 'blue' },
+  { message: 'Google employs Ivy.', vector: [0.63, 0.18, 0.72], tone: 'blue' },
+  { message: 'Bob lives in Vancouver.', vector: [0.11, 0.82, 0.54], tone: 'yellow' },
+] as const
+
+export function VectorMemoryScene() {
+  return (
+    <div className="v-embeddings">
+      <div>
+        <strong>Message → Vector embedding</strong>
+        {embeddings.map(({ message, vector, tone }, i) => (
+          <div className={`v-embedding-row t-${tone}`} key={message}>
+            <b>{i + 1}</b>
+            <div>
+              {message}
+              <div className="v-embedding-values v-fade" style={at(i * 1.1)}>
+                [{vector.join(', ')}]
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+      <div>
+        <strong>Stored vectors</strong>
+        <svg className="v-svg" viewBox="0 0 310 280" role="img" aria-label="The first two messages about Ivy’s job are close together. The third, about Bob’s location, is farther away.">
+          <EmbeddingPlot x={155} y={134} />
+          {embeddings.map(({ message, vector: [left, right, up], tone }, i) => {
+            const x = 155 + left * AXES.left[0] + right * AXES.right[0]
+            const y = 134 + left * AXES.left[1] + right * AXES.right[1] + up * AXES.up[1]
+            return (
+              <g key={message} className={`v-pop t-${tone}`} style={at(i * 1.1 + 0.5)}>
+                <circle cx={x} cy={y} r={11} className="v-shape" />
+                <text x={x} y={y + 4.5} textAnchor="middle" className="v-text v-small">{i + 1}</text>
+              </g>
+            )
+          })}
+        </svg>
+      </div>
+    </div>
   )
 }
 
@@ -436,64 +596,150 @@ export function FailureScene() {
   )
 }
 
-/* ---------- The same two questions, answered by a graph ---------- */
+/* ---------- Multi-hop retrieval ---------- */
 
-/**
- * FailureScene's two examples again, each on the same small graph. Left first: the new fact is typed, reaches Ivy's
- * node, and strikes out the job it contradicts. Then the right: the question is typed, and the edges from Ivy to Bob to
- * Vancouver are followed to the answer.
- */
-export function GraphAnswersScene() {
-  const newFact = '“Ivy retired from her job”'
-  const question = '“Where does Ivy’s manager live?”'
-  const struck = typedEnd(newFact, 0.15) + 0.4
-  const right = struck + 1.2
-  const hop = typedEnd(question, right + 0.15) + 0.3
-  const graph = (id: string, x: number, quiet: string[]): GNode[] =>
-    (
-      [
-        { id: 'ivy', label: 'Ivy', x: 62, y: 104, tone: 'blue' },
-        { id: 'google', label: 'Google', x: 262, y: 104, tone: 'green' },
-        { id: 'bob', label: 'Bob', x: 62, y: 204, tone: 'purple' },
-        { id: 'vancouver', label: 'Vancouver', x: 254, y: 204, tone: 'yellow' },
-      ] as const
-    ).map((n) => ({ ...n, id: `${id}-${n.id}`, x: x + n.x, quiet: quiet.includes(n.id) }))
+const hops = [
+  {
+    instruction: 'The first search looks for facts related to the user’s question.',
+    input: 'Where does Ivy’s manager live?',
+    result: 'Ivy reports to Bob.',
+    tone: 'blue',
+  },
+  {
+    instruction: 'The LLM identifies Ivy’s manager, but his location is still missing.',
+    input: '“Ivy reports to Bob.” Who is Ivy’s manager?',
+    result: 'Bob',
+    tone: 'purple',
+  },
+  {
+    instruction: 'The LLM uses the manager’s name to generate a follow-up question.',
+    input: 'Rewrite “Where does Ivy’s manager live?” using the name Bob.',
+    result: 'Where does Bob live?',
+    tone: 'purple',
+  },
+  {
+    instruction: 'The follow-up question guides the next search. If the answer is still incomplete, steps 2 to 4 repeat.',
+    input: 'Where does Bob live?',
+    result: 'Bob lives in Vancouver.',
+    tone: 'yellow',
+  },
+  {
+    instruction: 'The LLM now knows who Ivy’s manager is and where he lives, so the loop stops.',
+    input: 'Where does Ivy’s manager live?',
+    result: 'Ivy’s manager lives in Vancouver.',
+    tone: 'green',
+  },
+]
+
+export function MultiHopScene() {
+  const [step, setStep] = useState(0)
+  const searches = [
+    { queryX: 99, queryY: 120, x: 65, y: 78, fact: hops[0] },
+    { queryX: 207, queryY: 100, x: 245, y: 137, fact: hops[3] },
+  ]
   return (
-    <GraphScene
-      stillNodes
-      height={310}
-      stampOffset={23}
-      nodes={[...graph('l', 0, ['bob', 'vancouver']), ...graph('r', 320, ['google'])]}
-      edges={[
-        { from: 'l-ivy', to: 'l-google', label: 'WORKS_AT', at: 0, invalidAt: struck, stamps: [{ text: 'invalidated', at: struck + 0.4, tone: 'pink' }] },
-        { from: 'l-ivy', to: 'l-bob', label: 'REPORTS_TO', at: 0, quiet: true },
-        { from: 'l-bob', to: 'l-vancouver', label: 'LIVES_IN', at: 0, quiet: true },
-        { from: 'r-ivy', to: 'r-google', label: 'WORKS_AT', at: 0, quiet: true },
-        { from: 'r-ivy', to: 'r-bob', label: 'REPORTS_TO', at: hop },
-        { from: 'r-bob', to: 'r-vancouver', label: 'LIVES_IN', at: hop + 0.8 },
-      ]}
-    >
-      <line x1={320} y1={20} x2={320} y2={294} className="v-rule" />
-      {[
-        { x: 0, title: 'TEMPORAL REASONING', text: newFact, textX: 64, start: 0, note: 'the old fact is found and invalidated', tone: 'pink', noteAt: struck + 0.6 },
-        { x: 320, title: 'RELATIONAL REASONING', text: question, textX: 46, start: right, note: 'two edges to the answer · Vancouver', tone: 'green', noteAt: hop + 1.6 },
-      ].map((p) => (
-        <g key={p.title}>
-          <text x={p.x + 20} y={30} className="v-label v-heading">
-            {p.title}
-          </text>
-          <line x1={p.x + 62} y1={60} x2={p.x + 62} y2={86} pathLength={1} className="v-edge v-draw" style={at(p.start + 0.2)} />
-          <g className="v-pop" style={at(p.start)}>
-            <rect x={p.x + 56} y={48} width={12} height={12} rx={3} className="v-query" />
-            <rect x={p.x + p.textX} y={255} width={12} height={12} rx={3} className="v-query" />
-          </g>
-          <Typed text={p.text} start={p.start + 0.15} x={p.x + p.textX + 20} y={266} className="v-text v-small v-query-text" />
-          <text x={p.x + 160} y={290} textAnchor="middle" className={`v-label t-${p.tone} v-stamp v-fade`} style={at(p.noteAt)}>
-            {p.note}
-          </text>
-        </g>
-      ))}
-    </GraphScene>
+    <div className="v-hops">
+      <div className="v-hop-controls" role="group" aria-label="Multi-hop retrieval steps">
+        <button type="button" aria-label="Previous step" disabled={step === 0} onClick={() => setStep(step - 1)}>
+          ← <span>Previous</span>
+        </button>
+        {hops.map(({ instruction }, i) => (
+          <button
+            type="button"
+            key={instruction}
+            aria-label={`Step ${i + 1}`}
+            aria-current={step === i ? 'step' : undefined}
+            onClick={() => setStep(i)}
+          >
+            {i + 1}
+          </button>
+        ))}
+        <button type="button" aria-label="Next step" disabled={step === hops.length - 1} onClick={() => setStep(step + 1)}>
+          <span>Next</span> →
+        </button>
+      </div>
+      <div className="v-hop-body">
+        <div className="v-hop-steps" aria-live="polite" aria-atomic="true">
+          {hops.map(({ instruction, input, result, tone }, i) => (
+            <div key={instruction} className={`t-${tone}`} aria-hidden={step !== i}>
+              <div className="v-fact-meta">Step {i + 1} of {hops.length}</div>
+              <strong>{instruction}</strong>
+              <div className="v-hop-input">{input}</div>
+              <div aria-hidden="true">↓</div>
+              <div className="v-hop-result">{result}</div>
+            </div>
+          ))}
+        </div>
+        <div className="v-hop-plot">
+          <div className="v-fact-meta">Vector store</div>
+          <svg viewBox="0 0 310 280" className="v-svg" role="img" aria-label={step < 3 ? hops[0].result : hops[0].result + ' ' + hops[3].result}>
+            <EmbeddingPlot x={155} y={134} />
+            {searches.map(({ queryX, queryY, x, y, fact }, i) => (
+              <g key={fact.result} className={`t-${fact.tone}`}>
+                {(i === 0 || step >= 2) && <rect x={queryX - 6} y={queryY - 6} width={12} height={12} rx={3} className="v-query" />}
+                {(i === 0 || step >= 3) && (
+                  <>
+                    <line x1={queryX} y1={queryY} x2={x} y2={y} className="v-edge" />
+                    <circle cx={x} cy={y} r={7} className="v-shape" />
+                    <text x={i === 0 ? 5 : 305} y={i === 0 ? y - 16 : y + 25} textAnchor={i === 0 ? 'start' : 'end'} className="v-text v-small v-halo">
+                      {i === 0 && step === 1 ? <>Ivy reports to <tspan fontWeight="700">Bob</tspan>.</> : fact.result}
+                    </text>
+                  </>
+                )}
+              </g>
+            ))}
+          </svg>
+          <div className="v-hop-key"><span>Query</span><span>Retrieved fact</span></div>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+/* ---------- Temporal and relational reasoning ---------- */
+
+export function TemporalReasoningScene() {
+  const retirement = 'Jun 1, 2025'
+  return (
+    <div className="v-reasoning">
+      <div className="v-fact-meta">Temporal reasoning</div>
+      Ivy retires from Google on {retirement}.
+      <div className="v-reasoning-graph" role="img" aria-label={`Ivy retires from Google on ${retirement}. The new RETIRED_FROM fact ends the validity of WORKS_AT on the same date.`}>
+        <span className="v-entity t-blue">Ivy</span>
+        <div className="v-employment">
+          <div className="v-relation-edge t-pink">
+            <span>
+              WORKS_AT
+              <svg viewBox="0 0 100 4" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M0 2H100" pathLength={1} className="v-strike v-draw" style={at(2)} />
+              </svg>
+            </span>
+            <div className="v-employment-date v-fade" style={at(2.6)}>invalid_at<br />{retirement}</div>
+          </div>
+          <div className="v-relation-edge t-green v-fade" style={at(0.8)}>
+            RETIRED_FROM
+            <div className="v-employment-date">valid_at<br />{retirement}</div>
+          </div>
+        </div>
+        <span className="v-entity t-yellow">Google</span>
+      </div>
+    </div>
+  )
+}
+
+export function RelationalReasoningScene() {
+  return (
+    <div className="v-reasoning">
+      <div className="v-fact-meta">Relational reasoning</div>
+      Where does Ivy’s manager live?
+      <div className="v-reasoning-graph v-manager" role="img" aria-label="Ivy reports to Bob, who lives in Vancouver.">
+        <span className="v-entity t-blue">Ivy</span>
+        <div className="v-relation-edge v-fade" style={at(0.6)}>REPORTS_TO</div>
+        <span className="v-entity t-purple v-pop" style={at(1.2)}>Bob</span>
+        <div className="v-relation-edge v-fade" style={at(1.8)}>LIVES_IN</div>
+        <span className="v-entity t-green v-pop" style={at(2.4)}>Vancouver</span>
+      </div>
+    </div>
   )
 }
 
@@ -913,159 +1159,77 @@ export function TableScene({
   )
 }
 
-/* ---------- Memory flow: what one session saves to a memory database, and what the next gets back ---------- */
+/* ---------- Original messages with validity windows ---------- */
 
-/**
- * Two sessions of the pipeline, one above the other, with a memory database between them: the first session's context
- * is extracted into it, and the second session's context is retrieved from it.
- */
-export function MemoryFlowScene({
-  extract,
-  retrieve,
-  before,
-  after,
-}: {
-  /** What is extracted from the first session, and retrieved for the second. */
-  extract: string
-  retrieve: string
-  /** The first and second sessions' context. */
-  before: string
-  after: string
-}) {
-  const boxW = 120
-  const chip = (text: string) => text.length * 6.6 + 24
-  const userX = 106
-  const appX = userX + boxW + 70
-  const llmX = appX + boxW + Math.max(chip(before), chip(after)) + 50
-  const width = llmX + boxW + 20
-  const midX = (appX + boxW + llmX) / 2
-  const rowY = [52, 282]
-  const dbTop = 146
-  const dbH = 46
-  const columns = [
-    { x: userX, name: 'end user', tone: 'blue' },
-    { x: appX, name: 'chatbot', tone: 'purple' },
-    { x: llmX, name: 'LLM', tone: 'green' },
-  ]
-  return (
-    <svg viewBox={`0 0 ${width} 312`} className="v-svg" role="img">
-      <path d={`M${midX} ${rowY[0] + 12} L${midX} ${rowY[1] - 12}`} className="v-link" />
-      <text x={midX + 12} y={(rowY[0] + dbTop) / 2 + 8} className="v-label v-stamp">
-        extract ({extract})
-      </text>
-      <text x={midX + 12} y={(dbTop + dbH + rowY[1]) / 2 + 2} className="v-label v-stamp">
-        retrieve ({retrieve})
-      </text>
-      <g className="t-pink">
-        <rect x={midX - 100} y={dbTop} width={200} height={dbH} rx={8} className="v-shape" />
-        <text x={midX} y={dbTop + 27} textAnchor="middle" className="v-label">
-          memory database
-        </text>
-      </g>
-      {rowY.map((y, i) => {
-        const context = i === 0 ? before : after
-        const w = chip(context)
-        return (
-          <g key={y}>
-            <text x={20} y={y + 4} className="v-label v-stamp">
-              session {i + 1}
-            </text>
-            <path d={`M${userX + boxW} ${y} L${appX} ${y} M${appX + boxW} ${y} L${llmX} ${y}`} className="v-link" />
-            {columns.map((c) => (
-              <g key={c.name} className={`t-${c.tone}`}>
-                <rect x={c.x} y={y - 18} width={boxW} height={36} rx={6} className="v-shape" />
-                <text x={c.x + boxW / 2} y={y + 4} textAnchor="middle" className="v-label">
-                  {c.name}
-                </text>
-              </g>
-            ))}
-            <g className="t-yellow">
-              <rect x={midX - w / 2} y={y - 12} width={w} height={24} rx={12} className="v-shape" />
-              <text x={midX} y={y + 4} textAnchor="middle" className="v-label">
-                {context}
-              </text>
-            </g>
-          </g>
-        )
-      })}
-    </svg>
-  )
-}
-
-/* ---------- Facts with validity windows: an episode stored as a fact, and an older fact it invalidates ---------- */
-
-interface StoredFact {
+interface DatedMessage {
   text: string
-  validAt: string
-  invalidAt?: string
+  date: string
 }
 
-/**
- * An episode on the left, stored as a fact with the date it became true. With `similar`, the new fact pulls out a
- * similar older fact, finds that it contradicts it, and marks the older fact invalid from the new one's date.
- */
-export function FactScene({
-  episode,
-  fact,
-  similar,
-}: {
-  episode: { title: string; text: string }
-  fact: StoredFact
-  similar?: StoredFact
-}) {
-  const factX = 430
-  const factW = 310
-  const box = (f: StoredFact, y: number, tone: Tone, d: number, invalid?: string) => (
-    <g className={`t-${tone} v-fade`} style={at(d)}>
-      <rect x={factX} y={y} width={factW} height={invalid ? 86 : 64} rx={8} className="v-shape" />
-      <text x={factX + 16} y={y + 26} className="v-label">
-        {f.text}
-      </text>
-      <text x={factX + 16} y={y + 48} className="v-label v-stamp">
-        valid_at · {f.validAt}
-      </text>
-      {invalid && (
-        <>
-          <line x1={factX + 12} y1={y + 22} x2={factX + 16 + f.text.length * 6.6} y2={y + 22} pathLength={1} className="v-strike v-draw" style={at(d + 1.2)} />
-          <g className="t-pink v-pop" style={at(d + 1.2)}>
-            <text x={factX + 16} y={y + 70} className="v-label v-stamp">
-              invalid_at · {invalid}
-            </text>
-          </g>
-        </>
-      )}
-    </g>
-  )
+export function FactScene({ message }: { message: DatedMessage }) {
   return (
-    <svg viewBox={`0 0 760 ${similar ? 282 : 104}`} className="v-svg" role="img">
-      <g className="t-blue">
-        <rect x={20} y={20} width={300} height={64} rx={8} className="v-shape" />
-        <text x={36} y={44} className="v-label v-stamp">
-          {episode.title}
-        </text>
-        <text x={36} y={68} className="v-label">
-          {episode.text}
-        </text>
-      </g>
-      <line x1={320} y1={52} x2={factX} y2={52} pathLength={1} className="v-link v-draw" style={at(0.2)} />
-      <text x={(320 + factX) / 2} y={44} textAnchor="middle" className="v-label v-stamp">
-        stored as
-      </text>
-      {box(fact, 20, 'green', 0.6)}
-      {similar && (
-        <>
-          <line x1={factX + factW / 2} y1={84} x2={factX + factW / 2} y2={176} pathLength={1} className="v-link v-draw" style={at(1.2)} />
-          <text x={factX + factW / 2 + 12} y={134} className="v-label v-stamp">
-            find similar facts
-          </text>
-          <g className="t-pink v-fade" style={at(2.2)}>
-            <text x={factX - 16} y={214} textAnchor="end" className="v-label v-stamp">
-              contradicts the new fact? yes
-            </text>
+    <div className="v-facts">
+      <div className="v-fact-record t-green">
+        <div className="v-fact-meta">Stored message</div>
+        <b>Alice:</b> “{message.text}”
+        <div className="v-fact-date">
+          <span>valid_at</span> {message.date}
+        </div>
+      </div>
+    </div>
+  )
+}
+
+export function ContradictionScene({ earlier, incoming }: { earlier: DatedMessage; incoming: DatedMessage }) {
+  const matchAt = 1.85
+  const contradictionAt = matchAt + 1.4
+  return (
+    <div className="v-facts">
+      <div className="v-fact-search">
+        <svg className="v-svg" viewBox="0 0 310 280" role="img" aria-label="The new message, point 2, is close to the earlier message, point 1, in vector space.">
+          <EmbeddingPlot x={155} y={134} />
+          <circle cx={112} cy={106} r={58} className="v-similarity-search t-blue" style={at(1)} />
+          <line x1={112} y1={106} x2={74} y2={78} pathLength={1} className="v-edge v-draw" style={at(matchAt)} />
+          <g className="t-blue v-fade" style={at(matchAt + 0.45)}>
+            <circle cx={74} cy={78} r={16} fill="none" stroke="var(--stroke)" strokeWidth={1.5} />
+            <text x={93} y={54} textAnchor="middle" className="v-text v-small v-halo">Similarity match</text>
           </g>
-          {box(similar, 176, 'grey', 1.6, similar.invalidAt)}
-        </>
-      )}
-    </svg>
+          <g className="t-pink">
+            <circle cx={74} cy={78} r={12} className="v-shape" />
+            <text x={74} y={83} textAnchor="middle" className="v-text v-small">1</text>
+          </g>
+          <g className="t-blue v-pop" style={at(0.6)}>
+            <circle cx={112} cy={106} r={12} className="v-shape" />
+            <text x={112} y={111} textAnchor="middle" className="v-text v-small">2</text>
+          </g>
+        </svg>
+        <div className="v-fact-messages">
+          <div className="v-fact-record t-pink">
+            <div className="v-embedding-row v-fact-meta">
+              <b>1</b> Earlier message
+              <svg className="v-fact-cross v-fade" style={at(contradictionAt)} viewBox="0 0 24 24" role="img" aria-label="Contradicted by message 2">
+                <path d="M5 5l14 14M19 5L5 19" />
+              </svg>
+            </div>
+            <strong>Alice:</strong> “{earlier.text}”
+            <div className="v-fact-date t-green">
+              <span>valid_at</span> {earlier.date}
+            </div>
+            <div className="v-fact-date v-rise" style={at(contradictionAt + 0.75)}>
+              <span>invalid_at</span> {incoming.date}
+            </div>
+          </div>
+          <div className="v-fact-record t-blue v-fade" style={at(0)}>
+            <div className="v-embedding-row v-fact-meta">
+              <b>2</b> New message
+            </div>
+            <strong>Alice:</strong> “{incoming.text}”
+            <div className="v-fact-date t-green">
+              <span>valid_at</span> {incoming.date}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
   )
 }
