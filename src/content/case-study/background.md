@@ -1,4 +1,4 @@
-Consider the following scenario:
+Throughout this case study, we'll follow a team of engineers to illustrate how AI memory works and the challenges of managing it as knowledge evolves.
 
 Mark, Ivy, and Alex are a team of engineers building an e-commerce application, each using their own AI coding agents. Their project knowledge is scattered across individual agent conversations, meeting notes, Linear issues, and their GitHub repository.
 
@@ -26,6 +26,6 @@ The answer lies in the LLM’s **context window**. Behind the scenes, Claude pas
 
 If LLMs rely on the context window to recall information, then every memory system ultimately boils down to the same question:
 
-**What do we put in the context window?**
+> What do we put in the context window?
 
 To illustrate this, let’s walk through the design of an agentic memory system.

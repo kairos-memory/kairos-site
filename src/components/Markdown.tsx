@@ -28,6 +28,7 @@ type ListNode = { type: 'list'; ordered: boolean; items: ListItem[] }
 type Node =
   | { type: 'heading'; level: 3 | 4; text: string }
   | { type: 'paragraph'; text: string }
+  | { type: 'quote'; text: string }
   | { type: 'code'; text: string }
   | { type: 'tabs'; tabs: CodeTab[] }
   | { type: 'visual'; label: string }
@@ -76,7 +77,7 @@ const cellsOf = (line: string) =>
 
 /** A line that starts a block of its own, so it ends a paragraph. */
 const startsBlock = (trimmed: string) =>
-  /^(#{3,4}\s|```|---$)/.test(trimmed) || VISUAL.test(trimmed) || ENDPOINT.test(trimmed) || TABLE_ROW.test(trimmed)
+  /^(#{3,4}\s|```|---$|>\s)/.test(trimmed) || VISUAL.test(trimmed) || ENDPOINT.test(trimmed) || TABLE_ROW.test(trimmed)
 
 const indentOf = (line: string) => line.length - line.trimStart().length
 
@@ -130,6 +131,12 @@ export function parseMarkdown(source: string): Node[] {
     const trimmed = line.trim()
     if (!trimmed) {
       i++
+    } else if (/^>\s/.test(trimmed)) {
+      const text: string[] = []
+      while (i < lines.length && /^>\s/.test(lines[i].trim())) {
+        text.push(lines[i++].trim().slice(1).trimStart())
+      }
+      nodes.push({ type: 'quote', text: text.join(' ') })
     } else if (LABELLED_FENCE.test(trimmed)) {
       const tabs: CodeTab[] = []
       let keyword = ''
@@ -264,6 +271,12 @@ function render(node: Node, key: number): ReactNode {
         <h4 key={key} className="md-h4">
           <Inline text={node.text} />
         </h4>
+      )
+    case 'quote':
+      return (
+        <blockquote key={key} className="md-quote">
+          <Inline text={node.text} />
+        </blockquote>
       )
     case 'paragraph':
       return (

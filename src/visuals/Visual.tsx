@@ -11,6 +11,7 @@ import { BarsScene, ScatterScene } from './bench'
 import { DemoClip } from './DemoClip'
 
 import {
+  AgentRequestScene,
   ArchScene,
   ChatScene,
   ConfigScene,
@@ -48,52 +49,33 @@ const aliceShopify = (stamps: GEdge['stamps'] = []): { nodes: GNode[]; edges: GE
 export const SCENES: SceneEntry[] = [
   {
     match: 'the 3 people',
-    caption: 'Mark, Ivy and Alex each work with their own agent, and the project’s knowledge is split between them.',
+    caption: 'Mark, Ivy, and Alex share meeting notes, Linear issues, and GitHub pull requests, but each agent has its own private chat history.',
     render: () => <TeamScene />,
   },
   {
     match: 'common payment methods',
-    caption: 'The application passes Mark’s question to the LLM and returns its answer.',
-    render: () => (
-      <ChatScene
-        still
-        lines={[
-          { who: 'Mark', side: 'user', text: 'What are some common payment methods for an e-commerce application?', at: 0 },
-          { who: 'LLM', side: 'ai', text: 'Common options include credit cards, digital wallets and bank transfers.', at: 1.1 },
-        ]}
-      />
-    ),
+    caption: 'Mark asks Claude a question. The app sends it to the LLM, then displays the model’s response to Mark.',
+    render: () => <AgentRequestScene />,
   },
   {
     match: 'repeated over 2',
-    caption: 'Each request starts from nothing: the LLM keeps no memory between turns.',
+    caption: 'The LLM doesn’t retain Mark’s first message. On the second request, it sees only his question.',
     render: () => (
       <ChatScene
-        still
         lines={[
-          { who: 'Mark', side: 'user', text: 'Our application only accepts credit cards.', at: 0 },
-          { who: 'LLM', side: 'ai', text: 'OK.', at: 0.8 },
-          { divider: 'new request · no history', at: 1.5 },
-          { who: 'Mark', side: 'user', text: 'What payment methods do we support?', at: 2 },
-          { who: 'LLM', side: 'ai', text: 'I don’t know.', at: 2.8 },
+          { who: 'Mark · Request 1', side: 'user', text: 'Our application only accepts credit cards.', at: 0 },
+          { who: 'LLM', side: 'ai', text: 'Got it. Credit cards only.', at: 0.6 },
+          { divider: 'No chat history sent', at: 1.3 },
+          { who: 'Mark · Request 2', side: 'user', text: 'What payment methods do we support?', at: 2 },
+          { who: 'LLM', side: 'ai', text: 'I don’t know. Which methods have you enabled?', at: 2.6 },
         ]}
       />
     ),
   },
   {
     match: 'history appended',
-    caption: 'With the history sent along with each request, the LLM can answer.',
-    render: () => (
-      <ChatScene
-        still
-        lines={[
-          { who: 'Mark · history', side: 'user', text: 'Our application only accepts credit cards.', at: 0, ghost: true },
-          { who: 'LLM · history', side: 'ai', text: 'OK.', at: 0.4, ghost: true },
-          { who: 'Mark', side: 'user', text: 'What payment methods do we support?', at: 1 },
-          { who: 'LLM', side: 'ai', text: 'Your application only accepts credit cards.', at: 1.8 },
-        ]}
-      />
-    ),
+    caption: 'Claude sends the earlier exchange with Mark’s new question. The LLM can answer because the credit card requirement is in its context window.',
+    render: () => <AgentRequestScene withHistory />,
   },
   {
     match: 'full-context memory saving everything',
@@ -214,7 +196,7 @@ export const SCENES: SceneEntry[] = [
   },
   {
     match: 'screen recording',
-    caption: 'Mark, Ivy and Alex work in Claude Code, Codex and Gemini CLI, sharing one Kairos graph. When Alex switches the payment provider, Ivy’s agent knows what changed and when.',
+    caption: 'Three AI coding agents share memory through Kairos.',
     still: true,
     render: () => (
       <DemoClip
@@ -357,10 +339,29 @@ export const SCENES: SceneEntry[] = [
  */
 export function VisualFigure({ caption, still, children }: { caption?: string; still?: boolean; children: ReactNode }) {
   const [played, setPlayed] = useState(false)
+  const [replayRun, setReplayRun] = useState(0)
   const play = () => setPlayed(!still)
   return (
     <figure className={played ? 'figure viz is-playing' : 'figure viz'} tabIndex={0} onPointerEnter={play} onFocus={play}>
-      <div className="viz-stage">
+      {!still && (
+        <div className="viz-controls">
+          <button
+            className="viz-replay"
+            type="button"
+            aria-label="Replay animation"
+            title="Replay animation"
+            onClick={() => {
+              setPlayed(true)
+              setReplayRun((run) => run + 1)
+            }}
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M8 5.5a1 1 0 0 0-1.5.87v11.26a1 1 0 0 0 1.5.87l9.75-5.63a1 1 0 0 0 0-1.74L8 5.5Z" />
+            </svg>
+          </button>
+        </div>
+      )}
+      <div className="viz-stage" key={replayRun}>
         <PlayingContext.Provider value={played}>{children}</PlayingContext.Provider>
       </div>
       {caption && <figcaption>{caption}</figcaption>}

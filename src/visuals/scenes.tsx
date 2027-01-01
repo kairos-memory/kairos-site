@@ -6,6 +6,7 @@
 import type React from 'react'
 import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
+import claudeLogo from '../assets/claude-logo.svg'
 
 export type Tone = 'blue' | 'pink' | 'yellow' | 'green' | 'purple' | 'grey'
 
@@ -15,13 +16,10 @@ export const at = (seconds: number) => ({ '--d': `${seconds}s` }) as CSSProperti
 /* ---------- Chat ---------- */
 
 export type ChatLine =
-  | { who: string; side: 'user' | 'ai'; text: string; at: number; ghost?: boolean }
+  | { who: string; side: 'user' | 'ai'; text: string; at: number }
   | { divider: string; at: number }
 
-/**
- * A conversation, one bubble at a time, or all at once when `still`. Ghost bubbles are history sent along with the
- * request.
- */
+/** A conversation, one bubble at a time, or all at once when `still`. */
 export function ChatScene({
   lines,
   chip,
@@ -35,13 +33,13 @@ export function ChatScene({
     <div className="v-chat">
       {lines.map((line, i) =>
         'divider' in line ? (
-          <p key={i} className={still ? 'v-chat-divider' : 'v-chat-divider v-fade'} style={at(line.at)}>
+          <p key={i} className={`v-chat-divider t-pink${still ? '' : ' v-fade'}`} style={at(line.at)}>
             {line.divider}
           </p>
         ) : (
           <div
             key={i}
-            className={`v-bubble is-${line.side}${line.ghost ? ' is-ghost' : ''}${still ? '' : ' v-rise'}`}
+            className={`v-bubble is-${line.side}${still ? '' : ' v-rise'}`}
             style={at(line.at)}
           >
             <span className="v-bubble-who">{line.who}</span>
@@ -54,6 +52,80 @@ export function ChatScene({
           {chip.text}
         </p>
       )}
+    </div>
+  )
+}
+
+/* ---------- Request and response ---------- */
+
+function RequestArrows({ sendAt, returnAt }: { sendAt: number; returnAt: number }) {
+  return (
+    <div className="v-request-arrows">
+      <div className="t-blue" style={at(sendAt)} />
+      <div className="t-green" style={at(returnAt)} />
+    </div>
+  )
+}
+
+export function AgentRequestScene({ withHistory = false }: { withHistory?: boolean }) {
+  const answerAt = withHistory ? 2.85 : 1.6
+  const question = withHistory
+    ? 'What payment methods do we support?'
+    : 'What are some common payment methods for an e-commerce application?'
+  return (
+    <div className="v-request">
+      <div className="v-bubble t-blue">{question}</div>
+      <div className="v-request-flow" role="img" aria-label="Mark sends a query to the Claude app. Claude forwards it to the LLM. The LLM generates an answer and Claude returns it to Mark.">
+        <div className="v-request-node t-blue">
+          <svg viewBox="0 0 32 32" aria-hidden="true">
+            <circle cx="16" cy="10" r="5" />
+            <path d="M6 27v-2a10 7 0 0 1 20 0v2Z" />
+          </svg>
+          Mark
+        </div>
+        <RequestArrows sendAt={0} returnAt={answerAt + 0.75} />
+        <div className="v-request-node">
+          <img src={claudeLogo} alt="" />
+          Claude
+        </div>
+        <RequestArrows sendAt={0.75} returnAt={answerAt} />
+        <div className="v-request-node t-green">
+          <svg viewBox="0 0 32 32" aria-hidden="true">
+            <path d="M16 7a4 4 0 0 0-8 0 5 5 0 0 0-3 8 6 6 0 0 0 2 10 4.5 4.5 0 0 0 9 0V7Z" />
+            <path d="M8 7q0 3 3 4M5 15q2 2 5 1m-3 9q0-4 4-4M16 14q-3 0-3-3" />
+            <path d="M16 8h5l2-3M16 16h9M16 24h5l2 3" />
+            <circle cx="24" cy="4" r="2" />
+            <circle cx="27" cy="16" r="2" />
+            <circle cx="24" cy="28" r="2" />
+          </svg>
+          LLM
+        </div>
+      </div>
+      {withHistory && (
+        <div className="v-context-window t-green" style={at(1.25)}>
+          <strong>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="10" cy="10" r="7" />
+              <path d="m15 15 6 6M7 10h6m-3-3v6" />
+            </svg>
+            LLM context window
+          </strong>
+          <div className="v-context-history v-fade" style={at(1.6)}>
+            <span>Chat history</span>
+            <div className="v-context-message"><b>Mark</b> Our application only accepts credit cards.</div>
+            <div className="v-context-message"><b>LLM</b> Got it. Credit cards only.</div>
+          </div>
+          <div className="v-context-query t-blue v-fade" style={at(2.15)}>
+            <span>New request</span>
+            <div className="v-context-message"><b>Mark</b> {question}</div>
+          </div>
+        </div>
+      )}
+      <div className="v-bubble t-green v-rise" style={at(answerAt)}>
+        {withHistory
+          ? 'Your application only accepts credit cards.'
+          : 'Common options include credit cards, digital wallets and bank transfers.'}
+      </div>
     </div>
   )
 }
@@ -435,67 +507,86 @@ function dashes(x1: number, x2: number) {
   return out
 }
 
-/**
- * Three engineers, each with an agent, and project knowledge scattered among them. The people, agents and notes are
- * always drawn; the broken link between each pair of agents builds: its dashes run in from both ends, then the circle
- * closes around the gap as the cross fades in inside it.
- */
+/** Each agent has its own chat history. The documents below belong to all three engineers. */
 export function TeamScene() {
   const people = [
-    { name: 'Mark', x: 110, tone: 'blue' as Tone, scraps: ['chat history', 'meeting notes'] },
-    { name: 'Ivy', x: 320, tone: 'pink' as Tone, scraps: ['chat history', 'Linear issue'] },
-    { name: 'Alex', x: 530, tone: 'green' as Tone, scraps: ['chat history', 'GitHub PR'] },
+    { name: 'Mark', tone: 'blue' },
+    { name: 'Ivy', tone: 'pink' },
+    { name: 'Alex', tone: 'green' },
   ]
   const r = 11
   return (
-    <svg viewBox="0 0 640 280" className="v-svg" role="img">
-      {people.map((p) => (
-        <g key={p.name}>
-          <line x1={p.x} y1={72} x2={p.x} y2={132} className="v-link" />
-          <g className={`t-${p.tone}`}>
-            <circle cx={p.x} cy={50} r={22} className="v-shape" />
-            <text x={p.x} y={56} textAnchor="middle" className="v-text">
-              {p.name[0]}
-            </text>
-          </g>
-          <text x={p.x + 30} y={44} className="v-text v-small">
-            {p.name}
+    <svg
+      viewBox="0 0 540 274"
+      className="v-svg v-team"
+      role="img"
+      aria-label="Mark, Ivy and Alex each have an agent with a private chat history. They share meeting notes, Linear issues and GitHub pull requests."
+    >
+      {people.map((person, i) => (
+        <g key={person.name} className={`t-${person.tone}`} transform={`translate(${90 + i * 180} 0)`}>
+          <line y1={50} y2={124} className="v-link" />
+          <circle cy={31} r={19} className="v-shape" />
+          <text y={37} textAnchor="middle" className="v-text">
+            {person.name[0]}
           </text>
-          <g className={`t-${p.tone}`}>
-            <rect x={p.x - 38} y={132} width={76} height={34} rx={6} className="v-shape" />
-            <text x={p.x} y={154} textAnchor="middle" className="v-label">
-              agent
+          <text x={26} y={36} className="v-text v-small">
+            {person.name}
+          </text>
+          <rect x={-34} y={73} width={68} height={28} rx={5} className="v-shape" />
+          <text y={91} textAnchor="middle" className="v-label">
+            agent
+          </text>
+          <g className="t-grey">
+            <rect x={-63} y={124} width={126} height={26} rx={4} className="v-shape" />
+            <g className="v-link" transform="translate(-51 136)">
+              <rect width={9} height={7} rx={1.5} />
+              <path d="M1.5 0 V-2.5 a3 3 0 0 1 6 0 V0" />
+            </g>
+            <text x={9} y={141} textAnchor="middle" className="v-label">
+              chat history
             </text>
           </g>
-          {p.scraps.map((s, k) => (
-            <g key={s} className="t-grey">
-              <rect x={p.x - 62 + k * 18} y={196 + k * 34} width={s.length * 7 + 18} height={24} rx={4} className="v-shape" />
-              <text x={p.x - 53 + k * 18} y={212 + k * 34} className="v-label">
-                {s}
-              </text>
-            </g>
-          ))}
         </g>
       ))}
-      {[215, 425].map((x, i) => {
+      {[180, 360].map((x, i) => {
         const start = i * 0.5
-        const left = dashes(x - 60, x - r)
-        const right = dashes(x + 60, x + r)
+        const left = dashes(x - 51, x - r)
+        const right = dashes(x + 51, x + r)
         const step = 0.4 / left.length
         return (
           <g key={x}>
             {[left, right].map((side, s) =>
               side.map(([a, b], k) => (
-                <line key={`${s}-${k}`} x1={a} y1={149} x2={b} y2={149} className="v-dash v-fade" style={at(start + k * step)} />
+                <line key={`${s}-${k}`} x1={a} y1={87} x2={b} y2={87} className="v-dash v-fade" style={at(start + k * step)} />
               )),
             )}
-            <circle cx={x} cy={149} r={r} pathLength={1} className="v-cross v-draw" style={at(start + 0.45)} />
-            <text x={x} y={153} textAnchor="middle" className="v-label t-pink v-stamp v-fade" style={at(start + 0.55)}>
+            <circle cx={x} cy={87} r={r} pathLength={1} className="v-cross v-draw" style={at(start + 0.45)} />
+            <text x={x} y={91} textAnchor="middle" className="v-label t-pink v-stamp v-fade" style={at(start + 0.55)}>
               ✕
             </text>
           </g>
         )
       })}
+      <line x1={27} x2={513} y1={174} y2={174} stroke="var(--muted)" strokeWidth={2} strokeLinecap="round" strokeDasharray="0 6" />
+      <g className="t-grey">
+        <rect x={51} y={204} width={438} height={58} rx={8} fill="var(--code-bg)" stroke="var(--hair)" />
+        {people.map((person, i) => (
+          <g key={person.name} className={`t-${person.tone}`} transform={`translate(${244 + i * 26} 204)`}>
+            <circle r={11} className="v-shape" />
+            <text y={4} textAnchor="middle" className="v-label">
+              {person.name[0]}
+            </text>
+          </g>
+        ))}
+        {['meeting notes', 'Linear issues', 'GitHub PRs'].map((label, i) => (
+          <g key={label} transform={`translate(${130 + i * 140} 224)`}>
+            <rect x={-62} width={124} height={26} rx={4} fill="var(--paper)" stroke="var(--stroke)" />
+            <text y={17} textAnchor="middle" className="v-label">
+              {label}
+            </text>
+          </g>
+        ))}
+      </g>
     </svg>
   )
 }
