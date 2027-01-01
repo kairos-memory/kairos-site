@@ -2,19 +2,23 @@
 
 Let’s start with the simplest possible approach: **full-context memory**. Like the name suggests, this approach passes the entire conversation history to the LLM on every turn:
 
-<visual: full-context memory saving everything and retrieving everything>
+<visual: full-context memory across three turns>
 
-Full-context memory works best when the history fits comfortably within the context window and complete historical context is important. Its simplicity makes it a reasonable first default.
+Full-context memory works best when the history fits comfortably within the context window and the task benefits from access to the entire history. Its simplicity makes it a reasonable default.
 
 However, full-context memory has significant limitations:
 
-- Every request contains the full conversation history, so token costs and latency scale poorly.
-- Filling the context window with noise reduces the model’s ability to identify relevant details, causing response quality to suffer.
-- The context window is finite, so an unbounded conversation history will eventually outgrow it.
+- **Cost and latency:** Each request includes the entire conversation history, so token costs and latency scale poorly.
+- **Context rot:** Filling the context window with noise reduces the model’s ability to identify relevant details, causing response quality to deteriorate.
+- **Context limits:** The context window is finite, so an unbounded conversation history will eventually outgrow it.
 
-As the context window approaches capacity, we can reclaim some space by **compacting** the existing context. However, compaction is inherently lossy, so it cannot be repeated indefinitely without compounding data loss. We can prevent data loss by **persisting** the full history to an external source of truth, such as a database. But once the history outgrows the context window, the same problems remain.
+As the context window approaches capacity, we can reclaim space by **compacting** the conversation history into a summary. However, summarization is inherently lossy, and repeated compaction can compound data loss.
 
-Let’s try a different approach: instead of supplying the context window with the entire conversation history, what if we only passed in the *relevant* history?
+We can prevent data loss by **persisting** it to an external source of truth, such as a database. But once the history outgrows the context window, the same problems remain.
+
+<visual: full-context memory saving everything and retrieving everything>
+
+What if, instead of passing the entire conversation history into the context window, we only passed in the *relevant* history?
 
 ### 2.2 Optimizing the Context Window
 
@@ -42,22 +46,18 @@ Validity windows and fact invalidation allow our system to distinguish between h
 
 ### 2.4 Improving Relational Reasoning
 
-Improving relational reasoning in a vector-based system is challenging because each embedding represents a distinct, isolated fact. One possible approach is to use **multi-hop retrieval**:
+Improving relational reasoning in a vector-based system is challenging because each embedding represents a distinct, isolated fact. One possible approach is to use **multi-hop retrieval**.
 
-1. Search the vector store for facts similar to the user query.
-   “Where does Ivy’s manager live?” → “Ivy reports to Bob”
-2. Using an LLM, extract relevant entities from the retrieved facts.
-   “Bob”
-3. Using an LLM, generate a follow-up question using the user query and the extracted entities.
-   “Where does Ivy’s manager Bob live?”
-4. Search the vector store for facts similar to the follow-up question.
-   “Where does Bob live?” → “Bob lives in Vancouver.”
-5. Repeat until the original question can be answered.
+The user asks one question. After each search, the LLM checks whether the facts gathered so far answer the original question. If the retrieved facts are insufficient, the LLM is prompted to generate a follow-up question to guide the next search. This **retrieval loop** repeats until the LLM can answer the original question or the system reaches its search limit.
 
-Multi-hop retrieval allows our system to reason across relationships by using the results of one search to inform the next. However, there are two major flaws with this approach:
+<visual: multi-hop retrieval to find where Ivy’s manager lives>
 
-1. **Entities are not consolidated.** “Ivy reports to Bob” and “Bob lives in Vancouver” exist as two distinct facts, and nothing specifies whether the two “Bob”s are the same entity.
-2. **Relationships are not structured.** “Ivy reports to Bob” describes a relationship, but that relationship exists only in text. The system must infer it each time during retrieval.
+Multi-hop retrieval allows our system to reason across relationships by using the results of one search to inform the next. However, there are two major flaws with this approach.
+
+- **Entities are not consolidated.**
+  “Ivy reports to Bob” and “Bob lives in Vancouver” exist as two distinct facts, and nothing specifies whether the two “Bob”s are the same entity.
+- **Relationships are not structured.**
+  “Ivy reports to Bob” describes a relationship, but that relationship exists only in text. The system must infer it each time during retrieval.
 
 ### 2.5 Adding Explicit Structure: Temporal Knowledge Graphs
 
@@ -68,16 +68,24 @@ Both our solutions for temporal and relational blindness share the same root pro
 
 Rather than treat each fact as an isolated chunk of meaning, what if we stored facts as explicit relationships between entities instead? We can accomplish this using a **temporal knowledge graph**.
 
+---
+
+#### 2.5.1 Knowledge Graphs
+
 **Knowledge graphs** organize information as interconnected networks of **nodes** and **edges**. Each node represents an entity, and each edge represents a relationship between entities. This allows our memory system to discover facts about an entity by simply following the edges connected to its node.
 
 <visual: a small labeled diagram of two nodes connected by an edge>
+
+#### 2.5.2 Temporal Knowledge Graphs
 
 **Temporal knowledge graphs** extend basic knowledge graphs with temporal metadata (`valid_at` and `invalid_at`) on each fact. This allows our memory system to answer two questions:
 
 1. When did a fact become true?
 2. When did it stop being true?
 
-<visual: the same diagram with one timestamp added>
+<visual: the same diagram with a validity window on the relationship>
+
+#### 2.5.3 Bi-temporal Knowledge Graphs
 
 **Bi-temporal knowledge graphs** extend temporal knowledge graphs with a second dimension of time, allowing the system to distinguish between **event time** and **system time**:
 
@@ -98,7 +106,5 @@ By tracking two dimensions, we can reconstruct both what was true at a given poi
 Let’s revisit our earlier examples using a temporal knowledge graph:
 
 <visual: the two earlier examples answered by the graph: Ivy retires, and Ivy’s manager lives in Vancouver>
-
-In both scenarios, the graph provides the explicit connections between facts that would otherwise need to be inferred during retrieval.
 
 Next, let’s look at how some existing systems approach these same challenges.

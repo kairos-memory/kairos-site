@@ -17,16 +17,20 @@ import {
   ConfigScene,
   EpisodeScene,
   FactScene,
+  ContradictionScene,
   FailureScene,
-  GraphAnswersScene,
+  FullContextScene,
+  TemporalReasoningScene,
+  RelationalReasoningScene,
   GraphScene,
-  MemoryFlowScene,
+  MultiHopScene,
+  VectorMemoryScene,
   TableScene,
+  PersistentMemoryScene,
   PlayingContext,
   StackScene,
   TeamScene,
-  type GEdge,
-  type GNode,
+  RelationshipScene,
 } from './scenes'
 
 interface SceneEntry {
@@ -36,15 +40,10 @@ interface SceneEntry {
   render: () => ReactNode
   /** Drawn complete and never animated. */
   still?: boolean
+  companion?: Pick<SceneEntry, 'caption' | 'render'>
 }
 
-const aliceShopify = (stamps: GEdge['stamps'] = []): { nodes: GNode[]; edges: GEdge[] } => ({
-  nodes: [
-    { id: 'alice', label: 'Alice', x: 150, y: 140, tone: 'blue' },
-    { id: 'shopify', label: 'Shopify', x: 490, y: 140, tone: 'green' },
-  ],
-  edges: [{ from: 'alice', to: 'shopify', label: 'WORKS_AT', at: 0.6, stamps }],
-})
+const firstShopifyMessage = { text: 'I work at Shopify.', date: 'Sep 14, 2024' }
 
 export const SCENES: SceneEntry[] = [
   {
@@ -78,46 +77,41 @@ export const SCENES: SceneEntry[] = [
     render: () => <AgentRequestScene withHistory />,
   },
   {
+    match: 'full-context memory across three turns',
+    caption: 'Each turn, Claude sends the full conversation so far plus Mark’s new question. The LLM’s reply joins the history for the next turn.',
+    render: () => <FullContextScene />,
+  },
+  {
     match: 'full-context memory saving everything',
-    caption: 'Full-context memory: everything from one session is saved, and all of it comes back in the next.',
-    still: true,
-    render: () => (
-      <MemoryFlowScene extract="everything" retrieve="everything" before="session 1 context" after="entire history of the universe" />
-    ),
+    caption: 'Claude loads the full history from the memory database before each follow-up and saves each question and reply together. The history still has to fit in the context window.',
+    render: () => <PersistentMemoryScene />,
   },
   {
     match: 'vector-based memory retrieving similar chunks',
-    caption: 'Vector-based memory: everything is saved, but only the chunks similar to the query come back.',
-    still: true,
-    render: () => (
-      <MemoryFlowScene
-        extract="everything"
-        retrieve="only chunks similar to the query"
-        before="session 1 context"
-        after="similar chunks only"
-      />
-    ),
+    caption: 'Each message is stored as a vector embedding. Messages with similar meanings sit close together in vector space. The three-dimensional vectors shown here are illustrative.',
+    render: () => <VectorMemoryScene />,
   },
   {
     match: 'Alice’s first episode stored as a fact',
-    caption: 'Each fact is stored with the date it became true.',
+    caption: 'The system uses Alice’s message date as the start of the validity window.',
+    still: true,
+    render: () => <FactScene message={firstShopifyMessage} />,
+  },
+  {
+    match: 'Alice’s second episode invalidating',
+    caption: 'Alice’s new message contradicts her earlier statement, so the system marks it invalid.',
     render: () => (
-      <FactScene
-        episode={{ title: 'Episode 1 · September 14, 2024', text: 'Alice: “I work at Shopify”' }}
-        fact={{ text: 'Alice: I work at Shopify', validAt: 'Sep 14, 2024' }}
+      <ContradictionScene
+        earlier={firstShopifyMessage}
+        incoming={{ text: 'I just got fired from Shopify.', date: 'May 13, 2025' }}
       />
     ),
   },
   {
-    match: 'Alice’s second episode invalidating',
-    caption: 'A new fact pulls out similar facts, and any it contradicts are marked invalid from the new fact’s date.',
-    render: () => (
-      <FactScene
-        episode={{ title: 'Episode 2 · May 13, 2025', text: 'Alice: “I just got fired from Shopify”' }}
-        fact={{ text: 'Alice: I just got fired from Shopify', validAt: 'May 13, 2025' }}
-        similar={{ text: 'Alice: I work at Shopify', validAt: 'Sep 14, 2024', invalidAt: 'May 13, 2025' }}
-      />
-    ),
+    match: 'multi-hop retrieval to find',
+    caption: 'The first search identifies Ivy’s manager. The second finds where he lives.',
+    still: true,
+    render: () => <MultiHopScene />,
   },
   {
     match: 'comparison table',
@@ -231,26 +225,17 @@ export const SCENES: SceneEntry[] = [
     match: 'two nodes connected',
     caption: 'Two entities and the fact between them.',
     still: true,
-    render: () => <GraphScene {...aliceShopify()} />,
+    render: () => <RelationshipScene mode="basic" />,
   },
   {
-    match: 'one timestamp added',
-    caption: 'A temporal knowledge graph adds a time to the fact.',
-    still: true,
-    render: () => <GraphScene {...aliceShopify([{ text: 'valid_at: Sept 14, 2024', at: 1.2, tone: 'blue' }])} />,
+    match: 'validity window on the relationship',
+    caption: 'The validity window shows when Alice worked at Shopify.',
+    render: () => <RelationshipScene mode="temporal" />,
   },
   {
     match: 'both real-world',
-    caption: 'A bi-temporal graph records when the fact was true in the world and when the system learned it.',
-    still: true,
-    render: () => (
-      <GraphScene
-        {...aliceShopify([
-          { text: 'valid_at: Sept 14, 2024 · in the world', at: 1.2, tone: 'blue' },
-          { text: 'created_at: Sept 14, 2024 · in Kairos', at: 1.7, tone: 'purple' },
-        ])}
-      />
-    ),
+    caption: 'Event time tracks when the fact was true. System time tracks when the system treated it as true.',
+    render: () => <RelationshipScene mode="bitemporal" />,
   },
   {
     match: 'two main failure modes',
@@ -259,9 +244,12 @@ export const SCENES: SceneEntry[] = [
   },
   {
     match: 'two earlier examples',
-    caption:
-      'When Ivy retires, the system compares the new fact with the facts on Ivy’s node and invalidates the one it contradicts. To find where Ivy’s manager lives, it follows the edges from Ivy to Bob to Vancouver.',
-    render: () => <GraphAnswersScene />,
+    caption: 'When Ivy retires, the system checks the facts connected to her node and invalidates WORKS_AT.',
+    render: () => <TemporalReasoningScene />,
+    companion: {
+      caption: 'The system follows REPORTS_TO from Ivy to Bob, then LIVES_IN from Bob to Vancouver.',
+      render: () => <RelationalReasoningScene />,
+    },
   },
   {
     match: 'search latency',
@@ -372,6 +360,14 @@ export function VisualFigure({ caption, still, children }: { caption?: string; s
 /** The figure for one `<visual: …>` line. */
 export function Visual({ label }: { label: string }) {
   const scene = SCENES.find((s) => label.includes(s.match))
+  if (scene?.companion) {
+    return (
+      <div className="viz-pair">
+        <VisualFigure caption={scene.caption}>{scene.render()}</VisualFigure>
+        <VisualFigure caption={scene.companion.caption}>{scene.companion.render()}</VisualFigure>
+      </div>
+    )
+  }
   return (
     <VisualFigure caption={scene ? scene.caption : label} still={scene?.still}>
       {scene ? (
